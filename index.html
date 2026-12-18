@@ -711,7 +711,7 @@
         </div>`;
     }
 
-         function renderBlueprint() {
+             function renderBlueprint() {
       const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
       const v = state.vehicles[k];
       document.getElementById('blueprintVehicleLabel').textContent = v.name;
@@ -721,64 +721,113 @@
         done: '#DCFCE7',
         due_now: '#FEE2E2',
         due_soon: '#FEF3C7',
-        upcoming: '#FFFFFF'
+        upcoming: '#E2E8F0'
       };
       const strokeMap = {
         done: '#10B981',
         due_now: '#EF4444',
         due_soon: '#F59E0B',
-        upcoming: '#94A3B8'
+        upcoming: '#64748B'
       };
-
-      const hotspots = [
-        { id: 'oil', label: 'Oil & Filter', x: 78, y: 82, w: 120, h: 52 },
-        { id: 'recall', label: 'ECU / EPS Check', x: 78, y: 146, w: 120, h: 52 },
-        { id: 'tires', label: 'Tires & PSI', x: 78, y: 218, w: 120, h: 52 },
-        { id: 'inspection', label: 'Multi-Point', x: 214, y: 82, w: 122, h: 52 },
-        { id: 'filters', label: 'Air & Cabin', x: 214, y: 146, w: 122, h: 52 },
-        { id: 'trans', label: 'Trans / eCVT', x: 214, y: 218, w: 122, h: 52 },
-        { id: 'brake_fluid', label: 'Brake Fluid', x: 352, y: 82, w: 122, h: 52 },
-        { id: 'undercoat', label: 'Undercoating', x: 352, y: 146, w: 122, h: 52 },
-        { id: 'timing', label: 'Belt / Plugs', x: 352, y: 218, w: 122, h: 52 },
-        { id: 'coolant', label: 'Coolant / HV', x: 490, y: 82, w: 132, h: 52 },
-        { id: 'diff', label: 'Rear Diff', x: 490, y: 146, w: 132, h: 52 },
-        { id: 'battery', label: '12V / Hybrid', x: 490, y: 218, w: 132, h: 52 }
-      ];
 
       const activeZone = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
       const activeStatus = getZoneStatus(k, activeZone.id);
 
+      const zoneStyle = (id) => {
+        const st = getZoneStatus(k, id);
+        const sel = activeZone.id === id;
+        return `fill="${fillMap[st]}" stroke="${sel ? '#0F172A' : strokeMap[st]}" stroke-width="${sel ? '3.5' : '2'}"`;
+      };
+
       zonesEl.innerHTML = `
         <div class="col-span-full space-y-3">
-          <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 overflow-x-auto">
-            <svg viewBox="0 0 700 320" class="w-full min-w-[540px] h-auto select-none">
-              <!-- Outer Car Silhouette (Top-Down Underbody) -->
-              <path d="M 48 160 C 48 82, 92 42, 168 38 L 548 38 C 618 42, 654 88, 654 160 C 654 232, 618 278, 548 282 L 168 282 C 92 278, 48 238, 48 160 Z"
-                    fill="#F8FAFC" stroke="#475569" stroke-width="3.5" />
-              <!-- Center Driveshaft / Exhaust Spine -->
-              <line x1="120" y1="160" x2="600" y2="160" stroke="#CBD5E1" stroke-width="10" stroke-linecap="round" />
-              <!-- Wheel Wells -->
-              <rect x="115" y="18" width="96" height="28" rx="10" fill="#334155" />
-              <rect x="115" y="274" width="96" height="28" rx="10" fill="#334155" />
-              <rect x="505" y="18" width="96" height="28" rx="10" fill="#334155" />
-              <rect x="505" y="274" width="96" height="28" rx="10" fill="#334155" />
+          <div class="relative rounded-2xl border border-slate-700 bg-slate-950 p-3 sm:p-4 overflow-x-auto">
+            <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 px-1">
+              <span>FRONT • ENGINE &amp; AXLE</span>
+              <span>${v.name} • ${(v.mileage || 0).toLocaleString()} MI</span>
+              <span>REAR • DIFF &amp; EXHAUST</span>
+            </div>
 
-              <!-- Clickable Underbody Zones -->
-              ${hotspots.map(h => {
-                const st = getZoneStatus(k, h.id);
-                const isSel = activeZone.id === h.id;
-                const tag = st === 'done' ? 'DONE' : st === 'due_now' ? 'DUE NOW' : st === 'due_soon' ? 'SOON' : 'OK';
-                return `
-                  <g class="cursor-pointer" onclick="activeZoneId='${h.id}';renderBlueprint()">
-                    <rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="10"
-                          fill="${fillMap[st]}" stroke="${isSel ? '#0F172A' : strokeMap[st]}" stroke-width="${isSel ? '3.5' : '2'}" />
-                    <text x="${h.x + h.w / 2}" y="${h.y + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">${h.label}</text>
-                    <text x="${h.x + h.w / 2}" y="${h.y + 40}" text-anchor="middle" font-size="10" font-weight="800" fill="${strokeMap[st]}">${tag}</text>
-                  </g>`;
-              }).join('')}
+            <svg viewBox="0 0 920 380" class="w-full min-w-[680px] h-auto select-none">
+              <defs>
+                <pattern id="bpGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="920" height="380" fill="url(#bpGrid)" rx="12"/>
+
+              <!-- Chassis Silhouette & Frame Rails -->
+              <path d="M 65 190 C 65 92, 125 46, 225 42 L 710 42 C 805 48, 855 102, 855 190 C 855 278, 805 332, 710 338 L 225 338 C 125 334, 65 288, 65 190 Z"
+                    fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+              <path d="M 155 96 L 760 96 M 155 284 L 760 284" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+
+              <!-- Exhaust & Propeller Shaft -->
+              <path d="M 275 135 L 430 135 L 470 156 L 650 156 L 690 124 L 820 124" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 275 245 L 430 245 L 470 224 L 650 224 L 690 256 L 820 256" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+              <line x1="345" y1="190" x2="710" y2="190" stroke="#CBD5E1" stroke-width="8" stroke-dasharray="14 4"/>
+
+              <!-- Tires -->
+              <g class="cursor-pointer" onclick="activeZoneId='tires';renderBlueprint()">
+                <rect x="165" y="16" width="125" height="44" rx="12" ${zoneStyle('tires')}/>
+                <rect x="165" y="320" width="125" height="44" rx="12" ${zoneStyle('tires')}/>
+                <rect x="640" y="16" width="125" height="44" rx="12" ${zoneStyle('tires')}/>
+                <rect x="640" y="320" width="125" height="44" rx="12" ${zoneStyle('tires')}/>
+                <text x="227" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">FL TIRE</text>
+                <text x="227" y="347" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">FR TIRE</text>
+                <text x="702" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">RL TIRE</text>
+                <text x="702" y="347" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">RR TIRE</text>
+              </g>
+
+              <!-- Brake Rotors & Calipers -->
+              <g class="cursor-pointer" onclick="activeZoneId='brake_fluid';renderBlueprint()">
+                <rect x="202" y="72" width="52" height="24" rx="6" ${zoneStyle('brake_fluid')}/>
+                <rect x="202" y="284" width="52" height="24" rx="6" ${zoneStyle('brake_fluid')}/>
+                <rect x="676" y="72" width="52" height="24" rx="6" ${zoneStyle('brake_fluid')}/>
+                <rect x="676" y="284" width="52" height="24" rx="6" ${zoneStyle('brake_fluid')}/>
+                <text x="228" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">BRK</text>
+                <text x="228" y="300" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">BRK</text>
+                <text x="702" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">BRK</text>
+                <text x="702" y="300" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">BRK</text>
+              </g>
+
+              <!-- Cooling / Belt Assembly -->
+              <g class="cursor-pointer" onclick="activeZoneId='coolant';renderBlueprint()">
+                <rect x="96" y="112" width="38" height="156" rx="10" ${zoneStyle('coolant')}/>
+                <text x="115" y="194" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A" transform="rotate(-90 115 194)">COOLING / BELT</text>
+              </g>
+
+              <!-- Engine & Oil Pan -->
+              <g class="cursor-pointer" onclick="activeZoneId='oil';renderBlueprint()">
+                <rect x="150" y="116" width="136" height="148" rx="18" ${zoneStyle('oil')}/>
+                <path d="M 168 140 H 268 M 168 168 H 268 M 168 212 H 268 M 168 240 H 268" stroke="#334155" stroke-width="2" opacity="0.45"/>
+                <text x="218" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">ENGINE</text>
+                <text x="218" y="205" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">&amp; OIL SYSTEM</text>
+              </g>
+
+              <!-- Transmission / AWD Transfer -->
+              <g class="cursor-pointer" onclick="activeZoneId='trans';renderBlueprint()">
+                <polygon points="304,132 418,148 418,232 304,248" ${zoneStyle('trans')}/>
+                <text x="360" y="186" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">TRANS</text>
+                <text x="360" y="203" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">&amp; AWD UNIT</text>
+              </g>
+
+              <!-- Underbody Shields / Filters -->
+              <g class="cursor-pointer" onclick="activeZoneId='undercoat';renderBlueprint()">
+                <rect x="444" y="116" width="175" height="148" rx="14" ${zoneStyle('undercoat')}/>
+                <text x="531" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">CHASSIS / SHIELDS</text>
+                <text x="531" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">&amp; FILTERS</text>
+              </g>
+
+              <!-- Rear Differential -->
+              <g class="cursor-pointer" onclick="activeZoneId='diff';renderBlueprint()">
+                <rect x="652" y="136" width="116" height="108" rx="18" ${zoneStyle('diff')}/>
+                <circle cx="710" cy="190" r="24" fill="none" stroke="#334155" stroke-width="3"/>
+                <text x="710" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="#E2E8F0">REAR DIFF</text>
+              </g>
             </svg>
           </div>
 
+          <!-- Action Bar for Selected Zone -->
           <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
             <div class="text-xs">
               <span class="font-bold text-slate-900">${activeZone.label}</span>
@@ -802,6 +851,16 @@
           </button>
         </div>`;
     }
+
+    function markZoneDone(k, zoneId) {
+      state.completedZones[k] = state.completedZones[k] || [];
+      const idx = state.completedZones[k].indexOf(zoneId);
+      if (idx >= 0) state.completedZones[k].splice(idx, 1);
+      else state.completedZones[k].push(zoneId);
+      saveState();
+      renderAll();
+    }
+
 
     function markZoneDone(k, zoneId) {
       state.completedZones[k] = state.completedZones[k] || [];
