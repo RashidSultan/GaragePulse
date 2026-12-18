@@ -4,17 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Garage</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <script>
     tailwind.config = {
       theme: {
@@ -30,7 +25,6 @@
       }
     };
   </script>
-
   <style>
     body {
       background-color: #FFFFFF;
@@ -47,1358 +41,1066 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .card-hover:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
     }
-    .bp-zone {
+    .zone-pill {
       cursor: pointer;
-      transition: filter 0.15s ease, stroke-width 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .bp-zone:hover {
-      filter: brightness(0.92);
+    .zone-pill:hover {
+      filter: brightness(0.96);
+      transform: scale(1.015);
     }
-    .status-pulse-red {
-      animation: pulseRed 2.1s infinite;
+    .zone-active {
+      outline: 3px solid #0F172A;
+      outline-offset: 2px;
     }
-    @keyframes pulseRed {
-      0%, 100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0.0)); }
-      50% { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.52)); }
-    }
-    .tab-btn.active {
-      background-color: #0F172A;
+    .tab-btn[aria-selected="true"] {
+      background: #0F172A;
       color: #FFFFFF;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #F8FAFC; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased bg-white text-slate-900">
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-        <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#5F686E] to-[#1E3A5F] flex items-center justify-center text-white shadow-sm">
-            <i data-lucide="car-front" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">My Garage</h1>
-            <p class="text-xs text-slate-500 mt-0.5">2023 Pilot Touring • 2026 CR-V TrailSport Hybrid</p>
-          </div>
+<body class="min-h-screen bg-white text-slate-900">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="car-front" class="w-5 h-5"></i>
         </div>
-
-        <!-- Vehicle Switcher -->
-        <div class="flex items-center bg-gray-100 p-1 rounded-xl gap-1 order-3 sm:order-2 w-full sm:w-auto overflow-x-auto">
-          <button data-vehicle="all" class="vehicle-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Both Vehicles
-          </button>
-          <button data-vehicle="pilot" class="vehicle-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#5F686E] border border-white shadow-sm"></span> Pilot
-          </button>
-          <button data-vehicle="crv" class="vehicle-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] border border-white shadow-sm"></span> CR-V Hybrid
-          </button>
-        </div>
-
-        <!-- Header Actions -->
-        <div class="flex items-center gap-2 order-2 sm:order-3">
-          <button onclick="openMileageModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-slate-800 flex items-center gap-1.5 transition">
-            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Update Miles</span>
-          </button>
-          <button onclick="openExpenseModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Log Service</span>
-          </button>
-          <button onclick="openSettingsModal()" title="Backup & Settings" class="p-2 rounded-xl text-slate-600 hover:bg-gray-100 hover:text-slate-900 transition">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-          </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-bold tracking-tight text-slate-900">My Garage</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="syncLabel">Local Only</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">2023 Pilot Touring &bull; 2026 CR-V TrailSport Hybrid</p>
         </div>
       </div>
 
-      <!-- Primary Tabs -->
-      <nav class="flex items-center gap-1.5 pb-3 overflow-x-auto">
-        <button data-tab="overview" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
+      <!-- Vehicle Filter -->
+      <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Vehicle Filter">
+        <button data-veh="all" class="veh-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm">Both Vehicles</button>
+        <button data-veh="pilot" class="veh-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900">Pilot</button>
+        <button data-veh="crv" class="veh-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900">CR-V Hybrid</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openMilesBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800">
+          <i data-lucide="gauge" class="w-4 h-4"></i> Update Miles
         </button>
-        <button data-tab="blueprint" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="scan" class="w-3.5 h-3.5"></i> Maintenance Blueprint
+        <button id="openGasBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800">
+          <i data-lucide="fuel" class="w-4 h-4"></i> + Add Gas
         </button>
-        <button data-tab="insights" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i> Spending & Insights
+        <button id="openServiceBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> + Log Service
         </button>
-        <button data-tab="history" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="history" class="w-3.5 h-3.5"></i> Service History
+        <button id="openSettingsBtn" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700" title="Backup & Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
-        <button data-tab="reminders" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="bell" class="w-3.5 h-3.5"></i> Reminders
-        </button>
-        <button data-tab="ai" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-gray-100 transition whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Insights
-        </button>
-      </nav>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="overview" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Overview</button>
+      <button role="tab" aria-selected="false" data-tab="blueprint" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Maintenance Blueprint</button>
+      <button role="tab" aria-selected="false" data-tab="fuel" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Fuel &amp; MPG</button>
+      <button role="tab" aria-selected="false" data-tab="spending" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Spending &amp; Insights</button>
+      <button role="tab" aria-selected="false" data-tab="history" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Service History</button>
+      <button role="tab" aria-selected="false" data-tab="reminders" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">Reminders</button>
+      <button role="tab" aria-selected="false" data-tab="ai" class="tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap">AI Insights</button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Vehicle Cards -->
+    <section id="vehicleCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
 
-    <!-- Vehicle Hero Cards -->
-    <section id="vehicle-cards-row" class="grid grid-cols-1 md:grid-cols-2 gap-5"></section>
-
-    <!-- Hidden File Inputs for Local Photo Upload -->
-    <input type="file" id="upload-pilot" accept="image/*" class="hidden" onchange="handlePhotoUpload('pilot', event)" />
-    <input type="file" id="upload-crv" accept="image/*" class="hidden" onchange="handlePhotoUpload('crv', event)" />
-
-    <!-- KPI Strip -->
-    <section id="kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
-
-    <!-- TAB 1: OVERVIEW -->
+    <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Attention Needed -->
-        <div class="lg:col-span-7 surface-card p-5">
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="surface-card p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Maintenance Attention</h2>
-              <p class="text-xs text-slate-500">Visual status from your current odometer & service intervals</p>
+              <p class="text-xs text-slate-500">Status derived from your odometer &amp; service intervals</p>
             </div>
-            <button onclick="switchTab('blueprint')" class="text-xs font-semibold text-slate-900 hover:underline flex items-center gap-1">
-              Open Blueprint <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
+            <button onclick="switchTab('blueprint')" class="text-xs font-semibold text-slate-700 hover:text-slate-900">Open Blueprint &rarr;</button>
           </div>
-          <div id="overview-priority-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="overviewAttentionList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Recent Activity -->
-        <div class="lg:col-span-5 surface-card p-5 flex flex-col">
+        <div class="surface-card p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Recent Service History</h2>
               <p class="text-xs text-slate-500">Real entries you have logged</p>
             </div>
-            <button onclick="switchTab('history')" class="text-xs font-semibold text-slate-900 hover:underline">View All</button>
+            <button onclick="switchTab('history')" class="text-xs font-semibold text-slate-700 hover:text-slate-900">View All</button>
           </div>
-          <div id="overview-recent-activity" class="flex-1 flex flex-col justify-center"></div>
+          <div id="overviewRecentHistory"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: MAINTENANCE BLUEPRINT -->
+    <!-- BLUEPRINT TAB -->
     <section id="tab-blueprint" class="tab-panel hidden space-y-5">
-      <div class="surface-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+      <div class="surface-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Interactive Underbody Blueprint</h2>
-              <span id="bp-vehicle-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"></span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Click any system below to view its interval, OEM spec, and mark it Done.</p>
+            <h2 class="text-base font-bold text-slate-900">Interactive Underbody Maintenance Blueprint</h2>
+            <p class="text-xs text-slate-500">Click any zone to inspect intervals, specs, and mark completed</p>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div id="bp-toggle-wrap" class="hidden flex items-center bg-gray-100 p-0.5 rounded-lg">
-              <button onclick="setBlueprintVehicle('pilot')" id="bp-btn-pilot" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition">2023 Pilot</button>
-              <button onclick="setBlueprintVehicle('crv')" id="bp-btn-crv" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition">2026 CR-V Hybrid</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Due Now</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Due Soon</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Upcoming</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done</span>
-            </div>
+          <div class="flex items-center gap-3 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Due Now</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Due Soon</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Done</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300"></span> Upcoming</span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- SVG Schematic -->
-          <div class="lg:col-span-7 bg-slate-50/70 border border-gray-200 rounded-2xl p-4 sm:p-6 relative overflow-hidden">
-            <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: radial-gradient(#94A3B8 0.75px, transparent 0.75px); background-size: 16px 16px;"></div>
-            <div class="relative z-10 flex flex-col items-center">
-              <div class="w-full flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-3">
-                <span>Front</span>
-                <span id="bp-chassis-label">CHASSIS OVERVIEW</span>
-                <span>Rear</span>
-              </div>
-
-              <svg id="underbody-svg" viewBox="0 0 760 360" class="w-full max-w-[700px] h-auto select-none">
-                <!-- Chassis Frame -->
-                <rect x="64" y="48" width="632" height="264" rx="48" ry="48" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" stroke-dasharray="8 4" />
-
-                <!-- Drive Shaft & Axles -->
-                <line x1="210" y1="180" x2="560" y2="180" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round" />
-                <line x1="168" y1="114" x2="168" y2="246" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
-                <line x1="562" y1="102" x2="562" y2="258" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
-
-                <!-- ZONE: Tires & Suspension -->
-                <g id="zone-Tires & Suspension" class="bp-zone" onclick="selectZone('Tires & Suspension')">
-                  <rect x="124" y="16" width="88" height="36" rx="10" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="124" y="308" width="88" height="36" rx="10" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="518" y="16" width="88" height="36" rx="10" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="518" y="308" width="88" height="36" rx="10" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <text x="168" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">FL TIRE</text>
-                  <text x="168" y="330" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">FR TIRE</text>
-                  <text x="562" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">RL TIRE</text>
-                  <text x="562" y="330" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">RR TIRE</text>
-                </g>
-
-                <!-- ZONE: Brakes -->
-                <g id="zone-Brakes" class="bp-zone" onclick="selectZone('Brakes')">
-                  <rect x="150" y="68" width="36" height="42" rx="8" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="150" y="250" width="36" height="42" rx="8" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="544" y="68" width="36" height="42" rx="8" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <rect x="544" y="250" width="36" height="42" rx="8" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <text x="168" y="93" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">BRK</text>
-                  <text x="168" y="275" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">BRK</text>
-                  <text x="562" y="93" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">BRK</text>
-                  <text x="562" y="275" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">BRK</text>
-                </g>
-
-                <!-- ZONE: Cooling & Belt/Hybrid -->
-                <g id="zone-Cooling & Belt/Hybrid" class="bp-zone" onclick="selectZone('Cooling & Belt/Hybrid')">
-                  <rect x="78" y="114" width="34" height="132" rx="10" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <text x="95" y="180" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF" transform="rotate(-90 95 180)">COOLING / BELT</text>
-                </g>
-
-                <!-- ZONE: Engine & Oil -->
-                <g id="zone-Engine & Oil" class="bp-zone" onclick="selectZone('Engine & Oil')">
-                  <rect x="128" y="120" width="124" height="120" rx="18" fill="#64748B" stroke="#334155" stroke-width="2.5" class="zone-fill"/>
-                  <text x="190" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">ENGINE</text>
-                  <text x="190" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF" opacity="0.92">&amp; Oil System</text>
-                  <text x="190" y="206" text-anchor="middle" font-size="9" font-weight="600" fill="#FFFFFF" opacity="0.8">0W-20 Synthetic</text>
-                </g>
-
-                <!-- ZONE: Transmission & AWD -->
-                <g id="zone-Transmission & AWD" class="bp-zone" onclick="selectZone('Transmission & AWD')">
-                  <rect x="272" y="124" width="128" height="112" rx="16" fill="#64748B" stroke="#334155" stroke-width="2.5" class="zone-fill"/>
-                  <text x="336" y="168" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF" id="bp-trans-label">TRANSMISSION</text>
-                  <text x="336" y="186" text-anchor="middle" font-size="10" font-weight="600" fill="#FFFFFF" opacity="0.92">&amp; AWD Fluid</text>
-                  <rect x="520" y="128" width="84" height="104" rx="14" fill="#64748B" stroke="#334155" stroke-width="2.5" class="zone-fill"/>
-                  <text x="562" y="175" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">REAR</text>
-                  <text x="562" y="191" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">DIFF</text>
-                </g>
-
-                <!-- ZONE: Filters & Cabin -->
-                <g id="zone-Filters & Cabin" class="bp-zone" onclick="selectZone('Filters & Cabin')">
-                  <rect x="418" y="124" width="84" height="112" rx="14" fill="#64748B" stroke="#334155" stroke-width="2" class="zone-fill"/>
-                  <text x="460" y="170" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FILTERS</text>
-                  <text x="460" y="186" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FFFFFF" opacity="0.92">&amp; Cabin</text>
-                </g>
-              </svg>
-
-              <!-- Quick Zone Selector Pills -->
-              <div id="bp-zone-pills" class="flex flex-wrap justify-center gap-2 mt-5 w-full"></div>
+          <!-- Blueprint Schematic -->
+          <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+              <span>Front Bumper</span>
+              <span id="blueprintVehicleLabel">2023 Honda Pilot Touring</span>
+              <span>Rear Hatch</span>
             </div>
+            <div id="blueprintZones" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
           </div>
 
-          <!-- Visual Zone Detail Drawer -->
-          <div class="lg:col-span-5">
-            <div id="zone-drawer" class="bg-slate-50/70 border border-gray-200 rounded-2xl p-5 min-h-[340px]"></div>
-          </div>
+          <!-- Zone Inspector -->
+          <div id="blueprintInspector" class="lg:col-span-5 surface-card p-5 space-y-4"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: SPENDING & INSIGHTS -->
-    <section id="tab-insights" class="tab-panel hidden space-y-5">
-      <div id="insights-empty-state" class="hidden surface-card p-10 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-gray-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+    <!-- FUEL & MPG TAB -->
+    <section id="tab-fuel" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Fuel &amp; MPG Tracker</h2>
+          <p class="text-xs text-slate-500">Fast fill-up logging with automatic MPG &amp; odometer updates</p>
         </div>
-        <h3 class="text-base font-bold text-slate-900">No Spending Data Yet</h3>
-        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">Log your first oil change, repair, fuel fill-up, or wash to unlock colorful spending breakdowns, monthly trends, and vehicle comparisons.</p>
-        <button onclick="openExpenseModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i> + Log Service
+        <button onclick="openGasModal()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+          <i data-lucide="fuel" class="w-4 h-4"></i> + Add Gas Fill-Up
         </button>
       </div>
-
-      <div id="insights-charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="surface-card p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-0.5">Spending by Category</h3>
-          <p class="text-xs text-slate-500 mb-4">Distribution of logged expenses</p>
-          <div class="h-72 relative"><canvas id="chart-category-pie"></canvas></div>
-        </div>
-        <div class="surface-card p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-0.5">Pilot vs. CR-V Comparison</h3>
-          <p class="text-xs text-slate-500 mb-4">Total spend across categories</p>
-          <div class="h-72 relative"><canvas id="chart-vehicle-bar"></canvas></div>
-        </div>
-        <div class="surface-card p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-0.5">Cumulative Spending Over Time</h3>
-          <p class="text-xs text-slate-500 mb-4">Running total of logged records</p>
-          <div class="h-72 relative"><canvas id="chart-trend-line"></canvas></div>
-        </div>
-        <div class="surface-card p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-0.5">Cost Per Tracked Mile</h3>
-          <p class="text-xs text-slate-500 mb-4">Logged spending relative to odometer reading</p>
-          <div class="h-72 relative"><canvas id="chart-cpm-bar"></canvas></div>
-        </div>
+      <div id="fuelKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="surface-card p-4"><h3 class="text-xs font-bold text-slate-700 mb-2">MPG Over Time</h3><canvas id="mpgChart" height="190"></canvas></div>
+        <div class="surface-card p-4"><h3 class="text-xs font-bold text-slate-700 mb-2">Monthly Fuel Spend</h3><canvas id="fuelSpendChart" height="190"></canvas></div>
+        <div class="surface-card p-4"><h3 class="text-xs font-bold text-slate-700 mb-2">Price / Gallon</h3><canvas id="priceChart" height="190"></canvas></div>
+      </div>
+      <div class="surface-card p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Fill-Up Log</h3>
+        <div id="fuelLogTable"></div>
       </div>
     </section>
 
-    <!-- TAB 4: SERVICE HISTORY -->
-    <section id="tab-history" class="tab-panel hidden space-y-5">
-      <div class="surface-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <!-- SPENDING & INSIGHTS TAB -->
+    <section id="tab-spending" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Spending &amp; Insights</h2>
+          <p class="text-xs text-slate-500">Combine maintenance, repairs, and gas fill-ups</p>
+        </div>
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button data-scope="all" class="scope-btn px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm">All Spend</button>
+          <button data-scope="service" class="scope-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-600">Service Only</button>
+          <button data-scope="fuel" class="scope-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-600">Fuel Only</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="surface-card p-5"><h3 class="text-sm font-bold text-slate-900 mb-3">Monthly Spend by Vehicle</h3><canvas id="spendBarChart" height="220"></canvas></div>
+        <div class="surface-card p-5"><h3 class="text-sm font-bold text-slate-900 mb-3">Category Breakdown</h3><canvas id="spendDoughnutChart" height="220"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SERVICE HISTORY TAB -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="surface-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Service History</h2>
-            <p class="text-xs text-slate-500">Every maintenance, repair, fuel, or wash entry you log is saved locally.</p>
+            <p class="text-xs text-slate-500">Maintenance and repair records</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
-            </button>
-            <button onclick="exportJSON()" class="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <i data-lucide="file-json" class="w-3.5 h-3.5"></i> Backup JSON
-            </button>
-            <button onclick="openExpenseModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> + Log Service
-            </button>
-          </div>
-        </div>
-
-        <div id="history-empty-state" class="hidden py-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
-          <div class="w-12 h-12 rounded-2xl bg-gray-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-            <i data-lucide="clipboard-list" class="w-6 h-6"></i>
-          </div>
-          <h3 class="text-sm font-bold text-slate-900">Your Service History is Empty</h3>
-          <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">Start fresh by logging your first real service, oil change, recall visit, or expense.</p>
-          <button onclick="openExpenseModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+          <button onclick="openServiceModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">
             <i data-lucide="plus" class="w-4 h-4"></i> + Log Service
           </button>
         </div>
-
-        <div id="history-content-wrap" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-              <input id="log-search" type="text" placeholder="Search service, shop, notes..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-slate-900/10" oninput="renderHistory()" />
-            </div>
-            <select id="log-cat-filter" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-none" onchange="renderHistory()">
-              <option value="all">All Categories</option>
-            </select>
-            <select id="log-sort" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-none" onchange="renderHistory()">
-              <option value="date-desc">Newest First</option>
-              <option value="date-asc">Oldest First</option>
-              <option value="cost-desc">Highest Cost</option>
-              <option value="miles-desc">Highest Mileage</option>
-            </select>
-          </div>
-          <div id="history-list" class="divide-y divide-gray-100"></div>
-        </div>
+        <div id="serviceHistoryTable"></div>
       </div>
     </section>
 
-    <!-- TAB 5: REMINDERS -->
-    <section id="tab-reminders" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="surface-card p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-1">Upcoming Maintenance Milestones</h3>
-          <p class="text-xs text-slate-500 mb-4">Based on your current odometer & vehicle maintenance status</p>
-          <div id="auto-reminders-list" class="space-y-2.5"></div>
-        </div>
-        <div class="surface-card p-5">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Personal Reminders</h3>
-              <p class="text-xs text-slate-500">Add custom dates for tags, washes, or appointments</p>
-            </div>
-            <button onclick="openReminderModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
-              <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i> Add Reminder
-            </button>
+    <!-- REMINDERS TAB -->
+    <section id="tab-reminders" class="tab-panel hidden space-y-4">
+      <div class="surface-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Reminders</h2>
+            <p class="text-xs text-slate-500">Custom mileage &amp; date reminders</p>
           </div>
-          <div id="custom-reminders-list" class="space-y-2"></div>
+          <button onclick="openReminderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">
+            <i data-lucide="bell-plus" class="w-4 h-4"></i> + Add Reminder
+          </button>
         </div>
+        <div id="remindersList"></div>
       </div>
     </section>
 
-    <!-- TAB 6: AI INSIGHTS -->
-    <section id="tab-ai" class="tab-panel hidden space-y-5">
-      <div class="surface-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#5F686E] to-[#1E3A5F] text-white flex items-center justify-center shadow-sm">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-base font-bold text-slate-900">AI Insights</h2>
-              <p class="text-xs text-slate-500">Personalized guidance for your 2023 Pilot Touring & 2026 CR-V TrailSport Hybrid</p>
-            </div>
+    <!-- AI INSIGHTS TAB -->
+    <section id="tab-ai" class="tab-panel hidden space-y-4">
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">AI Garage Diagnostics</h2>
+            <p class="text-xs text-slate-500">Local analysis of overdue services, winter salt care, and fuel trends</p>
           </div>
-          <span id="gemini-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-slate-600">Built-In Advisor</span>
+          <button id="runAiBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800">Refresh Analysis</button>
         </div>
-
-        <div id="ai-insights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
-
-        <!-- Ask AI -->
-        <div class="bg-slate-50 border border-gray-200 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Ask About Your Garage</h3>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="ai-question" type="text" placeholder="e.g., What should I prioritize first on my Pilot at 37k miles?" class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
-            <button onclick="askAI()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap">Ask AI</button>
-          </div>
-          <div id="ai-answer-box" class="hidden p-3.5 rounded-xl bg-white border border-gray-200 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
-          <div class="pt-2 border-t border-gray-200 flex flex-wrap items-center gap-2">
-            <label class="text-[11px] font-semibold text-slate-600">Optional Gemini API Key:</label>
-            <input id="ai-gemini-key" type="password" placeholder="AIza... (stored only in your browser)" class="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-white" />
-            <button onclick="saveGeminiKeyFromPanel()" class="px-3 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-xs font-semibold text-slate-800">Save Key</button>
-          </div>
-        </div>
+        <div id="aiOutput" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
   </main>
 
-  <!-- MODAL: Update Mileage -->
-  <div id="modal-mileage" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">Update Odometer</h3>
-        <button onclick="closeModal('modal-mileage')" class="p-1 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- QUICK GAS MODAL -->
+  <div id="gasModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Quick Gas Fill-Up</h3>
+        <button onclick="closeModal('gasModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">2023 Honda Pilot Touring (mi)</label>
-          <input id="input-pilot-miles" type="number" min="0" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">2026 Honda CR-V TrailSport Hybrid (mi)</label>
-          <input id="input-crv-miles" type="number" min="0" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeModal('modal-mileage')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-gray-100">Cancel</button>
-          <button onclick="saveMileage()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save Mileage</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Log / Edit Service -->
-  <div id="modal-expense" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="expense-modal-title" class="text-base font-bold text-slate-900">Log Service</h3>
-        <button onclick="closeModal('modal-expense')" class="p-1 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form id="expense-form" onsubmit="saveExpense(event)" class="space-y-3">
-        <input type="hidden" id="exp-id" />
-        <input type="hidden" id="exp-zone-id" />
+      <form id="gasForm" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle</label>
-            <select id="exp-vehicle" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white">
-              <option value="pilot">2023 Honda Pilot Touring</option>
-              <option value="crv">2026 Honda CR-V Hybrid</option>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
+            <select id="gasVehicle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <option value="pilot">2023 Pilot Touring</option>
+              <option value="crv">2026 CR-V Hybrid</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
-            <input id="exp-date" type="date" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="gasDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-            <select id="exp-category" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white"></select>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Odometer (mi)</label>
+            <input id="gasOdometer" type="number" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer (mi)</label>
-            <input id="exp-miles" type="number" min="0" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Gallons</label>
+            <input id="gasGallons" type="number" step="0.001" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total ($)</label>
+            <input id="gasTotal" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Total Cost ($)</label>
-          <input id="exp-cost" type="number" min="0" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Service / Expense Description</label>
-          <input id="exp-desc" type="text" required placeholder="e.g., 0W-20 Full Synthetic Oil & Filter" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Shop / Notes (optional)</label>
-          <input id="exp-notes" type="text" placeholder="e.g., Honda Dealership, Madison WI" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-200 text-xs">
+          <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <input id="gasFullTank" type="checkbox" checked class="rounded border-slate-300" /> Full tank (calculates MPG)
+          </label>
+          <span class="font-semibold text-slate-900">$/gal: <span id="gasCalcPrice">$0.000</span></span>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-gray-100">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save Entry</button>
+          <button type="button" onclick="closeModal('gasModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Save Fill-Up</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Add Reminder -->
-  <div id="modal-reminder" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">Add Reminder</h3>
-        <button onclick="closeModal('modal-reminder')" class="p-1 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- SERVICE MODAL -->
+  <div id="serviceModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Log Service / Repair</h3>
+        <button onclick="closeModal('serviceModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="reminder-form" onsubmit="saveReminder(event)" class="space-y-3">
+      <form id="serviceForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
+            <select id="svcVehicle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <option value="pilot">2023 Pilot Touring</option>
+              <option value="crv">2026 CR-V Hybrid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="svcDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+        </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle</label>
-          <select id="rem-vehicle" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white">
-            <option value="pilot">2023 Honda Pilot Touring</option>
-            <option value="crv">2026 Honda CR-V Hybrid</option>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Service / Item</label>
+          <input id="svcTitle" type="text" required placeholder="e.g., Brake Fluid Flush" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Odometer (mi)</label>
+            <input id="svcOdometer" type="number" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cost ($)</label>
+            <input id="svcCost" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <input id="svcNotes" type="text" placeholder="Dealer, shop, or part details" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('serviceModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MILES MODAL -->
+  <div id="milesModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Update Odometers</h3>
+        <button onclick="closeModal('milesModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="milesForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">2023 Pilot Touring (mi)</label>
+          <input id="pilotMilesInput" type="number" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">2026 CR-V Hybrid (mi)</label>
+          <input id="crvMilesInput" type="number" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('milesModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REMINDER MODAL -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Reminder</h3>
+        <button onclick="closeModal('reminderModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="reminderForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
+          <select id="remVehicle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <option value="pilot">2023 Pilot Touring</option>
+            <option value="crv">2026 CR-V Hybrid</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Reminder Title</label>
-          <input id="rem-title" type="text" required placeholder="e.g., Registration Renewal" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Reminder Title</label>
+          <input id="remTitle" type="text" required placeholder="e.g., Undercoating touch-up" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Due Mileage</label>
-            <input id="rem-miles" type="number" min="0" placeholder="Optional" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Miles</label>
+            <input id="remMiles" type="number" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
-            <input id="rem-date" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Date</label>
+            <input id="remDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-reminder')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-gray-100">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save</button>
+          <button type="button" onclick="closeModal('reminderModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">Save Reminder</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Settings & Backup -->
-  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full p-5 space-y-4">
+  <!-- SETTINGS & FIREBASE MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Backup & Settings</h3>
-        <button onclick="closeModal('modal-settings')" class="p-1 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 class="text-base font-bold text-slate-900">Backup &amp; Settings</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Optional Gemini API Key (localStorage)</label>
-        <input id="settings-gemini-key" type="password" placeholder="AIza..." class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200" />
-      </div>
-      <div class="border-t border-gray-100 pt-3 space-y-2">
-        <p class="text-xs font-semibold text-slate-700">Data Backup & Restore</p>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold">Export JSON</button>
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold">Export CSV</button>
-          <label class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold cursor-pointer">
-            Import JSON
-            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
-          </label>
+
+      <!-- Firebase Realtime Database Sync -->
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Firebase Realtime Database Sync</h4>
+            <p class="text-[11px] text-slate-500">Paste your Firebase config JSON or Database URL to sync across devices</p>
+          </div>
+          <button type="button" id="disconnectFirebaseBtn" class="text-xs font-semibold text-rose-600 hover:underline">Disconnect</button>
         </div>
+        <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey":"...","databaseURL":"https://your-project-default-rtdb.firebaseio.com","projectId":"..."}' class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="firebasePathInput" type="text" placeholder="Sync path (default: myGarage)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono" />
+          <button type="button" id="connectFirebaseBtn" class="px-3 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white">Save &amp; Connect Firebase</button>
+        </div>
+        <p id="firebaseStatusMsg" class="text-[11px] text-slate-500"></p>
       </div>
-      <div class="border-t border-gray-100 pt-3 flex items-center justify-between">
-        <button onclick="clearAllLogs()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Clear All Logs</button>
-        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save</button>
+
+      <!-- Gemini Key -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Optional Gemini API Key (localStorage)</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+      </div>
+
+      <!-- Export / Import -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" id="exportJsonBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Export JSON</button>
+        <button type="button" id="exportCsvBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Export CSV</button>
+        <label class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          Import JSON <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button type="button" id="clearAllBtn" class="ml-auto px-3 py-1.5 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50">Clear All Logs</button>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200">Close</button>
+        <button type="button" id="saveSettingsBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white">Save Settings</button>
       </div>
     </div>
   </div>
 
+  <!-- Hidden Photo Upload Input -->
+  <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+
   <script>
-    const STORAGE_KEY = 'my_garage_clean_v1';
-
-    const VEHICLES = {
-      pilot: {
-        id: 'pilot',
-        name: '2023 Honda Pilot Touring',
-        shortName: '2023 Pilot',
-        colorName: 'Sonic Grey Pearl',
-        hex: '#5F686E',
-        lightHex: '#EEF0F2',
-        badge: 'Paid Off',
-        badgeClass: 'bg-emerald-100 text-emerald-800',
-        specs: '3.5L DOHC V6 • 10-Spd AT • i-VTM4 AWD',
-        localPhoto: 'pilot.png'
-      },
-      crv: {
-        id: 'crv',
-        name: '2026 Honda CR-V TrailSport Hybrid',
-        shortName: '2026 CR-V Hybrid',
-        colorName: 'Canyon River Blue Metallic',
-        hex: '#1E3A5F',
-        lightHex: '#EBF1F8',
-        badge: 'Hybrid AWD',
-        badgeClass: 'bg-blue-100 text-blue-800',
-        specs: '2.0L Hybrid • eCVT • Real Time AWD',
-        localPhoto: 'crv.png'
-      }
-    };
-
-    const CATEGORIES = [
-      'Oil Change', 'Maintenance', 'Fluids', 'Brakes', 'Tires',
-      'Filters', 'Repair', 'Recall / Warranty', 'Fuel', 'Car Wash', 'Registration', 'Other'
-    ];
-    const CAT_COLORS = {
-      'Oil Change': '#0EA5E9', 'Maintenance': '#6366F1', 'Fluids': '#8B5CF6',
-      'Brakes': '#EF4444', 'Tires': '#14B8A6', 'Filters': '#22C55E',
-      'Repair': '#F97316', 'Recall / Warranty': '#F43F5E', 'Fuel': '#F59E0B',
-      'Car Wash': '#10B981', 'Registration': '#EC4899', 'Other': '#64748B'
-    };
+    const STORAGE_KEY = 'my_garage_state_v1';
+    const PHOTO_KEY = 'my_garage_photos_v1';
+    const FB_KEY = 'my_garage_firebase_v1';
 
     const ZONES = [
-      'Engine & Oil',
-      'Transmission & AWD',
-      'Brakes',
-      'Tires & Suspension',
-      'Filters & Cabin',
-      'Cooling & Belt/Hybrid'
+      { id: 'oil', label: 'Engine Oil & Filter', area: 'Front Bay', intervalMi: 5000, intervalMo: 12, spec: '0W-20 Full Synthetic' },
+      { id: 'tires', label: 'Tire Rotation & PSI', area: 'All 4 Corners', intervalMi: 6000, intervalMo: 12, spec: '35 PSI target / AWD tread match' },
+      { id: 'recall', label: 'Recall / Software Check', area: 'ECU & EPS', intervalMi: 999999, intervalMo: 999, spec: 'Dealer reprogram check' },
+      { id: 'inspection', label: 'Multi-Point Inspection', area: 'Underbody', intervalMi: 15000, intervalMo: 12, spec: 'Brakes, boots, WI salt check' },
+      { id: 'filters', label: 'Air & Cabin Filters', area: 'Intake & HVAC', intervalMi: 30000, intervalMo: 24, spec: 'OEM engine & pollen filters' },
+      { id: 'trans', label: 'Transmission / eCVT Fluid', area: 'Drivetrain', intervalMi: 37500, intervalMo: 48, spec: 'Honda ATF / HEVF-Type 1' },
+      { id: 'diff', label: 'Rear Differential Fluid', area: 'Rear Axle', intervalMi: 30000, intervalMo: 48, spec: 'Honda DPSF-II AWD fluid' },
+      { id: 'brake_fluid', label: 'Brake Fluid Flush', area: 'Hydraulic Lines', intervalMi: 999999, intervalMo: 36, spec: 'DOT 3 + caliper pin lube' },
+      { id: 'timing', label: 'Timing Belt / Chain & Plugs', area: 'Valvetrain', intervalMi: 95000, intervalMo: 84, spec: 'OEM kit / spark plugs' },
+      { id: 'coolant', label: 'Coolant & HV Loop Check', area: 'Cooling System', intervalMi: 60000, intervalMo: 72, spec: 'Honda Type 2 Long-Life' },
+      { id: 'undercoat', label: 'Winter Undercoating', area: 'Chassis Rail', intervalMi: 15000, intervalMo: 12, spec: 'Lanolin corrosion protection' },
+      { id: 'battery', label: '12V & Hybrid Health', area: 'Power Pack', intervalMi: 30000, intervalMo: 24, spec: 'Load test & vent check' },
     ];
 
-    function getDefaultBlueprint() {
-      return [
-        // 2023 Honda Pilot Touring
-        { id: 'p_eng', vehicle: 'pilot', zone: 'Engine & Oil', title: 'Engine Oil & Filter', interval: 'Every 5,000 mi / 12 mos', spec: '0W-20 Full Synthetic (5.8 qt w/ filter)', status: 'Upcoming', note: 'Severe winter driving favors 5,000-mile intervals.' },
-        { id: 'p_trn', vehicle: 'pilot', zone: 'Transmission & AWD', title: '10-Spd ATF, Transfer Case & Rear Diff', interval: 'Every 30,000 – 45,000 mi', spec: 'Honda ATF & Honda AWD Differential Fluid', status: 'Due Soon', note: 'Right inside the 37k–45k mi window for AWD longevity.' },
-        { id: 'p_brk', vehicle: 'pilot', zone: 'Brakes', title: 'Brake Fluid Flush & Caliper Pin Lube', interval: 'Every 3 Years', spec: 'Honda Heavy Duty DOT 3', status: 'Due Now', note: '2023 → 2026 marks 3 years. Helps prevent winter salt seizure.' },
-        { id: 'p_tir', vehicle: 'pilot', zone: 'Tires & Suspension', title: 'Tire Rotation, Pressure & Alignment Check', interval: 'Every 5,000 – 7,500 mi', spec: '35 PSI all four tires', status: 'Upcoming', note: 'Rotate evenly and inspect tread depth before snow.' },
-        { id: 'p_flt', vehicle: 'pilot', zone: 'Filters & Cabin', title: 'Engine Air & Cabin Pollen Filters', interval: 'Every 30,000 mi', spec: 'OEM / equivalent paper & cabin filters', status: 'Upcoming', note: 'Inspect earlier if driving on dusty roads.' },
-        { id: 'p_col', vehicle: 'pilot', zone: 'Cooling & Belt/Hybrid', title: 'Timing Belt, Water Pump & Coolant', interval: '90,000 – 105,000 mi / 7 yrs', spec: 'OEM Timing Belt Kit & Honda Type 2 Coolant', status: 'Upcoming', note: 'Long-term milestone for the 3.5L V6.' },
-
-        // 2026 Honda CR-V TrailSport Hybrid
-        { id: 'c_eng', vehicle: 'crv', zone: 'Engine & Oil', title: 'First Oil Change & Filter (Code A1)', interval: 'Every 5,000 mi / 12 mos', spec: '0W-20 Full Synthetic (4.2 qt, 15400-PLM-A02)', status: 'Due Now', note: 'Complimentary under Honda Service Pass before Feb 2027.' },
-        { id: 'c_trn', vehicle: 'crv', zone: 'Transmission & AWD', title: 'Rear Diff (DPSF-II) & eCVT Fluid', interval: 'Rear Diff 15k mi / eCVT 45k–60k mi', spec: 'Honda DPSF-II (1.32 qt) & HEVF-Type 1 (3.0 qt)', status: 'Upcoming', note: 'First AWD rear diff break-in service is at 15,000 mi.' },
-        { id: 'c_brk', vehicle: 'crv', zone: 'Brakes', title: 'Caliper Pin Service & Brake Fluid', interval: 'Pins 2 yrs / Fluid 3 yrs', spec: 'Silicone grease & Honda DOT 3', status: 'Upcoming', note: 'Regen braking means less pad wear, so lube pins against rust.' },
-        { id: 'c_tir', vehicle: 'crv', zone: 'Tires & Suspension', title: 'All-Terrain Tire Rotation & Pressure', interval: 'Every 5,000 – 7,500 mi', spec: '235/60R18: 35 PSI Front / 33 PSI Rear', status: 'Due Soon', note: 'Due with your first A1 rotation service.' },
-        { id: 'c_flt', vehicle: 'crv', zone: 'Filters & Cabin', title: 'Engine Air & Cabin Pollen Filters', interval: 'Every 15,000 – 30,000 mi', spec: '17220-6MA-J01 / 80291-TF3-E01', status: 'Upcoming', note: 'Keep cabin airflow clean through every season.' },
-        { id: 'c_col', vehicle: 'crv', zone: 'Cooling & Belt/Hybrid', title: 'Engine & HV Inverter Coolant Check', interval: '60,000 – 100,000 mi', spec: 'Honda Type 2 Coolant (1.51 US gal)', status: 'Upcoming', note: 'Hybrid dual-loop cooling protection.' }
-      ];
-    }
-
-    let state = {
-      activeVehicle: 'all',
-      blueprintVehicle: 'pilot',
-      selectedZone: 'Brakes',
-      mileage: { pilot: 37000, crv: 6000 },
-      customPhotos: { pilot: '', crv: '' },
-      geminiKey: '',
-      blueprint: [],
-      entries: [],     // STRICTLY EMPTY by default — zero fake logs
-      reminders: []    // STRICTLY EMPTY by default — zero fake reminders
+    const DEFAULT_STATE = {
+      vehicles: {
+        pilot: { name: '2023 Honda Pilot Touring', color: 'Sonic Grey Pearl', accent: '#5F686E', badge: 'Paid Off', odometer: 37000, photo: 'pilot.png', specs: '3.5L V6 • 10-Speed AT • AWD' },
+        crv: { name: '2026 Honda CR-V TrailSport Hybrid', color: 'Canyon River Blue Metallic', accent: '#1E3A5F', badge: 'Hybrid AWD', odometer: 6000, photo: 'crv.png', specs: '2.0L Hybrid • eCVT • AWD' }
+      },
+      completedZones: { pilot: ['oil', 'tires'], crv: ['oil', 'tires', 'recall', 'inspection', 'filters', 'trans', 'diff', 'brake_fluid', 'timing', 'coolant', 'undercoat', 'battery'] },
+      services: [],
+      fuelLogs: [],
+      reminders: [],
+      geminiKey: ''
     };
 
+    let state = loadState();
+    let photos = loadPhotos();
+    let fbConfig = loadFirebaseConfig();
+    let activeVehicle = 'all';
+    let activeTab = 'overview';
+    let activeZoneId = 'oil';
+    let spendScope = 'all';
+    let photoTargetVehicle = null;
     let charts = {};
+    let fbTimer = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-          if (!Array.isArray(state.blueprint) || !state.blueprint.length) state.blueprint = getDefaultBlueprint();
-          if (!Array.isArray(state.entries)) state.entries = [];
-          if (!Array.isArray(state.reminders)) state.reminders = [];
-          if (!state.customPhotos) state.customPhotos = { pilot: '', crv: '' };
-        } else {
-          state.blueprint = getDefaultBlueprint();
-          saveState();
-        }
-      } catch {
-        state.blueprint = getDefaultBlueprint();
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw), vehicles: { ...DEFAULT_STATE.vehicles, ...(JSON.parse(raw).vehicles || {}) } } : structuredClone(DEFAULT_STATE);
+      } catch { return structuredClone(DEFAULT_STATE); }
+    }
+    function loadPhotos() {
+      try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); } catch { return {}; }
+    }
+    function loadFirebaseConfig() {
+      try { return JSON.parse(localStorage.getItem(FB_KEY) || 'null'); } catch { return null; }
+    }
+
+    function saveState(skipCloud = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipCloud && fbConfig?.databaseURL) scheduleFirebasePush();
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'synced' ? 'bg-emerald-500' :
+        mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
+        mode === 'error' ? 'bg-rose-500' : 'bg-slate-400'
+      );
+    }
+
+    function normalizeDbUrl(config) {
+      let url = '';
+      if (typeof config === 'string') url = config.trim();
+      else if (config && config.databaseURL) url = String(config.databaseURL).trim();
+      url = url.replace(/\/+$/, '');
+      const path = (config?.path || 'myGarage').replace(/^\/+|\/+$/g, '');
+      return `${url}/${path}.json`;
+    }
+
+    function scheduleFirebasePush() {
+      clearTimeout(fbTimer);
+      fbTimer = setTimeout(pushToFirebase, 400);
+    }
+
+    async function pushToFirebase() {
+      if (!fbConfig?.databaseURL) return;
+      setSyncStatus('syncing', 'Syncing...');
+      try {
+        const payload = { ...state, geminiKey: '', updatedAt: new Date().toISOString() };
+        const res = await fetch(normalizeDbUrl(fbConfig), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('synced', 'Firebase Synced');
+      } catch (e) {
+        setSyncStatus('error', 'Sync Error');
       }
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    async function pullFromFirebase() {
+      if (!fbConfig?.databaseURL) { setSyncStatus('local', 'Local Only'); return; }
+      setSyncStatus('syncing', 'Syncing...');
+      try {
+        const res = await fetch(normalizeDbUrl(fbConfig));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        if (remote && remote.vehicles) {
+          state = { ...DEFAULT_STATE, ...remote, geminiKey: state.geminiKey || '' };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+        setSyncStatus('synced', 'Firebase Synced');
+      } catch {
+        setSyncStatus('error', 'Sync Error');
+      }
     }
 
-    function fmtCurrency(n) {
-      return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function fmtMiles(n) {
-      return (Number(n) || 0).toLocaleString('en-US') + ' mi';
-    }
-    function showToast(msg, type = 'success') {
-      const c = document.getElementById('toast-container');
-      const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-blue-600' : 'bg-slate-900';
-      const el = document.createElement('div');
-      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all`;
-      el.textContent = msg;
-      c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    function getZoneStatus(vehKey, zoneId) {
+      const done = (state.completedZones[vehKey] || []).includes(zoneId);
+      if (done) return 'done';
+      const miles = state.vehicles[vehKey].odometer;
+      if (vehKey === 'pilot' && zoneId === 'brake_fluid') return 'due_now';
+      if (vehKey === 'pilot' && (zoneId === 'trans' || zoneId === 'diff')) return 'due_soon';
+      if (vehKey === 'crv' && zoneId === 'oil' && miles >= 5000) return 'due_now';
+      const z = ZONES.find(x => x.id === zoneId);
+      if (z && miles >= z.intervalMi) return 'due_now';
+      if (z && miles >= z.intervalMi * 0.85) return 'due_soon';
+      return 'upcoming';
     }
 
-    function fallbackCarSvg(hex) {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 220'><rect width='440' height='220' fill='%23F8FAFC'/><ellipse cx='220' cy='172' rx='150' ry='10' fill='%23E2E8F0'/><path d='M62 140 L74 108 Q84 94 114 91 L160 86 L202 52 Q218 42 248 42 L322 42 Q348 42 364 68 L378 96 L388 114 Q392 128 386 140 L374 154 L76 154 Z' fill='${encodeURIComponent(hex)}'/><path d='M174 88 L208 58 Q220 51 244 51 L262 51 L262 88 Z' fill='%23E2E8F0' opacity='0.88'/><path d='M270 51 L318 51 Q336 51 348 70 L356 88 L270 88 Z' fill='%23E2E8F0' opacity='0.88'/><circle cx='136' cy='154' r='25' fill='%231E293B'/><circle cx='136' cy='154' r='12' fill='%23CBD5E1'/><circle cx='316' cy='154' r='25' fill='%231E293B'/><circle cx='316' cy='154' r='12' fill='%23CBD5E1'/></svg>`;
-      return `data:image/svg+xml;utf8,${svg}`;
+    function svgFallback(vehKey) {
+      const c = state.vehicles[vehKey].accent;
+      return `data:image/svg+xml;utf8,` + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><rect width="640" height="320" fill="#F8FAFC"/><rect x="70" y="120" width="500" height="105" rx="34" fill="${c}"/><path d="M150 124 L215 62 L430 62 L505 124 Z" fill="${c}" opacity="0.9"/><circle cx="175" cy="228" r="38" fill="#0F172A"/><circle cx="175" cy="228" r="18" fill="#CBD5E1"/><circle cx="465" cy="228" r="38" fill="#0F172A"/><circle cx="465" cy="228" r="18" fill="#CBD5E1"/></svg>`);
     }
 
-    function handlePhotoUpload(vid, event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.customPhotos[vid] = reader.result;
-        saveState();
-        renderVehicleCards();
-        showToast(`Updated photo for ${VEHICLES[vid].shortName}`);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function statusBadgeHTML(status) {
-      const map = {
-        'Due Now': 'bg-red-100 text-red-800 border-red-200',
-        'Due Soon': 'bg-amber-100 text-amber-800 border-amber-200',
-        'Done': 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        'Upcoming': 'bg-slate-100 text-slate-600 border-slate-200'
-      };
-      return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${map[status] || map.Upcoming} whitespace-nowrap">${status}</span>`;
-    }
-
-    // =========================================================================
-    // RENDER: VEHICLE HERO CARDS
-    // =========================================================================
     function renderVehicleCards() {
-      const row = document.getElementById('vehicle-cards-row');
-      const ids = state.activeVehicle === 'all' ? ['pilot', 'crv'] : [state.activeVehicle];
-      row.className = ids.length === 1 ? 'grid grid-cols-1 gap-5' : 'grid grid-cols-1 md:grid-cols-2 gap-5';
-
-      row.innerHTML = ids.map(id => {
-        const v = VEHICLES[id];
-        const imgSrc = state.customPhotos[id] || v.localPhoto;
-        const miles = state.mileage[id];
-        const spend = state.entries.filter(e => e.vehicle === id).reduce((s, e) => s + Number(e.cost || 0), 0);
-        const dueNow = state.blueprint.filter(b => b.vehicle === id && b.status === 'Due Now').length;
-
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const grid = document.getElementById('vehicleCardsGrid');
+      grid.className = keys.length === 1 ? 'grid grid-cols-1 gap-5' : 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+      grid.innerHTML = keys.map(k => {
+        const v = state.vehicles[k];
+        const svcSpend = state.services.filter(s => s.vehicle === k).reduce((a, b) => a + Number(b.cost || 0), 0);
+        const gasSpend = state.fuelLogs.filter(f => f.vehicle === k).reduce((a, b) => a + Number(b.total || 0), 0);
+        const dueNow = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').length;
+        const imgSrc = photos[k] || v.photo || svgFallback(k);
         return `
-          <div class="surface-card card-hover overflow-hidden flex flex-col sm:flex-row border-t-4" style="border-top-color:${v.hex}">
-            <div class="sm:w-52 h-44 sm:h-auto bg-slate-50 relative shrink-0 overflow-hidden group">
-              <img src="${imgSrc}" alt="${v.name}"
-                   onerror="this.onerror=null;this.src='${fallbackCarSvg(v.hex)}';"
-                   class="w-full h-full object-cover" />
-              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${v.badgeClass} shadow-sm">${v.badge}</span>
-              <button onclick="document.getElementById('upload-${id}').click()"
-                      class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-slate-800 border border-gray-200 shadow-sm text-[10px] font-semibold flex items-center gap-1 transition">
+          <div class="surface-card card-hover p-4 flex flex-col sm:flex-row gap-4">
+            <div class="relative sm:w-52 h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+              <img src="${imgSrc}" alt="${v.name}" onerror="this.src='${svgFallback(k)}'" class="w-full h-full object-cover" />
+              <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-900 border border-slate-200">${v.badge}</span>
+              <button onclick="triggerPhotoUpload('${k}')" class="absolute bottom-2 right-2 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-900/85 text-white hover:bg-slate-900">
                 <i data-lucide="camera" class="w-3 h-3"></i> Upload Photo
               </button>
             </div>
-            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex-1 flex flex-col justify-between">
               <div>
-                <h2 class="text-base font-extrabold text-slate-900 leading-tight">${v.name}</h2>
-                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${v.hex}"></span>
-                  ${v.colorName}
+                <h2 class="text-base font-bold text-slate-900">${v.name}</h2>
+                <p class="text-xs font-medium flex items-center gap-1.5 mt-0.5" style="color:${v.accent}">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${v.accent}"></span> ${v.color}
                 </p>
-                <p class="text-[11px] text-slate-400 mt-1">${v.specs}</p>
+                <p class="text-[11px] text-slate-500 mt-1">${v.specs}</p>
               </div>
-              <div class="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100 text-xs">
-                <div>
-                  <span class="text-[10px] font-semibold uppercase text-slate-400 block">Odometer</span>
-                  <button onclick="openMileageModal()" class="font-extrabold text-slate-900 hover:underline flex items-center gap-1 mt-0.5">
-                    ${fmtMiles(miles)} <i data-lucide="pencil" class="w-3 h-3 text-slate-400"></i>
-                  </button>
-                </div>
-                <div>
-                  <span class="text-[10px] font-semibold uppercase text-slate-400 block">Logged Spend</span>
-                  <span class="font-bold text-slate-900 block mt-0.5">${fmtCurrency(spend)}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-semibold uppercase text-slate-400 block">Status</span>
-                  <span class="font-bold block mt-0.5 ${dueNow ? 'text-red-600' : 'text-emerald-600'}">
-                    ${dueNow ? `${dueNow} Due Now` : 'All Good'}
-                  </span>
-                </div>
+              <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 text-xs">
+                <div><div class="text-[10px] uppercase text-slate-400 font-semibold">Odometer</div><div class="font-bold">${Number(v.odometer).toLocaleString()} mi</div></div>
+                <div><div class="text-[10px] uppercase text-slate-400 font-semibold">Logged Spend</div><div class="font-bold">$${(svcSpend + gasSpend).toFixed(2)}</div></div>
+                <div><div class="text-[10px] uppercase text-slate-400 font-semibold">Status</div><div class="font-bold ${dueNow ? 'text-rose-600' : 'text-emerald-600'}">${dueNow} Due Now</div></div>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-      lucide.createIcons();
     }
 
-    function renderKPIs() {
-      const bp = state.activeVehicle === 'all' ? state.blueprint : state.blueprint.filter(b => b.vehicle === state.activeVehicle);
-      const entries = state.activeVehicle === 'all' ? state.entries : state.entries.filter(e => e.vehicle === state.activeVehicle);
-
-      const dueNow = bp.filter(b => b.status === 'Due Now').length;
-      const doneCount = bp.filter(b => b.status === 'Done').length;
-      const spend = entries.reduce((s, e) => s + Number(e.cost || 0), 0);
-      const totalMiles = state.activeVehicle === 'all' ? state.mileage.pilot + state.mileage.crv : state.mileage[state.activeVehicle];
-
-      const kpis = [
-        { label: 'Due Now', value: dueNow, sub: 'Items needing attention', icon: 'alert-circle', color: 'text-red-600', bg: 'bg-red-50' },
-        { label: 'Completed Zones', value: `${doneCount} / ${bp.length}`, sub: 'Marked Done in Blueprint', icon: 'check-circle-2', color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { label: 'Total Spend', value: fmtCurrency(spend), sub: `${entries.length} logged record${entries.length === 1 ? '' : 's'}`, icon: 'wallet', color: 'text-slate-900', bg: 'bg-gray-100' },
-        { label: 'Tracked Mileage', value: fmtMiles(totalMiles), sub: state.activeVehicle === 'all' ? 'Combined odometer' : 'Current odometer', icon: 'gauge', color: 'text-blue-700', bg: 'bg-blue-50' }
-      ];
-
-      document.getElementById('kpi-row').innerHTML = kpis.map(k => `
-        <div class="surface-card p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-semibold text-slate-500">${k.label}</span>
-            <div class="w-7 h-7 rounded-lg ${k.bg} ${k.color} flex items-center justify-center"><i data-lucide="${k.icon}" class="w-3.5 h-3.5"></i></div>
-          </div>
-          <div class="text-lg font-extrabold text-slate-900">${k.value}</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">${k.sub}</div>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // RENDER: OVERVIEW
-    // =========================================================================
     function renderOverview() {
-      const bp = state.blueprint.filter(b => (state.activeVehicle === 'all' || b.vehicle === state.activeVehicle) && (b.status === 'Due Now' || b.status === 'Due Soon'));
-      document.getElementById('overview-priority-cards').innerHTML = bp.length ? bp.map(b => `
-        <div class="rounded-2xl border p-4 flex flex-col justify-between gap-3 ${b.status === 'Due Now' ? 'bg-red-50/70 border-red-200' : 'bg-amber-50/70 border-amber-200'}">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${VEHICLES[b.vehicle].shortName}</span>
-              ${statusBadgeHTML(b.status)}
-            </div>
-            <h3 class="text-xs font-bold text-slate-900">${b.title}</h3>
-            <p class="text-[11px] text-slate-600 mt-1">${b.interval}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="markZoneDone('${b.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Mark Done</button>
-            <button onclick="inspectFromOverview('${b.vehicle}','${b.zone}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-semibold text-slate-700 hover:bg-gray-50">Inspect</button>
-          </div>
-        </div>
-      `).join('') : `
-        <div class="sm:col-span-2 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-          <p class="text-sm font-bold text-emerald-900">All Caught Up</p>
-          <p class="text-xs text-emerald-700 mt-1">No maintenance items are currently marked Due Now or Due Soon.</p>
-        </div>
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const dueNow = keys.reduce((sum, k) => sum + ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').length, 0);
+      const doneZones = keys.reduce((sum, k) => sum + (state.completedZones[k] || []).length, 0);
+      const totalZones = keys.length * ZONES.length;
+      const svcLogs = state.services.filter(s => keys.includes(s.vehicle));
+      const gasLogs = state.fuelLogs.filter(f => keys.includes(f.vehicle));
+      const spend = svcLogs.reduce((a, b) => a + +b.cost, 0) + gasLogs.reduce((a, b) => a + +b.total, 0);
+      const miles = keys.reduce((a, k) => a + +state.vehicles[k].odometer, 0);
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="surface-card p-4"><div class="text-xs text-slate-500 font-medium">Due Now</div><div class="text-2xl font-extrabold text-rose-600 mt-1">${dueNow}</div><div class="text-[11px] text-slate-400">Items needing attention</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500 font-medium">Completed Zones</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${doneZones} / ${totalZones}</div><div class="text-[11px] text-slate-400">Marked Done in Blueprint</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500 font-medium">Total Spend</div><div class="text-2xl font-extrabold text-slate-900 mt-1">$${spend.toFixed(2)}</div><div class="text-[11px] text-slate-400">${svcLogs.length + gasLogs.length} logged records</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500 font-medium">Tracked Mileage</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${miles.toLocaleString()} mi</div><div class="text-[11px] text-slate-400">Combined odometer</div></div>
       `;
 
-      const entries = (state.activeVehicle === 'all' ? state.entries : state.entries.filter(e => e.vehicle === state.activeVehicle));
-      const wrap = document.getElementById('overview-recent-activity');
-      if (!entries.length) {
-        wrap.innerHTML = `
-          <div class="py-8 text-center border-2 border-dashed border-gray-200 rounded-2xl">
-            <p class="text-xs font-bold text-slate-800">No services logged yet</p>
-            <p class="text-[11px] text-slate-500 mt-1 mb-3">Log your first real service or expense to begin tracking.</p>
-            <button onclick="openExpenseModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">+ Log Service</button>
+      const attention = [];
+      keys.forEach(k => {
+        ZONES.forEach(z => {
+          const st = getZoneStatus(k, z.id);
+          if (st === 'due_now' || st === 'due_soon') attention.push({ k, z, st });
+        });
+      });
+      document.getElementById('overviewAttentionList').innerHTML = attention.slice(0, 4).map(({ k, z, st }) => `
+        <div class="p-3.5 rounded-xl border ${st === 'due_now' ? 'bg-rose-50/70 border-rose-200' : 'bg-amber-50/70 border-amber-200'} space-y-2">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase">
+            <span class="text-slate-600">${state.vehicles[k].name.replace('Honda ', '')}</span>
+            <span class="${st === 'due_now' ? 'text-rose-700' : 'text-amber-700'}">${st === 'due_now' ? 'Due Now' : 'Due Soon'}</span>
           </div>
-        `;
-      } else {
-        const recent = [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-        wrap.innerHTML = `<div class="divide-y divide-gray-100 w-full">${recent.map(e => `
-          <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <p class="font-semibold text-slate-900 truncate">${e.desc}</p>
-              <p class="text-[11px] text-slate-500">${e.date} • ${VEHICLES[e.vehicle].shortName}</p>
-            </div>
-            <span class="font-bold text-slate-900 shrink-0">${fmtCurrency(e.cost)}</span>
+          <div class="text-xs font-bold text-slate-900">${z.label}</div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="markZoneDone('${k}','${z.id}')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Mark Done</button>
+            <button onclick="inspectZone('${k}','${z.id}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white">Inspect</button>
           </div>
-        `).join('')}</div>`;
-      }
-    }
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500">All tracked zones are up to date.</p>';
 
-    function inspectFromOverview(vid, zone) {
-      state.blueprintVehicle = vid;
-      state.selectedZone = zone;
-      switchTab('blueprint');
-      renderBlueprint();
-    }
-
-    // =========================================================================
-    // RENDER: VISUAL UNDERBODY BLUEPRINT
-    // =========================================================================
-    function getBpVehicle() {
-      return state.activeVehicle === 'all' ? state.blueprintVehicle : state.activeVehicle;
-    }
-
-    function setBlueprintVehicle(vid) {
-      state.blueprintVehicle = vid;
-      renderBlueprint();
-    }
-
-    function selectZone(z) {
-      state.selectedZone = z;
-      renderBlueprint();
+      document.getElementById('overviewRecentHistory').innerHTML = svcLogs.length ? svcLogs.slice(0, 5).map(s => `
+        <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-none text-xs">
+          <div><div class="font-semibold text-slate-900">${s.title}</div><div class="text-slate-500">${state.vehicles[s.vehicle].name} • ${s.date}</div></div>
+          <div class="font-bold text-slate-900">$${Number(s.cost).toFixed(2)}</div>
+        </div>
+      `).join('') : `
+        <div class="text-center py-8 border border-dashed border-slate-200 rounded-xl space-y-2">
+          <div class="text-xs font-bold text-slate-700">No services logged yet</div>
+          <div class="text-[11px] text-slate-400">Log your first real service or expense to begin tracking.</div>
+          <button onclick="openServiceModal()" class="mt-1 inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white">+ Log Service</button>
+        </div>`;
     }
 
     function renderBlueprint() {
-      const vid = getBpVehicle();
-      const v = VEHICLES[vid];
-
-      const toggleWrap = document.getElementById('bp-toggle-wrap');
-      if (state.activeVehicle === 'all') {
-        toggleWrap.classList.remove('hidden');
-        document.getElementById('bp-btn-pilot').className = vid === 'pilot' ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#5F686E] text-white' : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600';
-        document.getElementById('bp-btn-crv').className = vid === 'crv' ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#1E3A5F] text-white' : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600';
-      } else {
-        toggleWrap.classList.add('hidden');
-      }
-
-      document.getElementById('bp-vehicle-badge').textContent = v.name;
-      document.getElementById('bp-vehicle-badge').style.backgroundColor = v.lightHex;
-      document.getElementById('bp-vehicle-badge').style.color = v.hex;
-      document.getElementById('bp-chassis-label').textContent = `${v.shortName.toUpperCase()} • ${fmtMiles(state.mileage[vid])}`;
-      document.getElementById('bp-trans-label').textContent = vid === 'crv' ? 'eCVT / DRIVE' : '10-SPD AT';
-
-      const colorMap = {
-        'Done': { fill: '#10B981', stroke: '#047857', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-        'Due Soon': { fill: '#F59E0B', stroke: '#B45309', pill: 'bg-amber-50 text-amber-800 border-amber-200' },
-        'Due Now': { fill: '#EF4444', stroke: '#B91C1C', pill: 'bg-red-50 text-red-700 border-red-200' },
-        'Upcoming': { fill: '#64748B', stroke: '#334155', pill: 'bg-slate-100 text-slate-700 border-slate-200' }
-      };
-
-      const pillsHTML = ZONES.map(zoneName => {
-        const item = state.blueprint.find(b => b.vehicle === vid && b.zone === zoneName);
-        const st = item?.status || 'Upcoming';
-        const c = colorMap[st];
-
-        const g = document.getElementById(`zone-${zoneName}`);
-        if (g) {
-          g.querySelectorAll('.zone-fill').forEach(shape => {
-            shape.setAttribute('fill', c.fill);
-            shape.setAttribute('stroke', state.selectedZone === zoneName ? '#0F172A' : c.stroke);
-            shape.setAttribute('stroke-width', state.selectedZone === zoneName ? '3.5' : '2');
-          });
-          if (st === 'Due Now') g.classList.add('status-pulse-red');
-          else g.classList.remove('status-pulse-red');
-        }
-
-        const ring = state.selectedZone === zoneName ? 'ring-2 ring-slate-900' : '';
+      const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
+      document.getElementById('blueprintVehicleLabel').textContent = state.vehicles[k].name;
+      const zonesEl = document.getElementById('blueprintZones');
+      zonesEl.innerHTML = ZONES.map(z => {
+        const st = getZoneStatus(k, z.id);
+        const palette = {
+          done: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+          due_now: 'bg-rose-50 border-rose-300 text-rose-900',
+          due_soon: 'bg-amber-50 border-amber-300 text-amber-900',
+          upcoming: 'bg-white border-slate-200 text-slate-700'
+        }[st];
         return `
-          <button onclick="selectZone('${zoneName}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${c.pill} ${ring} flex items-center gap-1.5 transition">
-            <span class="w-2 h-2 rounded-full" style="background:${c.fill}"></span>${zoneName}
-          </button>
-        `;
+          <button onclick="activeZoneId='${z.id}';renderBlueprint()" class="zone-pill text-left p-3 rounded-xl border ${palette} ${activeZoneId === z.id ? 'zone-active' : ''}">
+            <div class="text-[10px] font-bold uppercase opacity-70">${z.area}</div>
+            <div class="text-xs font-bold mt-0.5">${z.label}</div>
+          </button>`;
       }).join('');
-      document.getElementById('bp-zone-pills').innerHTML = pillsHTML;
 
-      // Render Visual Detail Drawer
-      const activeItem = state.blueprint.find(b => b.vehicle === vid && b.zone === state.selectedZone);
-      const drawer = document.getElementById('zone-drawer');
-      if (!activeItem) return;
+      const z = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
+      const st = getZoneStatus(k, z.id);
+      document.getElementById('blueprintInspector').innerHTML = `
+        <div class="text-[11px] font-bold uppercase text-slate-400">${state.vehicles[k].name}</div>
+        <h3 class="text-lg font-bold text-slate-900">${z.label}</h3>
+        <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${z.spec}</span></p>
+        <p class="text-xs text-slate-500">Interval: every ${z.intervalMi < 900000 ? z.intervalMi.toLocaleString() + ' mi / ' : ''}${z.intervalMo} mos</p>
+        <div class="flex gap-2 pt-2">
+          <button onclick="markZoneDone('${k}','${z.id}')" class="flex-1 py-2 text-xs font-semibold rounded-xl ${st === 'done' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+            ${st === 'done' ? 'Completed (Click to Undo)' : 'Mark Done'}
+          </button>
+        </div>`;
+    }
 
-      drawer.innerHTML = `
-        <div class="flex items-start justify-between gap-2 mb-4">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${v.shortName}</p>
-            <h3 class="text-lg font-extrabold text-slate-900">${activeItem.zone}</h3>
-          </div>
-          ${statusBadgeHTML(activeItem.status)}
-        </div>
+    function markZoneDone(k, zoneId) {
+      state.completedZones[k] = state.completedZones[k] || [];
+      const idx = state.completedZones[k].indexOf(zoneId);
+      if (idx >= 0) state.completedZones[k].splice(idx, 1);
+      else state.completedZones[k].push(zoneId);
+      saveState();
+      renderAll();
+    }
+    function inspectZone(k, zoneId) { activeVehicle = k; activeZoneId = zoneId; switchTab('blueprint'); }
 
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-3 shadow-sm">
-          <div>
-            <p class="text-xs font-bold text-slate-900">${activeItem.title}</p>
-            <p class="text-[11px] text-slate-500 mt-1">${activeItem.note}</p>
-          </div>
-          <div class="grid grid-cols-1 gap-2 pt-2 border-t border-gray-100 text-xs">
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 font-medium">Recommended Interval</span>
-              <span class="font-semibold text-slate-800 text-right">${activeItem.interval}</span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 font-medium">OEM Fluid / Part Spec</span>
-              <span class="font-semibold text-slate-800 text-right">${activeItem.spec}</span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 font-medium">Current Odometer</span>
-              <span class="font-semibold text-slate-800">${fmtMiles(state.mileage[vid])}</span>
-            </div>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            ${activeItem.status !== 'Done' ? `
-              <button onclick="markZoneDone('${activeItem.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="check" class="w-4 h-4"></i> Mark Done
-              </button>
-              <button onclick="openLogForZone('${activeItem.id}')" class="py-2 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-slate-700">
-                Log w/ Cost
-              </button>
-            ` : `
-              <button onclick="resetZoneStatus('${activeItem.id}')" class="flex-1 py-2 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-slate-700">
-                Reset Status
-              </button>
-            `}
-          </div>
-        </div>
+    function computeMpgList(logs) {
+      const sorted = [...logs].sort((a, b) => a.odometer - b.odometer);
+      return sorted.map((entry, i) => {
+        if (!entry.fullTank || i === 0) return { ...entry, mpg: null };
+        const prev = sorted[i - 1];
+        const diff = entry.odometer - prev.odometer;
+        const mpg = diff > 0 && entry.gallons > 0 ? diff / entry.gallons : null;
+        return { ...entry, mpg };
+      });
+    }
+
+    function renderFuel() {
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const logs = state.fuelLogs.filter(f => keys.includes(f.vehicle));
+      const mpgRows = computeMpgList(logs);
+      const validMpg = mpgRows.map(r => r.mpg).filter(Boolean);
+      const avgMpg = validMpg.length ? (validMpg.reduce((a, b) => a + b, 0) / validMpg.length).toFixed(1) : '—';
+      const totalGal = logs.reduce((a, b) => a + +b.gallons, 0);
+      const totalCost = logs.reduce((a, b) => a + +b.total, 0);
+      const avgPrice = totalGal > 0 ? (totalCost / totalGal).toFixed(3) : '0.000';
+
+      document.getElementById('fuelKpis').innerHTML = `
+        <div class="surface-card p-4"><div class="text-xs text-slate-500">Avg MPG</div><div class="text-2xl font-extrabold mt-1">${avgMpg}</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500">Total Gallons</div><div class="text-2xl font-extrabold mt-1">${totalGal.toFixed(2)}</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500">Fuel Spend</div><div class="text-2xl font-extrabold mt-1">$${totalCost.toFixed(2)}</div></div>
+        <div class="surface-card p-4"><div class="text-xs text-slate-500">Avg $/Gal</div><div class="text-2xl font-extrabold mt-1">$${avgPrice}</div></div>
       `;
-      lucide.createIcons();
+
+      document.getElementById('fuelLogTable').innerHTML = logs.length ? `
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left">
+          <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2">Date</th><th>Vehicle</th><th>Odometer</th><th>Gallons</th><th>Total</th><th>$/Gal</th><th>MPG</th></tr></thead>
+          <tbody>${[...mpgRows].reverse().map(r => `
+            <tr class="border-b border-slate-100">
+              <td class="py-2">${r.date}</td><td>${state.vehicles[r.vehicle].name}</td><td>${Number(r.odometer).toLocaleString()} mi</td>
+              <td>${Number(r.gallons).toFixed(3)}</td><td>$${Number(r.total).toFixed(2)}</td>
+              <td>$${(r.total / r.gallons).toFixed(3)}</td><td>${r.mpg ? r.mpg.toFixed(1) : '—'}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>` : '<p class="text-xs text-slate-500">No gas fill-ups logged yet. Click <strong>+ Add Gas</strong> to log your first tank.</p>';
+
+      renderFuelCharts(mpgRows);
     }
 
-    function markZoneDone(id) {
-      const item = state.blueprint.find(b => b.id === id);
-      if (!item) return;
-      item.status = 'Done';
-      saveState();
-      refreshAll();
-      showToast(`${item.zone} marked Done (Green)`);
+    function renderFuelCharts(mpgRows) {
+      const labels = mpgRows.map(r => r.date);
+      const mpgData = mpgRows.map(r => r.mpg ? +r.mpg.toFixed(1) : null);
+      const priceData = mpgRows.map(r => +(r.total / r.gallons).toFixed(3));
+      const monthly = {};
+      mpgRows.forEach(r => { const m = r.date.slice(0, 7); monthly[m] = (monthly[m] || 0) + +r.total; });
+
+      rebuildChart('mpgChart', { type: 'line', data: { labels, datasets: [{ label: 'MPG', data: mpgData, borderColor: '#10B981', backgroundColor: '#10B98122', tension: 0.3 }] }, options: { plugins: { legend: { display: false } } } });
+      rebuildChart('fuelSpendChart', { type: 'bar', data: { labels: Object.keys(monthly), datasets: [{ label: 'Spend ($)', data: Object.values(monthly), backgroundColor: '#1E3A5F', borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
+      rebuildChart('priceChart', { type: 'line', data: { labels, datasets: [{ label: '$/Gal', data: priceData, borderColor: '#3B82F6', tension: 0.3 }] }, options: { plugins: { legend: { display: false } } } });
     }
 
-    function resetZoneStatus(id) {
-      const item = state.blueprint.find(b => b.id === id);
-      if (!item) return;
-      item.status = (id === 'p_brk' || id === 'c_eng') ? 'Due Now' : (id === 'p_trn' || id === 'c_tir') ? 'Due Soon' : 'Upcoming';
-      saveState();
-      refreshAll();
-      showToast(`Reset ${item.zone}`, 'info');
-    }
+    function renderSpendingCharts() {
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const months = [...new Set([
+        ...(spendScope !== 'fuel' ? state.services.filter(s => keys.includes(s.vehicle)).map(s => s.date.slice(0, 7)) : []),
+        ...(spendScope !== 'service' ? state.fuelLogs.filter(f => keys.includes(f.vehicle)).map(f => f.date.slice(0, 7)) : [])
+      ])].sort();
 
-    // =========================================================================
-    // RENDER: SPENDING & INSIGHTS (Chart.js with Empty State)
-    // =========================================================================
-    function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+      const datasets = keys.map(k => ({
+        label: state.vehicles[k].name,
+        backgroundColor: state.vehicles[k].accent,
+        borderRadius: 6,
+        data: months.map(m => {
+          const sSum = spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === k && s.date.startsWith(m)).reduce((a, b) => a + +b.cost, 0) : 0;
+          const fSum = spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === k && f.date.startsWith(m)).reduce((a, b) => a + +b.total, 0) : 0;
+          return +(sSum + fSum).toFixed(2);
+        })
+      }));
+      rebuildChart('spendBarChart', { type: 'bar', data: { labels: months, datasets } });
 
-    function renderCharts() {
-      const entries = state.activeVehicle === 'all' ? state.entries : state.entries.filter(e => e.vehicle === state.activeVehicle);
-      const emptyEl = document.getElementById('insights-empty-state');
-      const gridEl = document.getElementById('insights-charts-grid');
-
-      if (!entries.length) {
-        emptyEl.classList.remove('hidden');
-        gridEl.classList.add('hidden');
-        lucide.createIcons();
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      gridEl.classList.remove('hidden');
-
-      // 1. Category Pie
-      destroyChart('pie');
-      const catTotals = {};
-      entries.forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.cost || 0); });
-      const labels = Object.keys(catTotals);
-      charts.pie = new Chart(document.getElementById('chart-category-pie'), {
+      const svcTotal = spendScope !== 'fuel' ? state.services.filter(s => keys.includes(s.vehicle)).reduce((a, b) => a + +b.cost, 0) : 0;
+      const gasTotal = spendScope !== 'service' ? state.fuelLogs.filter(f => keys.includes(f.vehicle)).reduce((a, b) => a + +b.total, 0) : 0;
+      rebuildChart('spendDoughnutChart', {
         type: 'doughnut',
         data: {
-          labels,
-          datasets: [{ data: labels.map(l => catTotals[l]), backgroundColor: labels.map(l => CAT_COLORS[l] || '#64748B'), borderWidth: 2, borderColor: '#FFFFFF' }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
-      });
-
-      // 2. Pilot vs CR-V Bar
-      destroyChart('bar');
-      const allCats = [...new Set(state.entries.map(e => e.category))];
-      charts.bar = new Chart(document.getElementById('chart-vehicle-bar'), {
-        type: 'bar',
-        data: {
-          labels: allCats,
-          datasets: [
-            { label: '2023 Pilot', data: allCats.map(c => state.entries.filter(e => e.vehicle === 'pilot' && e.category === c).reduce((s, e) => s + Number(e.cost || 0), 0)), backgroundColor: '#5F686E', borderRadius: 6 },
-            { label: '2026 CR-V Hybrid', data: allCats.map(c => state.entries.filter(e => e.vehicle === 'crv' && e.category === c).reduce((s, e) => s + Number(e.cost || 0), 0)), backgroundColor: '#1E3A5F', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } } }
-      });
-
-      // 3. Trend Line
-      destroyChart('line');
-      const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-      let running = 0;
-      const tL = [], tD = [];
-      sorted.forEach(e => { running += Number(e.cost || 0); tL.push(e.date); tD.push(Number(running.toFixed(2))); });
-      charts.line = new Chart(document.getElementById('chart-trend-line'), {
-        type: 'line',
-        data: { labels: tL, datasets: [{ label: 'Cumulative ($)', data: tD, borderColor: '#14B8A6', backgroundColor: 'rgba(20,184,166,0.14)', fill: true, tension: 0.35 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } } }
-      });
-
-      // 4. Cost Per Mile
-      destroyChart('cpm');
-      const pSpend = state.entries.filter(e => e.vehicle === 'pilot').reduce((s, e) => s + Number(e.cost || 0), 0);
-      const cSpend = state.entries.filter(e => e.vehicle === 'crv').reduce((s, e) => s + Number(e.cost || 0), 0);
-      const pCpm = state.mileage.pilot ? Number((pSpend / state.mileage.pilot).toFixed(4)) : 0;
-      const cCpm = state.mileage.crv ? Number((cSpend / state.mileage.crv).toFixed(4)) : 0;
-      charts.cpm = new Chart(document.getElementById('chart-cpm-bar'), {
-        type: 'bar',
-        data: {
-          labels: ['2023 Pilot', '2026 CR-V Hybrid'],
-          datasets: [{ label: '$/mi', data: [pCpm, cCpm], backgroundColor: ['#5F686E', '#1E3A5F'], borderRadius: 8, barThickness: 44 }]
-        },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          labels: ['Maintenance & Repairs', 'Fuel'],
+          datasets: [{ data: [svcTotal, gasTotal], backgroundColor: ['#6366F1', '#10B981'] }]
+        }
       });
     }
 
-    // =========================================================================
-    // RENDER: SERVICE HISTORY
-    // =========================================================================
+    function rebuildChart(id, config) {
+      if (charts[id]) charts[id].destroy();
+      const ctx = document.getElementById(id);
+      if (ctx) charts[id] = new Chart(ctx, config);
+    }
+
     function renderHistory() {
-      const base = state.activeVehicle === 'all' ? state.entries : state.entries.filter(e => e.vehicle === state.activeVehicle);
-      const emptyEl = document.getElementById('history-empty-state');
-      const wrapEl = document.getElementById('history-content-wrap');
-
-      if (!base.length) {
-        emptyEl.classList.remove('hidden');
-        wrapEl.classList.add('hidden');
-        lucide.createIcons();
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      wrapEl.classList.remove('hidden');
-
-      const q = (document.getElementById('log-search')?.value || '').toLowerCase();
-      const cat = document.getElementById('log-cat-filter')?.value || 'all';
-      const sort = document.getElementById('log-sort')?.value || 'date-desc';
-
-      const rows = base.filter(e => {
-        if (cat !== 'all' && e.category !== cat) return false;
-        if (q && !`${e.desc} ${e.notes} ${e.category}`.toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => sort === 'date-asc' ? a.date.localeCompare(b.date) : sort === 'cost-desc' ? b.cost - a.cost : sort === 'miles-desc' ? b.miles - a.miles : b.date.localeCompare(a.date));
-
-      document.getElementById('history-list').innerHTML = rows.length ? rows.map(e => `
-        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-xl transition">
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-900">${e.desc}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${CAT_COLORS[e.category] || '#64748B'}">${e.category}</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-0.5">${e.date} • ${VEHICLES[e.vehicle].shortName} • ${fmtMiles(e.miles)} ${e.notes ? '• ' + e.notes : ''}</p>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="text-sm font-extrabold text-slate-900">${fmtCurrency(e.cost)}</span>
-            <button onclick="editExpense('${e.id}')" class="text-xs font-semibold text-blue-600 hover:underline">Edit</button>
-            <button onclick="deleteExpense('${e.id}')" class="text-xs font-semibold text-red-500 hover:underline">Delete</button>
-          </div>
-        </div>
-      `).join('') : '<p class="py-8 text-center text-xs text-slate-400">No entries match your search.</p>';
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const rows = state.services.filter(s => keys.includes(s.vehicle));
+      document.getElementById('serviceHistoryTable').innerHTML = rows.length ? `
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left">
+          <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2">Date</th><th>Vehicle</th><th>Service</th><th>Odometer</th><th>Cost</th><th>Notes</th></tr></thead>
+          <tbody>${rows.map(r => `<tr class="border-b border-slate-100"><td class="py-2">${r.date}</td><td>${state.vehicles[r.vehicle].name}</td><td class="font-semibold">${r.title}</td><td>${Number(r.odometer).toLocaleString()} mi</td><td>$${Number(r.cost).toFixed(2)}</td><td class="text-slate-500">${r.notes || ''}</td></tr>`).join('')}</tbody>
+        </table></div>` : '<p class="text-xs text-slate-500">No service entries logged yet.</p>';
     }
 
-    // =========================================================================
-    // RENDER: REMINDERS & AI INSIGHTS
-    // =========================================================================
     function renderReminders() {
-      const auto = state.blueprint.filter(b => (state.activeVehicle === 'all' || b.vehicle === state.activeVehicle) && b.status !== 'Done');
-      document.getElementById('auto-reminders-list').innerHTML = auto.map(b => `
-        <div class="p-3 rounded-xl border border-gray-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-bold text-slate-900">${VEHICLES[b.vehicle].shortName}: ${b.title}</p>
-            <p class="text-[11px] text-slate-500">${b.interval}</p>
-          </div>
-          ${statusBadgeHTML(b.status)}
+      const el = document.getElementById('remindersList');
+      el.innerHTML = state.reminders.length ? state.reminders.map((r, i) => `
+        <div class="flex items-center justify-between py-2.5 border-b border-slate-100 text-xs">
+          <div><div class="font-semibold">${r.title}</div><div class="text-slate-500">${state.vehicles[r.vehicle].name} ${r.miles ? '• ' + Number(r.miles).toLocaleString() + ' mi' : ''} ${r.date ? '• ' + r.date : ''}</div></div>
+          <button onclick="state.reminders.splice(${i},1);saveState();renderReminders()" class="text-rose-600 font-semibold">Remove</button>
         </div>
-      `).join('');
-
-      const custom = state.reminders.filter(r => state.activeVehicle === 'all' || r.vehicle === state.activeVehicle);
-      document.getElementById('custom-reminders-list').innerHTML = custom.length ? custom.map(r => `
-        <div class="p-3 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-bold text-slate-900">${r.title}</p>
-            <p class="text-[11px] text-slate-500">${VEHICLES[r.vehicle].shortName} ${r.dueMiles ? '• ' + fmtMiles(r.dueMiles) : ''} ${r.dueDate ? '• ' + r.dueDate : ''}</p>
-          </div>
-          <button onclick="deleteReminder('${r.id}')" class="text-red-500 hover:underline font-semibold text-[11px]">Delete</button>
-        </div>
-      `).join('') : '<p class="py-6 text-center text-xs text-slate-400 border-2 border-dashed border-gray-200 rounded-xl">No personal reminders added yet.</p>';
+      `).join('') : '<p class="text-xs text-slate-500">No custom reminders added yet.</p>';
     }
 
-    function deleteReminder(id) {
-      state.reminders = state.reminders.filter(r => r.id !== id);
-      saveState(); refreshAll();
+    function renderAiInsights() {
+      const pilotDue = ZONES.filter(z => getZoneStatus('pilot', z.id) === 'due_now').map(z => z.label);
+      const crvDue = ZONES.filter(z => getZoneStatus('crv', z.id) === 'due_now').map(z => z.label);
+      document.getElementById('aiOutput').innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="text-xs font-bold text-slate-900">2023 Pilot Touring (37k mi)</div>
+          <p class="text-xs text-slate-600">${pilotDue.length ? 'Priority items: ' + pilotDue.join(', ') + '.' : 'No overdue items.'} In Wisconsin road salt, prioritize brake fluid flush and caliper slide-pin lubrication.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="text-xs font-bold text-slate-900">2026 CR-V TrailSport Hybrid (6k mi)</div>
+          <p class="text-xs text-slate-600">${crvDue.length ? 'Priority items: ' + crvDue.join(', ') + '.' : 'Early-stage hybrid.'} Track full-tank MPG logs to catch winter fuel-dilution or tire-pressure drops.</p>
+        </div>`;
     }
 
-    function renderAIInsights() {
-      const pDue = state.blueprint.filter(b => b.vehicle === 'pilot' && b.status === 'Due Now').length;
-      const cDue = state.blueprint.filter(b => b.vehicle === 'crv' && b.status === 'Due Now').length;
-      const cards = [
-        { title: '2023 Honda Pilot Touring (37k mi)', icon: 'shield-check', body: `Currently ${pDue} zone(s) marked Due Now. Focus on the 3-year DOT 3 brake fluid flush and the 37k–45k mi window for 10-speed ATF, transfer case, and i-VTM4 rear differential fluid.` },
-        { title: '2026 CR-V TrailSport Hybrid (6k mi)', icon: 'leaf', body: `Currently ${cDue} zone(s) marked Due Now. First oil change & rotation (Code A1) is covered under Honda Service Pass. Use genuine Honda DPSF-II for the 15k mi rear differential milestone.` }
-      ];
-      document.getElementById('ai-insights-grid').innerHTML = cards.map(c => `
-        <div class="border border-gray-200 bg-slate-50 rounded-2xl p-4">
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-900 mb-1.5"><i data-lucide="${c.icon}" class="w-4 h-4"></i>${c.title}</div>
-          <p class="text-xs text-slate-600 leading-relaxed">${c.body}</p>
-        </div>
-      `).join('');
-      document.getElementById('ai-gemini-key').value = state.geminiKey || '';
-      document.getElementById('gemini-status-pill').textContent = state.geminiKey ? 'Gemini API Active' : 'Built-In Advisor';
+    function renderAll() {
+      renderVehicleCards();
+      renderOverview();
+      renderBlueprint();
+      renderFuel();
+      renderSpendingCharts();
+      renderHistory();
+      renderReminders();
+      renderAiInsights();
       lucide.createIcons();
-    }
-
-    function saveGeminiKeyFromPanel() {
-      state.geminiKey = document.getElementById('ai-gemini-key').value.trim();
-      saveState();
-      renderAIInsights();
-      showToast('API key saved locally');
-    }
-
-    async function askAI() {
-      const q = document.getElementById('ai-question').value.trim();
-      if (!q) return;
-      const box = document.getElementById('ai-answer-box');
-      box.classList.remove('hidden');
-      box.textContent = 'Thinking...';
-      if (state.geminiKey) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `You are a Honda maintenance advisor for a 2023 Honda Pilot Touring (${state.mileage.pilot} mi) and 2026 Honda CR-V TrailSport Hybrid (${state.mileage.crv} mi). Logged entries: ${JSON.stringify(state.entries)}. Question: ${q}` }] }] })
-          });
-          const data = await res.json();
-          box.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
-          return;
-        } catch {}
-      }
-      box.textContent = `Based on your current odometer readings:\n• Pilot (${fmtMiles(state.mileage.pilot)}): Prioritize the 3-year brake fluid flush and plan for 10-speed ATF / rear differential fluid before 45,000 mi.\n• CR-V Hybrid (${fmtMiles(state.mileage.crv)}): Complete your first oil change & tire rotation (A1), then plan for your first rear diff (DPSF-II) change at 15,000 mi.`;
-    }
-
-    // =========================================================================
-    // MODALS & CRUD
-    // =========================================================================
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); lucide.createIcons(); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
-
-    function openMileageModal() {
-      document.getElementById('input-pilot-miles').value = state.mileage.pilot;
-      document.getElementById('input-crv-miles').value = state.mileage.crv;
-      openModal('modal-mileage');
-    }
-    function saveMileage() {
-      state.mileage.pilot = Math.max(0, Number(document.getElementById('input-pilot-miles').value) || 0);
-      state.mileage.crv = Math.max(0, Number(document.getElementById('input-crv-miles').value) || 0);
-      saveState(); closeModal('modal-mileage'); refreshAll(); showToast('Odometer updated');
-    }
-
-    function openExpenseModal() {
-      document.getElementById('expense-modal-title').textContent = 'Log Service';
-      document.getElementById('expense-form').reset();
-      document.getElementById('exp-id').value = '';
-      document.getElementById('exp-zone-id').value = '';
-      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
-      const dv = state.activeVehicle === 'all' ? 'pilot' : state.activeVehicle;
-      document.getElementById('exp-vehicle').value = dv;
-      document.getElementById('exp-miles').value = state.mileage[dv];
-      openModal('modal-expense');
-    }
-
-    function openLogForZone(zoneId) {
-      const z = state.blueprint.find(b => b.id === zoneId);
-      if (!z) return;
-      openExpenseModal();
-      document.getElementById('exp-zone-id').value = zoneId;
-      document.getElementById('exp-vehicle').value = z.vehicle;
-      document.getElementById('exp-miles').value = state.mileage[z.vehicle];
-      document.getElementById('exp-desc').value = z.title;
-      document.getElementById('exp-notes').value = z.spec;
-    }
-
-    function editExpense(id) {
-      const e = state.entries.find(x => x.id === id);
-      if (!e) return;
-      document.getElementById('expense-modal-title').textContent = 'Edit Service Entry';
-      document.getElementById('exp-id').value = e.id;
-      document.getElementById('exp-vehicle').value = e.vehicle;
-      document.getElementById('exp-date').value = e.date;
-      document.getElementById('exp-category').value = e.category;
-      document.getElementById('exp-miles').value = e.miles;
-      document.getElementById('exp-cost').value = e.cost;
-      document.getElementById('exp-desc').value = e.desc;
-      document.getElementById('exp-notes').value = e.notes || '';
-      openModal('modal-expense');
-    }
-
-    function saveExpense(ev) {
-      ev.preventDefault();
-      const id = document.getElementById('exp-id').value;
-      const zoneId = document.getElementById('exp-zone-id').value;
-      const vid = document.getElementById('exp-vehicle').value;
-      const miles = Number(document.getElementById('exp-miles').value) || 0;
-      const obj = {
-        id: id || 'e_' + Date.now(),
-        vehicle: vid,
-        date: document.getElementById('exp-date').value,
-        category: document.getElementById('exp-category').value,
-        miles,
-        cost: Number(document.getElementById('exp-cost').value) || 0,
-        desc: document.getElementById('exp-desc').value.trim(),
-        notes: document.getElementById('exp-notes').value.trim()
-      };
-      if (id) {
-        const idx = state.entries.findIndex(x => x.id === id);
-        if (idx >= 0) state.entries[idx] = obj;
-      } else {
-        state.entries.unshift(obj);
-      }
-      if (zoneId) {
-        const z = state.blueprint.find(b => b.id === zoneId);
-        if (z) z.status = 'Done';
-      }
-      if (miles > state.mileage[vid]) state.mileage[vid] = miles;
-      saveState(); closeModal('modal-expense'); refreshAll(); showToast('Service logged');
-    }
-
-    function deleteExpense(id) { state.entries = state.entries.filter(x => x.id !== id); saveState(); refreshAll(); }
-    function openReminderModal() { document.getElementById('reminder-form').reset(); openModal('modal-reminder'); }
-    function saveReminder(ev) {
-      ev.preventDefault();
-      state.reminders.push({
-        id: 'r_' + Date.now(),
-        vehicle: document.getElementById('rem-vehicle').value,
-        title: document.getElementById('rem-title').value.trim(),
-        dueMiles: Number(document.getElementById('rem-miles').value) || 0,
-        dueDate: document.getElementById('rem-date').value
-      });
-      saveState(); closeModal('modal-reminder'); refreshAll(); showToast('Reminder saved');
-    }
-
-    function openSettingsModal() { document.getElementById('settings-gemini-key').value = state.geminiKey || ''; openModal('modal-settings'); }
-    function saveSettings() { state.geminiKey = document.getElementById('settings-gemini-key').value.trim(); saveState(); closeModal('modal-settings'); refreshAll(); showToast('Settings saved'); }
-    function clearAllLogs() { state.entries = []; state.reminders = []; saveState(); closeModal('modal-settings'); refreshAll(); showToast('All logs cleared', 'info'); }
-
-    function exportJSON() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `my-garage-backup-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-    }
-    function importJSON(ev) {
-      const f = ev.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { state = { ...state, ...JSON.parse(r.result) }; saveState(); closeModal('modal-settings'); refreshAll(); showToast('Backup imported'); } catch { showToast('Invalid JSON file', 'error'); } };
-      r.readAsText(f);
-    }
-    function exportCSV() {
-      const lines = ['Date,Vehicle,Category,Miles,Cost,Description,Notes'];
-      state.entries.forEach(e => lines.push([e.date, VEHICLES[e.vehicle].shortName, e.category, e.miles, e.cost, `"${(e.desc||'').replace(/"/g,'""')}"`, `"${(e.notes||'').replace(/"/g,'""')}"`].join(',')));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-      a.download = `my-garage-history-${new Date().toISOString().split('T')[0]}.csv`;
-      a.click();
-    }
-
-    function setActiveVehicle(vid) {
-      state.activeVehicle = vid;
-      document.querySelectorAll('.vehicle-pill').forEach(btn => {
-        const active = btn.dataset.vehicle === vid;
-        btn.className = active
-          ? 'vehicle-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-white text-slate-900 shadow-sm'
-          : 'vehicle-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-slate-900';
-      });
-      refreshAll();
     }
 
     function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
-      if (tab === 'insights') setTimeout(renderCharts, 30);
-      if (tab === 'ai') renderAIInsights();
-      lucide.createIcons();
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+      if (tab === 'fuel') renderFuel();
+      if (tab === 'spending') renderSpendingCharts();
     }
 
-    function refreshAll() {
-      renderVehicleCards();
-      renderKPIs();
-      renderOverview();
-      renderBlueprint();
-      renderHistory();
-      renderReminders();
-      if (!document.getElementById('tab-insights').classList.contains('hidden')) renderCharts();
-      if (!document.getElementById('tab-ai').classList.contains('hidden')) renderAIInsights();
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openGasModal(vehKey) {
+      const k = vehKey || (activeVehicle === 'crv' ? 'crv' : 'pilot');
+      document.getElementById('gasVehicle').value = k;
+      document.getElementById('gasDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('gasOdometer').value = state.vehicles[k].odometer;
+      document.getElementById('gasGallons').value = '';
+      document.getElementById('gasTotal').value = '';
+      document.getElementById('gasCalcPrice').textContent = '$0.000';
+      openModal('gasModal');
+    }
+    function openServiceModal() {
+      const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
+      document.getElementById('svcVehicle').value = k;
+      document.getElementById('svcDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('svcOdometer').value = state.vehicles[k].odometer;
+      openModal('serviceModal');
+    }
+    function openReminderModal() {
+      document.getElementById('remVehicle').value = activeVehicle === 'crv' ? 'crv' : 'pilot';
+      openModal('reminderModal');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      const ec = document.getElementById('exp-category');
-      const fc = document.getElementById('log-cat-filter');
-      CATEGORIES.forEach(c => { ec.innerHTML += `<option value="${c}">${c}</option>`; fc.innerHTML += `<option value="${c}">${c}</option>`; });
-      document.querySelectorAll('.vehicle-pill').forEach(b => b.addEventListener('click', () => setActiveVehicle(b.dataset.vehicle)));
-      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-      setActiveVehicle('all');
-      lucide.createIcons();
+    function triggerPhotoUpload(k) {
+      photoTargetVehicle = k;
+      document.getElementById('photoUploadInput').click();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.veh-btn').forEach(btn => btn.addEventListener('click', () => {
+      activeVehicle = btn.dataset.veh;
+      document.querySelectorAll('.veh-btn').forEach(b => b.className = 'veh-btn px-3 py-1.5 text-xs font-semibold rounded-lg ' + (b === btn ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'));
+      renderAll();
+    }));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.scope-btn').forEach(btn => btn.addEventListener('click', () => {
+      spendScope = btn.dataset.scope;
+      document.querySelectorAll('.scope-btn').forEach(b => b.className = 'scope-btn px-3 py-1 text-xs font-semibold rounded-lg ' + (b === btn ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'));
+      renderSpendingCharts();
+    }));
+
+    document.getElementById('openGasBtn').addEventListener('click', () => openGasModal());
+    document.getElementById('openServiceBtn').addEventListener('click', openServiceModal);
+    document.getElementById('openMilesBtn').addEventListener('click', () => {
+      document.getElementById('pilotMilesInput').value = state.vehicles.pilot.odometer;
+      document.getElementById('crvMilesInput').value = state.vehicles.crv.odometer;
+      openModal('milesModal');
     });
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('firebaseConfigInput').value = fbConfig ? JSON.stringify(fbConfig, null, 2) : '';
+      document.getElementById('firebasePathInput').value = fbConfig?.path || 'myGarage';
+      document.getElementById('geminiKeyInput').value = state.geminiKey || '';
+      openModal('settingsModal');
+    });
+
+    ['gasGallons', 'gasTotal'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      const g = parseFloat(document.getElementById('gasGallons').value);
+      const t = parseFloat(document.getElementById('gasTotal').value);
+      document.getElementById('gasCalcPrice').textContent = (g > 0 && t > 0) ? '$' + (t / g).toFixed(3) : '$0.000';
+    }));
+
+    document.getElementById('gasForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const vehicle = document.getElementById('gasVehicle').value;
+      const odometer = Number(document.getElementById('gasOdometer').value);
+      const gallons = Number(document.getElementById('gasGallons').value);
+      const total = Number(document.getElementById('gasTotal').value);
+      const date = document.getElementById('gasDate').value;
+      const fullTank = document.getElementById('gasFullTank').checked;
+      state.fuelLogs.push({ id: Date.now(), vehicle, date, odometer, gallons, total, fullTank });
+      if (odometer > state.vehicles[vehicle].odometer) state.vehicles[vehicle].odometer = odometer;
+      saveState();
+      closeModal('gasModal');
+      renderAll();
+    });
+
+    document.getElementById('serviceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const vehicle = document.getElementById('svcVehicle').value;
+      const odometer = Number(document.getElementById('svcOdometer').value);
+      state.services.unshift({
+        id: Date.now(),
+        vehicle,
+        date: document.getElementById('svcDate').value,
+        title: document.getElementById('svcTitle').value.trim(),
+        odometer,
+        cost: Number(document.getElementById('svcCost').value),
+        notes: document.getElementById('svcNotes').value.trim()
+      });
+      if (odometer > state.vehicles[vehicle].odometer) state.vehicles[vehicle].odometer = odometer;
+      saveState();
+      closeModal('serviceModal');
+      renderAll();
+    });
+
+    document.getElementById('milesForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.vehicles.pilot.odometer = Number(document.getElementById('pilotMilesInput').value);
+      state.vehicles.crv.odometer = Number(document.getElementById('crvMilesInput').value);
+      saveState();
+      closeModal('milesModal');
+      renderAll();
+    });
+
+    document.getElementById('reminderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.reminders.push({
+        vehicle: document.getElementById('remVehicle').value,
+        title: document.getElementById('remTitle').value.trim(),
+        miles: Number(document.getElementById('remMiles').value) || null,
+        date: document.getElementById('remDate').value || null
+      });
+      saveState();
+      closeModal('reminderModal');
+      renderReminders();
+    });
+
+    document.getElementById('photoUploadInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file || !photoTargetVehicle) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        photos[photoTargetVehicle] = reader.result;
+        localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
+        renderVehicleCards();
+        lucide.createIcons();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('connectFirebaseBtn').addEventListener('click', () => {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      const path = (document.getElementById('firebasePathInput').value || 'myGarage').trim();
+      try {
+        let parsed = raw.startsWith('http') ? { databaseURL: raw } : JSON.parse(raw);
+        if (!parsed.databaseURL) throw new Error('Missing databaseURL');
+        parsed.path = path;
+        fbConfig = parsed;
+        localStorage.setItem(FB_KEY, JSON.stringify(fbConfig));
+        document.getElementById('firebaseStatusMsg').textContent = 'Connected. Pulling/pushing data...';
+        pullFromFirebase().then(pushToFirebase);
+      } catch (err) {
+        document.getElementById('firebaseStatusMsg').textContent = 'Invalid JSON or missing databaseURL.';
+      }
+    });
+
+    document.getElementById('disconnectFirebaseBtn').addEventListener('click', () => {
+      fbConfig = null;
+      localStorage.removeItem(FB_KEY);
+      setSyncStatus('local', 'Local Only');
+      document.getElementById('firebaseStatusMsg').textContent = 'Disconnected from Firebase.';
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      saveState(true);
+      closeModal('settingsModal');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-garage-backup.json';
+      a.click();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lines = ['type,vehicle,date,odometer,label,amount'];
+      state.services.forEach(s => lines.push(`service,${s.vehicle},${s.date},${s.odometer},"${s.title}",${s.cost}`));
+      state.fuelLogs.forEach(f => lines.push(`fuel,${f.vehicle},${f.date},${f.odometer},"${f.gallons} gal",${f.total}`));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-garage-logs.csv';
+      a.click();
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      file.text().then(txt => {
+        state = { ...DEFAULT_STATE, ...JSON.parse(txt) };
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (!confirm('Clear all logged services, gas fill-ups, and reminders?')) return;
+      state.services = [];
+      state.fuelLogs = [];
+      state.reminders = [];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('runAiBtn').addEventListener('click', renderAiInsights);
+
+    renderAll();
+    if (fbConfig?.databaseURL) pullFromFirebase();
   </script>
 </body>
 </html>
