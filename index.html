@@ -327,12 +327,25 @@
 
   <!-- SERVICE MODAL -->
   <div id="serviceModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Log Service / Repair</h3>
         <button onclick="closeModal('serviceModal')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="serviceForm" class="space-y-3">
+        <!-- AI Quick Log -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="aiServicePrompt" class="text-[11px] font-bold uppercase tracking-wider text-slate-700">AI Quick Log (Code or Plain Text)</label>
+            <span class="text-[10px] text-slate-400">e.g. "B1 at 37500 $145"</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="aiServicePrompt" type="text" placeholder="Type Honda code (A1, B1, 3, 6) or what got done + miles..." class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            <button type="button" id="parseAiServiceBtn" class="px-3 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">Parse</button>
+          </div>
+          <div id="aiServicePreview" class="hidden text-[11px] text-slate-700 bg-white border border-slate-200 rounded-lg p-2.5 space-y-1"></div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
@@ -504,6 +517,18 @@
       { id: 'battery', label: '12V & Hybrid Health', area: 'Power Pack', intervalMi: 30000, intervalMo: 24, spec: 'Load test & vent check' },
     ];
 
+    const MINDER_MAP = {
+      A: { title: 'Engine Oil & Filter (Code A)', zones: ['oil'] },
+      B: { title: 'Engine Oil, Filter & Multi-Point Inspection (Code B)', zones: ['oil', 'inspection'] },
+      '1': { title: 'Tire Rotation & Pressure Check', zones: ['tires'] },
+      '2': { title: 'Engine Air & Cabin Pollen Filters', zones: ['filters'] },
+      '3': { title: 'Transmission / eCVT Fluid Service', zones: ['trans'] },
+      '4': { title: 'Timing Belt / Chain & Spark Plugs', zones: ['timing'] },
+      '5': { title: 'Engine Coolant Replacement', zones: ['coolant'] },
+      '6': { title: 'Rear Differential Fluid (AWD)', zones: ['diff'] },
+      '7': { title: 'Brake Fluid Flush & Caliper Slide-Pin Lube', zones: ['brake_fluid'] }
+    };
+
     const DEFAULT_STATE = {
       vehicles: {
         pilot: { name: '2023 Honda Pilot Touring', color: 'Sonic Grey Pearl', accent: '#5F686E', badge: 'Paid Off', odometer: 37000, photo: 'pilot.png', specs: '3.5L V6 • 10-Speed AT • AWD' },
@@ -526,6 +551,7 @@
     let photoTargetVehicle = null;
     let charts = {};
     let fbTimer = null;
+    let pendingAiZones = [];
 
     function loadState() {
       try {
@@ -602,6 +628,93 @@
         setSyncStatus('synced', 'Firebase Synced');
       } catch {
         setSyncStatus('error', 'Sync Error');
+      }
+    }
+
+    function parseLocalServiceText(text, fallbackVeh) {
+      const lower = text.toLowerCase();
+      let vehicle = fallbackVeh;
+      if (/\b(cr-?v|hybrid|trail\s*sport)\b/.test(lower)) vehicle = 'crv';
+      if (/\b(pilot|touring|v6)\b/.test(lower)) vehicle = 'pilot';
+
+      const milesMatch = text.match(/\b(\d{2,3},?\d{3})\s*(?:mi|miles|m)?\b/i) || text.match(/(?:at|@)\s*(\d{2,6})\b/i);
+      const odometer = milesMatch ? Number(milesMatch[1].replace(/,/g, '')) : Number(state.vehicles[vehicle].odometer);
+
+      const costMatch = text.match(/\$\s*(\d+(?:\.\d{1,2})?)/) || text.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks)\b/i);
+      const cost = costMatch ? Number(costMatch[1]) : 0;
+
+      const codes = [...text.toUpperCase().matchAll(/\b([AB])([1-7])?\b|\b([1-7])\b/g)]
+        .map(m => m[0])
+        .filter(c => MINDER_MAP[c] || (c.length === 2 && MINDER_MAP[c[0]] && MINDER_MAP[c[1]]));
+
+      const titles = [];
+      const zones = new Set();
+
+      codes.forEach(code => {
+        if (MINDER_MAP[code]) {
+          titles.push(MINDER_MAP[code].title);
+          MINDER_MAP[code].zones.forEach(z => zones.add(z));
+        } else {
+          const main = MINDER_MAP[code[0]];
+          const sub = MINDER_MAP[code[1]];
+          if (main && sub) {
+            titles.push(`${main.title} + ${sub.title}`);
+            main.zones.forEach(z => zones.add(z));
+            sub.zones.forEach(z => zones.add(z));
+          }
+        }
+      });
+
+      const keywordZones = [
+        [/oil|0w-?20/, 'oil', 'Engine Oil & Filter'],
+        [/tire|rotat|psi/, 'tires', 'Tire Rotation & PSI'],
+        [/brake\s*fluid|flush|caliper/, 'brake_fluid', 'Brake Fluid Flush'],
+        [/trans|atf|ecvt/, 'trans', 'Transmission / eCVT Fluid'],
+        [/diff|awd\s*fluid|rear\s*diff/, 'diff', 'Rear Differential Fluid'],
+        [/filter|cabin|air\s*filter/, 'filters', 'Air & Cabin Filters'],
+        [/coolant|hv\s*loop/, 'coolant', 'Coolant & HV Loop Check'],
+        [/timing|spark|plug/, 'timing', 'Timing Belt / Chain & Plugs'],
+        [/undercoat|lanolin|rust/, 'undercoat', 'Winter Undercoating'],
+        [/battery|12v/, 'battery', '12V & Hybrid Health'],
+        [/recall|software|tqa|tsb/, 'recall', 'Recall / Software Check']
+      ];
+      keywordZones.forEach(([re, zId, label]) => {
+        if (re.test(lower)) {
+          zones.add(zId);
+          if (!titles.some(t => t.toLowerCase().includes(label.toLowerCase().split(' ')[0]))) titles.push(label);
+        }
+      });
+
+      const title = titles.length ? titles.join(' + ') : text.replace(/\$?\d+(?:\.\d{1,2})?/g, '').replace(/\b(at|miles?|mi)\b/gi, '').trim() || 'Service Entry';
+      return { vehicle, odometer, cost, title, zones: [...zones], notes: `AI quick-log: "${text.trim()}"` };
+    }
+
+    async function parseAiServiceInput(text, fallbackVeh) {
+      const localParsed = parseLocalServiceText(text, fallbackVeh);
+      if (!state.geminiKey) return localParsed;
+      try {
+        const prompt = `Extract JSON only with keys: vehicle ("pilot" or "crv"), title (string), odometer (number|null), cost (number|null), zones (array from ["oil","tires","recall","inspection","filters","trans","diff","brake_fluid","timing","coolant","undercoat","battery"]). Input: "${text}". Fallback vehicle: "${fallbackVeh}".`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (!res.ok) return localParsed;
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) return localParsed;
+        const ai = JSON.parse(jsonMatch[0]);
+        return {
+          vehicle: ai.vehicle === 'crv' ? 'crv' : (ai.vehicle === 'pilot' ? 'pilot' : localParsed.vehicle),
+          title: ai.title || localParsed.title,
+          odometer: Number(ai.odometer) || localParsed.odometer,
+          cost: Number(ai.cost) ?? localParsed.cost,
+          zones: Array.isArray(ai.zones) && ai.zones.length ? ai.zones : localParsed.zones,
+          notes: `Gemini log: "${text.trim()}"`
+        };
+      } catch {
+        return localParsed;
       }
     }
 
@@ -711,7 +824,7 @@
         </div>`;
     }
 
-             function renderBlueprint() {
+    function renderBlueprint() {
       const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
       const v = state.vehicles[k];
       document.getElementById('blueprintVehicleLabel').textContent = v.name;
@@ -744,7 +857,7 @@
           <div class="relative rounded-2xl border border-slate-700 bg-slate-950 p-3 sm:p-4 overflow-x-auto">
             <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 px-1">
               <span>FRONT • ENGINE &amp; AXLE</span>
-              <span>${v.name} • ${(v.mileage || 0).toLocaleString()} MI</span>
+              <span>${v.name} • ${Number(v.odometer || 0).toLocaleString()} MI</span>
               <span>REAR • DIFF &amp; EXHAUST</span>
             </div>
 
@@ -861,34 +974,6 @@
       renderAll();
     }
 
-
-    function markZoneDone(k, zoneId) {
-      state.completedZones[k] = state.completedZones[k] || [];
-      const idx = state.completedZones[k].indexOf(zoneId);
-      if (idx >= 0) state.completedZones[k].splice(idx, 1);
-      else state.completedZones[k].push(zoneId);
-      saveState();
-      renderAll();
-    }
-
-
-    function markZoneDone(k, zoneId) {
-      state.completedZones[k] = state.completedZones[k] || [];
-      const idx = state.completedZones[k].indexOf(zoneId);
-      if (idx >= 0) state.completedZones[k].splice(idx, 1);
-      else state.completedZones[k].push(zoneId);
-      saveState();
-      renderAll();
-    }
-
-    function markZoneDone(k, zoneId) {
-      state.completedZones[k] = state.completedZones[k] || [];
-      const idx = state.completedZones[k].indexOf(zoneId);
-      if (idx >= 0) state.completedZones[k].splice(idx, 1);
-      else state.completedZones[k].push(zoneId);
-      saveState();
-      renderAll();
-    }
     function inspectZone(k, zoneId) { activeVehicle = k; activeZoneId = zoneId; switchTab('blueprint'); }
 
     function computeMpgList(logs) {
@@ -991,7 +1076,7 @@
         </table></div>` : '<p class="text-xs text-slate-500">No service entries logged yet.</p>';
     }
 
-        function getAutoReminders(vehKey) {
+    function getAutoReminders(vehKey) {
       const miles = Number(state.vehicles[vehKey]?.odometer || 0);
       return ZONES
         .map(z => {
@@ -1124,6 +1209,29 @@
       openModal('settingsModal');
     });
 
+    document.getElementById('parseAiServiceBtn').addEventListener('click', async () => {
+      const prompt = document.getElementById('aiServicePrompt').value.trim();
+      if (!prompt) return;
+      const btn = document.getElementById('parseAiServiceBtn');
+      btn.textContent = 'Parsing...';
+      btn.disabled = true;
+      const parsed = await parseAiServiceInput(prompt, document.getElementById('svcVehicle').value);
+      btn.textContent = 'Parse';
+      btn.disabled = false;
+
+      document.getElementById('svcVehicle').value = parsed.vehicle;
+      document.getElementById('svcTitle').value = parsed.title;
+      document.getElementById('svcOdometer').value = parsed.odometer;
+      if (parsed.cost > 0) document.getElementById('svcCost').value = parsed.cost.toFixed(2);
+      document.getElementById('svcNotes').value = parsed.notes;
+      pendingAiZones = parsed.zones;
+
+      const preview = document.getElementById('aiServicePreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `<div><strong>Matched:</strong> ${parsed.title} • <strong>${Number(parsed.odometer).toLocaleString()} mi</strong>${parsed.cost ? ` • <strong>$${parsed.cost.toFixed(2)}</strong>` : ''}</div>
+        <div class="text-emerald-700">Will mark Blueprint done: ${parsed.zones.length ? parsed.zones.join(', ') : 'none'}</div>`;
+    });
+
     ['gasGallons', 'gasTotal'].forEach(id => document.getElementById(id).addEventListener('input', () => {
       const g = parseFloat(document.getElementById('gasGallons').value);
       const t = parseFloat(document.getElementById('gasTotal').value);
@@ -1159,6 +1267,15 @@
         notes: document.getElementById('svcNotes').value.trim()
       });
       if (odometer > state.vehicles[vehicle].odometer) state.vehicles[vehicle].odometer = odometer;
+      if (pendingAiZones.length) {
+        state.completedZones[vehicle] = state.completedZones[vehicle] || [];
+        pendingAiZones.forEach(zId => {
+          if (!state.completedZones[vehicle].includes(zId)) state.completedZones[vehicle].push(zId);
+        });
+        pendingAiZones = [];
+        document.getElementById('aiServicePreview').classList.add('hidden');
+        document.getElementById('aiServicePrompt').value = '';
+      }
       saveState();
       closeModal('serviceModal');
       renderAll();
