@@ -713,9 +713,37 @@
 
     function renderBlueprint() {
       const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
-      document.getElementById('blueprintVehicleLabel').textContent = state.vehicles[k].name;
+      const v = state.vehicles[k];
+      document.getElementById('blueprintVehicleLabel').textContent = v.name;
       const zonesEl = document.getElementById('blueprintZones');
-      zonesEl.innerHTML = ZONES.map(z => {
+
+      const colorMap = {
+        done: '#10B981',
+        due_now: '#F43F5E',
+        due_soon: '#F59E0B',
+        upcoming: '#CBD5E1'
+      };
+
+      const chassisSvg = `
+        <div class="col-span-full relative bg-white border border-slate-200 rounded-2xl p-4 mb-2">
+          <svg viewBox="0 0 600 220" class="w-full h-44">
+            <rect x="120" y="32" width="360" height="156" rx="48" fill="#F1F5F9" stroke="#94A3B8" stroke-width="3"/>
+            <rect x="145" y="54" width="120" height="112" rx="16" fill="#E2E8F0"/>
+            <rect x="280" y="58" width="150" height="104" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+            <rect x="92" y="42" width="46" height="24" rx="8" fill="#334155"/>
+            <rect x="92" y="154" width="46" height="24" rx="8" fill="#334155"/>
+            <rect x="462" y="42" width="46" height="24" rx="8" fill="#334155"/>
+            <rect x="462" y="154" width="46" height="24" rx="8" fill="#334155"/>
+            <circle cx="205" cy="110" r="24" fill="${colorMap[getZoneStatus(k, 'oil')]}"/>
+            <circle cx="325" cy="110" r="22" fill="${colorMap[getZoneStatus(k, 'trans')]}"/>
+            <circle cx="445" cy="110" r="24" fill="${colorMap[getZoneStatus(k, 'diff')]}"/>
+            <text x="205" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">FRONT</text>
+            <text x="325" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">MID</text>
+            <text x="445" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">REAR</text>
+          </svg>
+        </div>`;
+
+      zonesEl.innerHTML = chassisSvg + ZONES.map(z => {
         const st = getZoneStatus(k, z.id);
         const palette = {
           done: 'bg-emerald-50 border-emerald-300 text-emerald-900',
@@ -733,7 +761,7 @@
       const z = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
       const st = getZoneStatus(k, z.id);
       document.getElementById('blueprintInspector').innerHTML = `
-        <div class="text-[11px] font-bold uppercase text-slate-400">${state.vehicles[k].name}</div>
+        <div class="text-[11px] font-bold uppercase text-slate-400">${v.name}</div>
         <h3 class="text-lg font-bold text-slate-900">${z.label}</h3>
         <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${z.spec}</span></p>
         <p class="text-xs text-slate-500">Interval: every ${z.intervalMi < 900000 ? z.intervalMi.toLocaleString() + ' mi / ' : ''}${z.intervalMo} mos</p>
@@ -743,6 +771,7 @@
           </button>
         </div>`;
     }
+
 
     function markZoneDone(k, zoneId) {
       state.completedZones[k] = state.completedZones[k] || [];
@@ -854,14 +883,46 @@
         </table></div>` : '<p class="text-xs text-slate-500">No service entries logged yet.</p>';
     }
 
+        function getAutoReminders(vehKey) {
+      const miles = Number(state.vehicles[vehKey]?.odometer || 0);
+      return ZONES
+        .map(z => {
+          const status = getZoneStatus(vehKey, z.id);
+          const remaining = z.intervalMi < 900000 ? z.intervalMi - (miles % z.intervalMi) : null;
+          return { vehKey, zone: z, status, remaining };
+        })
+        .filter(item => item.status === 'due_now' || item.status === 'due_soon');
+    }
+
     function renderReminders() {
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const autoItems = keys.flatMap(k => getAutoReminders(k));
+      const customItems = state.reminders.filter(r => keys.includes(r.vehicle));
       const el = document.getElementById('remindersList');
-      el.innerHTML = state.reminders.length ? state.reminders.map((r, i) => `
-        <div class="flex items-center justify-between py-2.5 border-b border-slate-100 text-xs">
-          <div><div class="font-semibold">${r.title}</div><div class="text-slate-500">${state.vehicles[r.vehicle].name} ${r.miles ? '• ' + Number(r.miles).toLocaleString() + ' mi' : ''} ${r.date ? '• ' + r.date : ''}</div></div>
-          <button onclick="state.reminders.splice(${i},1);saveState();renderReminders()" class="text-rose-600 font-semibold">Remove</button>
-        </div>
-      `).join('') : '<p class="text-xs text-slate-500">No custom reminders added yet.</p>';
+
+      const autoHtml = autoItems.length
+        ? autoItems.map(a => `
+            <div class="flex items-center justify-between py-2.5 border-b border-slate-100 text-xs">
+              <div>
+                <div class="font-semibold text-slate-900">${a.zone.label} <span class="ml-1.5 text-[10px] font-bold uppercase ${a.status === 'due_now' ? 'text-rose-600' : 'text-amber-600'}">${a.status === 'due_now' ? 'Due Now' : 'Due Soon'}</span></div>
+                <div class="text-slate-500">${state.vehicles[a.vehKey].name} • ${a.zone.spec}${a.remaining !== null ? ` • ~${Math.max(0, a.remaining).toLocaleString()} mi cycle` : ''}</div>
+              </div>
+              <button onclick="inspectZone('${a.vehKey}','${a.zone.id}')" class="text-slate-700 font-semibold hover:underline">Inspect</button>
+            </div>`).join('')
+        : '<p class="text-xs text-slate-500 mb-3">No mileage reminders due now or soon.</p>';
+
+      const customHtml = customItems.length
+        ? customItems.map(r => {
+            const idx = state.reminders.indexOf(r);
+            return `
+              <div class="flex items-center justify-between py-2.5 border-b border-slate-100 text-xs">
+                <div><div class="font-semibold">${r.title} <span class="text-[10px] text-slate-400">(Custom)</span></div><div class="text-slate-500">${state.vehicles[r.vehicle].name} ${r.miles ? '• ' + Number(r.miles).toLocaleString() + ' mi' : ''} ${r.date ? '• ' + r.date : ''}</div></div>
+                <button onclick="state.reminders.splice(${idx},1);saveState();renderReminders()" class="text-rose-600 font-semibold">Remove</button>
+              </div>`;
+          }).join('')
+        : '<p class="text-xs text-slate-500">No custom reminders added yet.</p>';
+
+      el.innerHTML = `<div class="space-y-4"><div><h4 class="text-xs font-bold uppercase text-slate-400 mb-1">Mileage &amp; Schedule Reminders</h4>${autoHtml}</div><div><h4 class="text-xs font-bold uppercase text-slate-400 mb-1">Custom Reminders</h4>${customHtml}</div></div>`;
     }
 
     function renderAiInsights() {
