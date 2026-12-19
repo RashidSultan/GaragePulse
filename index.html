@@ -48,6 +48,7 @@
       background: rgba(15, 23, 42, 0.52);
       backdrop-filter: blur(4px);
     }
+    /* Bigger, colorful, accessible navigation tabs */
     .tab-btn {
       display: inline-flex;
       align-items: center;
@@ -81,6 +82,7 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
+  <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -99,12 +101,14 @@
         </div>
       </div>
 
+      <!-- Vehicle Filter -->
       <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Vehicle Filter">
         <button data-veh="all" class="veh-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">Both Vehicles</button>
         <button data-veh="pilot" class="veh-btn px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900">Pilot</button>
         <button data-veh="crv" class="veh-btn px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900">CR-V Hybrid</button>
       </div>
 
+      <!-- Actions -->
       <div class="flex items-center gap-2 flex-wrap">
         <button id="openMilesBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800">
           <i data-lucide="gauge" class="w-4 h-4"></i> Update Miles
@@ -121,6 +125,7 @@
       </div>
     </div>
 
+    <!-- Bigger, Colorful Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-1 flex items-center gap-2 overflow-x-auto" role="tablist">
       <button role="tab" aria-selected="true" data-tab="overview" class="tab-btn"><i data-lucide="layout-grid" class="w-4 h-4"></i> Overview</button>
       <button role="tab" aria-selected="false" data-tab="blueprint" class="tab-btn"><i data-lucide="cpu" class="w-4 h-4"></i> Maintenance Blueprint</button>
@@ -133,8 +138,10 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Vehicle Cards -->
     <section id="vehicleCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
 
+    <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="tab-panel space-y-6">
       <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -162,12 +169,19 @@
       </div>
     </section>
 
+    <!-- BLUEPRINT TAB -->
     <section id="tab-blueprint" class="tab-panel hidden space-y-5">
       <div class="surface-card p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Realistic Underbody Maintenance Blueprint</h2>
-            <p class="text-xs text-slate-500">Color-coded mechanical schematic (CAD/X-ray view) — click any system to inspect or toggle Done</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Realistic Underbody Maintenance Blueprint</h2>
+              <p class="text-xs text-slate-500">Dedicated schematic per vehicle — click any system to inspect or toggle Done</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Blueprint Vehicle">
+              <button type="button" id="bpSwitchPilot" onclick="setBlueprintVehicle('pilot')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white">2023 Pilot (V6 AWD)</button>
+              <button type="button" id="bpSwitchCrv" onclick="setBlueprintVehicle('crv')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-700 hover:bg-white">2026 CR-V (Hybrid AWD)</button>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Due Now</span>
@@ -191,6 +205,7 @@
       </div>
     </section>
 
+    <!-- FUEL & MPG TAB -->
     <section id="tab-fuel" class="tab-panel hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -213,6 +228,7 @@
       </div>
     </section>
 
+    <!-- SPENDING & INSIGHTS TAB -->
     <section id="tab-spending" class="tab-panel hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -232,6 +248,7 @@
       </div>
     </section>
 
+    <!-- SERVICE HISTORY TAB -->
     <section id="tab-history" class="tab-panel hidden space-y-4">
       <div class="surface-card p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -250,6 +267,7 @@
       </div>
     </section>
 
+    <!-- REMINDERS TAB -->
     <section id="tab-reminders" class="tab-panel hidden space-y-4">
       <div class="surface-card p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -274,6 +292,7 @@
       </div>
     </section>
 
+    <!-- AI INSIGHTS TAB -->
     <section id="tab-ai" class="tab-panel hidden space-y-4">
       <div class="surface-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -288,7 +307,7 @@
     </section>
   </main>
 
-  <!-- Modals -->
+  <!-- QUICK GAS MODAL -->
   <div id="gasModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
@@ -337,6 +356,7 @@
     </div>
   </div>
 
+  <!-- SERVICE MODAL (Create & Edit) -->
   <div id="serviceModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -356,6 +376,7 @@
           </div>
           <div id="aiServicePreview" class="hidden text-[11px] text-slate-700 bg-white border border-blue-200 rounded-lg p-2.5 space-y-1"></div>
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
@@ -395,6 +416,7 @@
     </div>
   </div>
 
+  <!-- MILES MODAL -->
   <div id="milesModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
@@ -418,6 +440,7 @@
     </div>
   </div>
 
+  <!-- REMINDER MODAL -->
   <div id="reminderModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
@@ -454,6 +477,7 @@
     </div>
   </div>
 
+  <!-- SETTINGS & FIREBASE MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -516,6 +540,7 @@
       { id: 'battery', label: '12V & Hybrid Health', area: 'Power Pack', intervalMi: 30000, intervalMo: 24, spec: 'Load test & vent check' },
     ];
 
+    // Schedule milestones up to 200,000 miles derived from your Excel sheet
     const EXCEL_SCHEDULES = {
       pilot: [
         { id: 'recall', code: 'Recall #TQA', label: 'EPS Steering & Shift Software Update', spec: 'Free Dealer Reprogram (26V-721)', note: 'Due now at 37k mi', fixedMiles: [37000] },
@@ -566,6 +591,7 @@
       services: [],
       fuelLogs: [],
       reminders: [],
+      registrations: [],
       geminiKey: ''
     };
 
@@ -770,6 +796,7 @@
       state.completedMilestones[key] = !state.completedMilestones[key];
       saveState();
       renderReminders();
+      renderRegistrationTracker();
       renderOverview();
     }
 
@@ -864,32 +891,66 @@
         </div>`;
     }
 
+    let blueprintVehicleOverride = null;
+
+    function getBlueprintVehicleKey() {
+      if (blueprintVehicleOverride === 'pilot' || blueprintVehicleOverride === 'crv') {
+        return blueprintVehicleOverride;
+      }
+      return activeVehicle === 'crv' ? 'crv' : 'pilot';
+    }
+
+    function setBlueprintVehicle(key) {
+      blueprintVehicleOverride = key === 'crv' ? 'crv' : 'pilot';
+      renderBlueprint();
+    }
+
     function renderBlueprint() {
-      const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
+      const k = getBlueprintVehicleKey();
       const v = state.vehicles[k];
-      document.getElementById('blueprintVehicleLabel').textContent = v.name;
+      const isCrv = k === 'crv';
+
+      const pilotBtn = document.getElementById('bpSwitchPilot');
+      const crvBtn = document.getElementById('bpSwitchCrv');
+      if (pilotBtn && crvBtn) {
+        pilotBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg ' + (!isCrv ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-white');
+        crvBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg ' + (isCrv ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-white');
+      }
+
+      document.getElementById('blueprintVehicleLabel').textContent = `${v.name} (${isCrv ? 'Hybrid e-CVT AWD' : '3.5L V6 10AT AWD'})`;
       const zonesEl = document.getElementById('blueprintZones');
 
       const palette = {
-        done:     { fill: 'url(#bpGradDone)',     stroke: '#34D399', glow: 'rgba(16,185,129,0.55)' },
-        due_now:  { fill: 'url(#bpGradDueNow)',  stroke: '#FB7185', glow: 'rgba(244,63,94,0.65)' },
-        due_soon: { fill: 'url(#bpGradDueSoon)', stroke: '#FBBF24', glow: 'rgba(245,158,11,0.60)' },
-        upcoming: { fill: 'url(#bpGradUpcoming)',stroke: '#38BDF8', glow: 'rgba(56,189,248,0.45)' }
+        done:     { fill: 'url(#bpGradDone)',     stroke: '#34D399' },
+        due_now:  { fill: 'url(#bpGradDueNow)',  stroke: '#FB7185' },
+        due_soon: { fill: 'url(#bpGradDueSoon)', stroke: '#FBBF24' },
+        upcoming: { fill: 'url(#bpGradUpcoming)',stroke: '#38BDF8' }
       };
       const activeZone = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
-      const activeStatus = getZoneStatus(k, activeZone.id);
 
       const p = (id) => {
         const st = getZoneStatus(k, id);
         const sel = activeZone.id === id;
         const c = palette[st] || palette.upcoming;
-        return `fill="${c.fill}" stroke="${sel ? '#FFFFFF' : c.stroke}" stroke-width="${sel ? '3.5' : '2'}" opacity="${sel ? '0.96' : '0.82'}"`;
+        return `fill="${c.fill}" stroke="${sel ? '#FFFFFF' : c.stroke}" stroke-width="${sel ? '3.5' : '2'}" opacity="${sel ? '0.96' : '0.84'}"`;
       };
 
-      const isCrv = k === 'crv';
       const titleTag = isCrv
-        ? '2026 HONDA CR-V TRAILSPORT HYBRID AWD • 2.0L e-CVT'
-        : '2023 HONDA PILOT TOURING AWD • 3.5L V6 10AT';
+        ? '2026 HONDA CR-V TRAILSPORT HYBRID AWD • 2.0L e-CVT • HV BATTERY LOOP'
+        : '2023 HONDA PILOT TOURING AWD • 3.5L V6 • 10-SPEED AT • VTM-4';
+
+      const centerModuleSvg = isCrv ? `
+        <rect x="445" y="232" width="210" height="156" rx="14" ${p('trans')} onclick="selectBlueprintZone('trans')" class="cursor-pointer"/>
+        <text x="550" y="294" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">e-CVT &amp; HV BATTERY</text>
+        <text x="550" y="316" text-anchor="middle" fill="#E0F2FE" font-size="11">Hybrid Powertrain + Coolant</text>
+        <text x="550" y="340" text-anchor="middle" fill="#BAE6FD" font-size="10">CR-V TrailSport Exclusive</text>
+      ` : `
+        <rect x="425" y="242" width="160" height="136" rx="12" ${p('trans')} onclick="selectBlueprintZone('trans')" class="cursor-pointer"/>
+        <text x="505" y="302" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">10-SPEED AT</text>
+        <text x="505" y="323" text-anchor="middle" fill="#E0F2FE" font-size="11">ATF Drain &amp; Fill</text>
+        <rect x="615" y="284" width="130" height="52" rx="10" ${p('awd')} onclick="selectBlueprintZone('awd')" class="cursor-pointer"/>
+        <text x="680" y="314" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">PROP SHAFT</text>
+      `;
 
       zonesEl.innerHTML = `
         <div class="space-y-3">
@@ -899,179 +960,83 @@
                 <pattern id="bpCadGrid" width="44" height="44" patternUnits="userSpaceOnUse">
                   <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#60A5FA" stroke-opacity="0.18" stroke-width="1"/>
                 </pattern>
-                <linearGradient id="bpGradDone" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/>
-                </linearGradient>
-                <linearGradient id="bpGradDueNow" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/>
-                </linearGradient>
-                <linearGradient id="bpGradDueSoon" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/>
-                </linearGradient>
-                <linearGradient id="bpGradUpcoming" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/>
-                </linearGradient>
-                <linearGradient id="bpMetal" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.45"/>
-                  <stop offset="50%" stop-color="#1E3A5F" stop-opacity="0.75"/>
-                  <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9"/>
-                </linearGradient>
+                <linearGradient id="bpGradDone" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+                <linearGradient id="bpGradDueNow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient>
+                <linearGradient id="bpGradDueSoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+                <linearGradient id="bpGradUpcoming" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
               </defs>
-
               <rect width="1100" height="620" fill="#0E2A4A" rx="12"/>
               <rect width="1100" height="620" fill="url(#bpCadGrid)" rx="12"/>
               <rect x="14" y="14" width="1072" height="592" fill="none" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="2"/>
+              <text x="36" y="46" fill="#E2E8F0" font-size="14" font-weight="800" letter-spacing="1">${titleTag}</text>
+              <text x="1064" y="46" text-anchor="end" fill="#93C5FD" font-size="12" font-weight="700">ODO ${Number(v.odometer || 0).toLocaleString()} MI</text>
 
-              <text x="36" y="315" fill="#BFDBFE" font-size="14" font-weight="800" letter-spacing="2">FRONT</text>
-              <text x="1018" y="315" fill="#BFDBFE" font-size="14" font-weight="800" letter-spacing="2">REAR</text>
+              <!-- Chassis silhouette -->
+              <rect x="150" y="105" width="800" height="410" rx="75" fill="#13335A" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
 
-              <path d="M 145 310 C 145 190, 210 156, 315 150 L 820 150 C 915 156, 965 204, 965 310 C 965 416, 915 464, 820 470 L 315 470 C 210 464, 145 430, 145 310 Z"
-                    fill="#091B30" stroke="#93C5FD" stroke-width="3"/>
-              <path d="M 215 215 L 895 215 M 215 405 L 895 405" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="11" stroke-linecap="round"/>
-              <rect x="235" y="232" width="180" height="156" rx="16" fill="url(#bpMetal)" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.5"/>
-              <rect x="755" y="228" width="145" height="164" rx="18" fill="url(#bpMetal)" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.5"/>
+              <!-- Front Engine & Oil -->
+              <rect x="210" y="210" width="180" height="200" rx="16" ${p('oil')} onclick="selectBlueprintZone('oil')" class="cursor-pointer"/>
+              <text x="300" y="302" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">${isCrv ? '2.0L HYBRID ICE' : '3.5L V6 ENGINE'}</text>
+              <text x="300" y="325" text-anchor="middle" fill="#E0F2FE" font-size="11">Oil &amp; Filter / Coolant</text>
 
-              <g fill="#1E3A5F" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.2">
-                <rect x="166" y="242" width="44" height="12" rx="3"/>
-                <rect x="166" y="264" width="44" height="12" rx="3"/>
-                <rect x="166" y="286" width="44" height="12" rx="3"/>
-                <rect x="166" y="308" width="44" height="12" rx="3"/>
-                <rect x="166" y="330" width="44" height="12" rx="3"/>
-                <rect x="166" y="352" width="44" height="12" rx="3"/>
-              </g>
+              ${centerModuleSvg}
 
-              <g class="bp-zone" onclick="activeZoneId='tires';renderBlueprint()">
-                <rect x="242" y="114" width="136" height="54" rx="14" ${p('tires')}/>
-                <rect x="242" y="452" width="136" height="54" rx="14" ${p('tires')}/>
-                <rect x="748" y="114" width="136" height="54" rx="14" ${p('tires')}/>
-                <rect x="748" y="452" width="136" height="54" rx="14" ${p('tires')}/>
-                <text x="310" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FL 235/65R18</text>
-                <text x="310" y="483" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FR 235/65R18</text>
-                <text x="816" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">RL TIRE</text>
-                <text x="816" y="483" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">RR TIRE</text>
-              </g>
+              <!-- Rear Differential -->
+              <rect x="775" y="245" width="135" height="130" rx="14" ${p('diff')} onclick="selectBlueprintZone('diff')" class="cursor-pointer"/>
+              <text x="842" y="305" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">REAR DIFF</text>
+              <text x="842" y="326" text-anchor="middle" fill="#E0F2FE" font-size="10">AWD Fluid (Code 6)</text>
 
-              <g class="bp-zone" onclick="activeZoneId='brake_fluid';renderBlueprint()">
-                <rect x="286" y="176" width="48" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="286" y="420" width="48" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="792" y="176" width="48" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="792" y="420" width="48" height="24" rx="6" ${p('brake_fluid')}/>
-                <text x="310" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="310" y="436" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="816" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="816" y="436" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
-              </g>
+              <!-- 4 Corners: Tires & Brakes -->
+              <rect x="195" y="72" width="145" height="58" rx="12" ${p('tires')} onclick="selectBlueprintZone('tires')" class="cursor-pointer"/>
+              <text x="267" y="106" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">FL TIRE / BRAKE</text>
 
-              <g class="bp-zone" onclick="activeZoneId='coolant';renderBlueprint()">
-                <rect x="208" y="232" width="30" height="156" rx="8" ${p('coolant')}/>
-                <circle cx="223" cy="276" r="10" fill="none" stroke="#FFF" stroke-width="1.5"/>
-                <circle cx="223" cy="344" r="10" fill="none" stroke="#FFF" stroke-width="1.5"/>
-              </g>
+              <rect x="195" y="490" width="145" height="58" rx="12" ${p('tires')} onclick="selectBlueprintZone('tires')" class="cursor-pointer"/>
+              <text x="267" y="524" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">FR TIRE / BRAKE</text>
 
-              <g class="bp-zone" onclick="activeZoneId='oil';renderBlueprint()">
-                <rect x="248" y="246" width="112" height="86" rx="10" ${p('oil')}/>
-                <text x="304" y="286" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">${isCrv ? '2.0L HYBRID' : '3.5L V6'}</text>
-                <text x="304" y="304" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">0W-20 OIL PAN</text>
-              </g>
+              <rect x="760" y="72" width="145" height="58" rx="12" ${p('brakes')} onclick="selectBlueprintZone('brakes')" class="cursor-pointer"/>
+              <text x="832" y="106" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">RL BRAKE / FLUID</text>
 
-              <g class="bp-zone" onclick="activeZoneId='trans';renderBlueprint()">
-                <rect x="248" y="340" width="112" height="44" rx="8" ${p('trans')}/>
-                <text x="304" y="366" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">${isCrv ? 'e-CVT DRIVE' : '10-SPD ATF'}</text>
-              </g>
-
-              <g class="bp-zone" onclick="activeZoneId='recall';renderBlueprint()">
-                <rect x="372" y="298" width="24" height="86" rx="6" ${p('recall')}/>
-                <line x1="250" y1="205" x2="384" y2="298" stroke="#BAE6FD" stroke-width="2.5"/>
-                <line x1="250" y1="415" x2="384" y2="384" stroke="#BAE6FD" stroke-width="2.5"/>
-              </g>
-
-              <g class="bp-zone" onclick="activeZoneId='undercoat';renderBlueprint()">
-                <rect x="424" y="205" width="92" height="210" rx="18" ${p('undercoat')}/>
-                <text x="470" y="305" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">SKID PLATE</text>
-                <text x="470" y="322" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">LANOLIN / WI</text>
-              </g>
-
-              <g class="bp-zone" onclick="activeZoneId='battery';renderBlueprint()">
-                <rect x="528" y="264" width="142" height="92" rx="12" ${p('battery')}/>
-                <text x="599" y="304" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">IPU / BATTERY</text>
-                <text x="599" y="322" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">&amp; AWD SHAFT</text>
-              </g>
-
-              <g class="bp-zone" onclick="activeZoneId='filters';renderBlueprint()">
-                <rect x="612" y="172" width="116" height="72" rx="14" ${p('filters')}/>
-                <rect x="612" y="376" width="116" height="72" rx="14" ${p('filters')}/>
-                <text x="670" y="212" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">FUEL TANK</text>
-                <text x="670" y="416" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">HEAT SHIELD</text>
-              </g>
-
-              <path d="M 380 264 L 526 264 L 548 310 L 760 310 L 845 215 L 930 215 M 760 310 L 845 405 L 930 405"
-                    fill="none" stroke="#E2E8F0" stroke-opacity="0.75" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="886" y="192" width="66" height="44" rx="8" fill="#1E3A5F" stroke="#93C5FD" stroke-width="1.8"/>
-              <rect x="886" y="384" width="66" height="44" rx="8" fill="#1E3A5F" stroke="#93C5FD" stroke-width="1.8"/>
-
-              <g class="bp-zone" onclick="activeZoneId='diff';renderBlueprint()">
-                <rect x="760" y="264" width="98" height="92" rx="16" ${p('diff')}/>
-                <circle cx="809" cy="310" r="24" fill="#0F172A" stroke="#FFF" stroke-width="2.2"/>
-                <text x="809" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="#E0F2FE">REAR DIFF</text>
-              </g>
-
-              <circle cx="912" cy="310" r="40" fill="#0F172A" stroke="#93C5FD" stroke-width="2.2" stroke-dasharray="6 4"/>
-              <text x="912" y="314" text-anchor="middle" font-size="9.5" font-weight="800" fill="#BFDBFE">SPARE</text>
-
-              <rect x="748" y="518" width="332" height="82" rx="4" fill="#091B30" stroke="#93C5FD" stroke-width="1.6"/>
-              <text x="760" y="540" fill="#FFFFFF" font-size="12.5" font-weight="900">${titleTag}</text>
-              <text x="760" y="559" fill="#93C5FD" font-size="10" font-weight="700">UNDERBODY MAINTENANCE BLUEPRINT • CAD/X-RAY</text>
-              <text x="760" y="577" fill="#BAE6FD" font-size="9.5">STATUS: ${activeStatus.toUpperCase().replace('_',' ')} • ODOMETER: ${Number(v.odometer).toLocaleString()} MI</text>
-              <text x="760" y="592" fill="#60A5FA" font-size="9">SCALE 1:20 • WI SEVERE SCHEDULE</text>
+              <rect x="760" y="490" width="145" height="58" rx="12" ${p('brakes')} onclick="selectBlueprintZone('brakes')" class="cursor-pointer"/>
+              <text x="832" y="524" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">RR BRAKE / FLUID</text>
             </svg>
           </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${ZONES.map(z => {
-              const st = getZoneStatus(k, z.id);
-              const sel = z.id === activeZone.id;
-              const chip = st === 'done' ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                : st === 'due_now' ? 'bg-rose-50 border-rose-300 text-rose-900'
-                : st === 'due_soon' ? 'bg-amber-50 border-amber-300 text-amber-900'
-                : 'bg-sky-50 border-sky-200 text-sky-900';
-              return `<button type="button" onclick="activeZoneId='${z.id}';renderBlueprint()" class="text-left px-3 py-2 rounded-xl border text-[11px] font-bold truncate ${chip} ${sel ? 'ring-2 ring-slate-900' : ''}">${z.label}</button>`;
-            }).join('')}
-          </div>
-        </div>`;
-
-      document.getElementById('blueprintInspector').innerHTML = `
-        <div class="text-[11px] font-bold uppercase text-cyan-700">${v.name}</div>
-        <h3 class="text-lg font-extrabold text-slate-900">${activeZone.label}</h3>
-        <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${activeZone.spec}</span></p>
-        <p class="text-xs text-slate-500">Interval: every ${activeZone.intervalMi < 900000 ? activeZone.intervalMi.toLocaleString() + ' mi / ' : ''}${activeZone.intervalMo} mos</p>
-        <div class="flex gap-2 pt-2">
-          <button onclick="markZoneDone('${k}','${activeZone.id}')" class="flex-1 py-2.5 text-xs font-bold rounded-xl ${activeStatus === 'done' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-            ${activeStatus === 'done' ? 'Completed (Click to Undo)' : 'Mark Done'}
-          </button>
-        </div>`;
+        </div>
+      `;
+      renderBlueprintInspector(k, activeZone);
     }
 
+    function selectBlueprintZone(zoneId) {
+      activeZoneId = zoneId;
+      renderBlueprint();
+    }
 
-    function markZoneDone(k, zoneId) {
+    function renderBlueprintInspector(k, zone) {
+      const insp = document.getElementById('blueprintInspector');
+      if (!insp || !zone) return;
+      const st = getZoneStatus(k, zone.id);
+      const isDone = st === 'done';
+      insp.innerHTML = `
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">${state.vehicles[k].name}</div>
+          <h3 class="text-lg font-extrabold text-slate-900">${zone.label}</h3>
+          <p class="text-xs text-slate-600">${zone.desc || 'Scheduled underbody maintenance system.'}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-700">Status: <strong class="uppercase">${st.replace('_', ' ')}</strong></span>
+            <button type="button" onclick="toggleZoneDone('${k}','${zone.id}')" class="px-3.5 py-2 text-xs font-bold rounded-xl ${isDone ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+              ${isDone ? 'Mark Undone' : 'Mark Done'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleZoneDone(k, zoneId) {
       state.completedZones[k] = state.completedZones[k] || [];
       const idx = state.completedZones[k].indexOf(zoneId);
       if (idx >= 0) state.completedZones[k].splice(idx, 1);
       else state.completedZones[k].push(zoneId);
       saveState();
-      renderAll();
-    }
-
-    function inspectZone(k, zoneId) { activeVehicle = k; activeZoneId = zoneId; switchTab('blueprint'); }
-
-    function computeMpgList(logs) {
-      const sorted = [...logs].sort((a, b) => a.odometer - b.odometer);
-      return sorted.map((entry, i) => {
-        if (!entry.fullTank || i === 0) return { ...entry, mpg: null };
-        const prev = sorted[i - 1];
-        const diff = entry.odometer - prev.odometer;
-        const mpg = diff > 0 && entry.gallons > 0 ? diff / entry.gallons : null;
-        return { ...entry, mpg };
-      });
+      renderBlueprint();
     }
 
     function renderFuel() {
@@ -1328,6 +1293,7 @@
       renderSpendingCharts();
       renderHistory();
       renderReminders();
+      renderRegistrationTracker();
       renderAiInsights();
       lucide.createIcons();
     }
@@ -1480,6 +1446,7 @@
         date: document.getElementById('remDate').value || null
       });
       saveState(); closeModal('reminderModal'); renderReminders();
+      renderRegistrationTracker();
     });
 
     document.getElementById('photoUploadInput').addEventListener('change', e => {
@@ -1546,6 +1513,136 @@
 
     renderAll();
     if (fbConfig?.databaseURL) pullFromFirebase();
-  </script>
+  
+    let pendingReceiptMeta = null;
+    function fileToInlinePart(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          resolve({ inline_data: { mime_type: file.type || 'image/jpeg', data: dataUrl.split(',')[1] || '' } });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    function normalizeServiceKey(title) {
+      return String(title || '').toLowerCase().replace(/\b(code|maintenance|service|flush|replacement|change)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function computeServicePriceComparisons(vehicleKey) {
+      const rows = state.services.filter(s => s.vehicle === vehicleKey).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const byEntry = new Map();
+      const groups = new Map();
+      rows.forEach(entry => {
+        const lineItems = Array.isArray(entry.lineItems) && entry.lineItems.length ? entry.lineItems : [{ code: '', title: entry.title, parts: 0, labor: 0, total: Number(entry.cost || 0) }];
+        const comparedLines = lineItems.map(li => {
+          const key = normalizeServiceKey(li.title || entry.title);
+          const prevList = groups.get(key) || [];
+          const prev = prevList.length ? prevList[prevList.length - 1] : null;
+          const curTotal = Number(li.total ?? entry.cost ?? 0);
+          const delta = prev ? +(curTotal - prev.total).toFixed(2) : null;
+          const pct = prev && prev.total > 0 ? +(((curTotal - prev.total) / prev.total) * 100).toFixed(1) : null;
+          prevList.push({ date: entry.date, odometer: entry.odometer, total: curTotal });
+          groups.set(key, prevList);
+          return { ...li, prev, delta, pct };
+        });
+        byEntry.set(entry.id, comparedLines);
+      });
+      return { byEntry, groups };
+    }
+    function addMonthsIso(isoDate, months = 12) {
+      const base = isoDate ? new Date(isoDate + 'T00:00:00') : new Date();
+      if (Number.isNaN(base.getTime())) return '';
+      return new Date(base.getFullYear(), base.getMonth() + months, base.getDate()).toISOString().slice(0, 10);
+    }
+    function daysUntilIso(isoDate) {
+      if (!isoDate) return null;
+      const target = new Date(isoDate + 'T00:00:00').getTime();
+      const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00').getTime();
+      return Math.round((target - today) / 86400000);
+    }
+    function renderRegistrationTracker() {
+      const el = document.getElementById('registrationsList');
+      if (!el) return;
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const rows = (state.registrations || []).filter(r => keys.includes(r.vehicle));
+      if (!rows.length) {
+        el.innerHTML = '<p class="text-xs text-slate-500">No registrations logged yet. Snap a card or notice above—the photo is discarded right after OCR.</p>';
+        return;
+      }
+      el.innerHTML = rows.map(r => {
+        const days = daysUntilIso(r.renewalDate);
+        const badge = days == null ? ''
+          : days <= 0 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Renewal Due</span>'
+          : days <= 30 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Due in ${days}d</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${days}d left</span>`;
+        return `<div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">
+          <div><span class="font-bold text-slate-900">${state.vehicles[r.vehicle].name}</span> ${r.plate ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${r.plate}</span>` : ''} ${badge}
+          <div class="text-slate-600 mt-0.5">Paid <strong>${r.paidDate}</strong> ($${Number(r.fee).toFixed(2)}) • Next renewal: <strong>${r.renewalDate}</strong></div></div>
+          <button type="button" onclick="deleteRegistrationRecord(${r.id})" class="text-rose-600 hover:underline font-semibold">Remove</button>
+        </div>`;
+      }).join('');
+    }
+    function deleteRegistrationRecord(id) {
+      state.registrations = (state.registrations || []).filter(r => r.id !== id);
+      saveState();
+      renderRegistrationTracker();
+    }
+    document.getElementById('scanReceiptBtn')?.addEventListener('click', async () => {
+      const input = document.getElementById('receiptFilesInput');
+      const statusEl = document.getElementById('receiptScanStatus');
+      if (!input?.files?.length) { statusEl.textContent = 'Select 1–2 receipt photos first.'; return; }
+      if (!state.geminiKey) { statusEl.textContent = 'Add Gemini API Key in Settings first.'; return; }
+      statusEl.textContent = 'Reading receipt in memory (not saving image)...';
+      try {
+        const parts = await Promise.all([...input.files].slice(0, 3).map(fileToInlinePart));
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Extract JSON only: {"vehicle":"pilot"|"crv","roNumber":"","date":"YYYY-MM-DD","odometer":0,"shop":"","laborTotal":0,"partsTotal":0,"shopSupplies":0,"discountTotal":0,"taxTotal":0,"grandTotal":0,"lineItems":[{"code":"","title":"","parts":0,"labor":0,"total":0}]}' }, ...parts] }] })
+        });
+        const data = await res.json();
+        const match = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(match[0]);
+        pendingReceiptMeta = parsed;
+        document.getElementById('svcVehicle').value = parsed.vehicle === 'crv' ? 'crv' : 'pilot';
+        if (parsed.date) document.getElementById('svcDate').value = parsed.date;
+        if (parsed.odometer) document.getElementById('svcOdometer').value = parsed.odometer;
+        document.getElementById('svcTitle').value = (parsed.lineItems || []).map(x => `${x.code || ''} ${x.title || ''}`.trim()).join(' • ') || 'Dealer Service';
+        if (parsed.grandTotal) document.getElementById('svcCost').value = Number(parsed.grandTotal).toFixed(2);
+        input.value = '';
+        statusEl.textContent = 'Parsed in memory; image discarded. Click Save Entry.';
+      } catch (e) { statusEl.textContent = e.message || 'OCR error.'; }
+    });
+    document.getElementById('scanRegBtn')?.addEventListener('click', async () => {
+      const input = document.getElementById('regPhotoInput');
+      const statusEl = document.getElementById('regScanStatus');
+      const file = input?.files?.[0];
+      if (!file) { statusEl.textContent = 'Select a registration photo first.'; return; }
+      if (!state.geminiKey) { statusEl.textContent = 'Add Gemini API Key in Settings first.'; return; }
+      statusEl.textContent = 'Reading registration in memory (photo will not be saved)...';
+      try {
+        const part = await fileToInlinePart(file);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Extract JSON only: {"vehicle":"pilot"|"crv","plate":"","vin":"","state":"WI","paidDate":"YYYY-MM-DD","renewalDate":"YYYY-MM-DD","fee":0,"termMonths":12}' }, part] }] })
+        });
+        const data = await res.json();
+        const match = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').match(/\{[\s\S]*\}/);
+        const rec = JSON.parse(match[0]);
+        const vehicle = rec.vehicle === 'crv' ? 'crv' : 'pilot';
+        const paidDate = rec.paidDate || new Date().toISOString().slice(0, 10);
+        const renewalDate = rec.renewalDate || addMonthsIso(paidDate, Number(rec.termMonths) || 12);
+        const fee = Number(rec.fee || 0);
+        state.registrations = state.registrations || [];
+        state.registrations.unshift({ id: Date.now(), vehicle, plate: (rec.plate || '').toUpperCase(), vin: (rec.vin || '').toUpperCase(), stateCode: (rec.state || 'WI').toUpperCase(), paidDate, renewalDate, fee });
+        if (fee > 0) state.services.unshift({ id: Date.now() + 1, vehicle, date: paidDate, title: `Registration Renewal (${rec.plate || 'WI'})`, odometer: Number(state.vehicles[vehicle]?.odometer || 0), cost: fee, notes: `Next renewal: ${renewalDate}`, lineItems: [] });
+        state.reminders.push({ vehicle, title: `Registration Renewal Due (${rec.plate || 'Plate'})`, miles: null, date: renewalDate });
+        saveState();
+        renderAll();
+        input.value = '';
+        statusEl.textContent = `Saved $${fee.toFixed(2)} • Next renewal ${renewalDate}. Photo discarded.`;
+      } catch (e) { statusEl.textContent = e.message || 'Registration OCR error.'; }
+    });
+</script>
 </body>
 </html>
