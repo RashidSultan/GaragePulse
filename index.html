@@ -6,25 +6,24 @@
   <title>My Garage — Maintenance &amp; Telemetry Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-  <script>window.lucide = window.lucide || { createIcons: function () {} };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-            colors: {
-              pilot: '#5F686E', 'pilot-light': '#EEF0F2',
-              crv: '#1E3A5F', 'crv-light': '#EBF1F8'
-            }
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            pilot: '#5F686E',
+            'pilot-light': '#EEF0F2',
+            crv: '#1E3A5F',
+            'crv-light': '#EBF1F8',
           }
         }
-      };
-    }
+      }
+    };
   </script>
   <style>
     body {
@@ -33,16 +32,33 @@
       font-family: 'Inter', system-ui, sans-serif;
     }
     .surface-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.15rem;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1.15rem;
       box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
     }
-    .card-hover { transition: transform 0.16s ease, box-shadow 0.16s ease; }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.1); }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.1);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+    }
     .tab-btn {
-      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.05rem;
-      font-size: 0.875rem; font-weight: 700; border-radius: 0.85rem; border: 1.5px solid transparent;
-      transition: all 0.16s ease; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border-radius: 0.85rem;
+      border: 1.5px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
     }
     .tab-btn[data-tab="overview"]   { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
     .tab-btn[data-tab="blueprint"]  { background: #ECFEFF; color: #155E75; border-color: #A5F3FC; }
@@ -51,6 +67,7 @@
     .tab-btn[data-tab="history"]    { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
     .tab-btn[data-tab="reminders"]  { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
     .tab-btn[data-tab="ai"]         { background: #FDF2F8; color: #9D174D; border-color: #FBCFE8; }
+
     .tab-btn[aria-selected="true"][data-tab="overview"]  { background: linear-gradient(135deg,#4F46E5,#2563EB); color: #FFF; border-color: #4338CA; box-shadow: 0 6px 16px -4px rgba(79,70,229,.45); }
     .tab-btn[aria-selected="true"][data-tab="blueprint"] { background: linear-gradient(135deg,#0891B2,#0284C7); color: #FFF; border-color: #0E7490; box-shadow: 0 6px 16px -4px rgba(8,145,178,.45); }
     .tab-btn[aria-selected="true"][data-tab="fuel"]      { background: linear-gradient(135deg,#059669,#10B981); color: #FFF; border-color: #047857; box-shadow: 0 6px 16px -4px rgba(5,150,105,.45); }
@@ -58,15 +75,32 @@
     .tab-btn[aria-selected="true"][data-tab="history"]   { background: linear-gradient(135deg,#1D4ED8,#3B82F6); color: #FFF; border-color: #1E40AF; box-shadow: 0 6px 16px -4px rgba(29,78,216,.45); }
     .tab-btn[aria-selected="true"][data-tab="reminders"] { background: linear-gradient(135deg,#D97706,#F59E0B); color: #FFF; border-color: #B45309; box-shadow: 0 6px 16px -4px rgba(217,119,6,.45); }
     .tab-btn[aria-selected="true"][data-tab="ai"]        { background: linear-gradient(135deg,#DB2777,#EC4899); color: #FFF; border-color: #BE185D; box-shadow: 0 6px 16px -4px rgba(219,39,119,.45); }
+
     .bp-zone { cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
-    .bp-zone:hover { filter: brightness(1.15); }
+    .bp-zone:hover { filter: brightness(1.12); }
+
     .toast-msg {
-      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 70; background: #0F172A; color: #FFFFFF;
-      font-size: 0.75rem; font-weight: 700; padding: 0.65rem 1rem; border-radius: 0.85rem;
-      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.35); border: 1px solid rgba(255,255,255,0.14);
-      opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none;
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 70;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.65rem 1rem;
+      border-radius: 0.85rem;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
     }
-    .toast-msg.show { opacity: 1; transform: translateY(0); }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
@@ -131,12 +165,13 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Maintenance Attention</h2>
-              <p class="text-xs text-slate-500">Status derived from each car's odometer &amp; WI schedule</p>
+              <p class="text-xs text-slate-500">Status derived from your odometer &amp; Excel WI schedule</p>
             </div>
             <button onclick="switchTab('blueprint')" class="text-xs font-bold text-cyan-700 hover:underline">Open Blueprint &rarr;</button>
           </div>
           <div id="overviewAttentionList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
+
         <div class="surface-card p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -148,15 +183,16 @@
           <div id="overviewRecentHistory"></div>
         </div>
       </div>
+
       <div id="overviewReadinessStrip" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
     <section id="tab-blueprint" class="tab-panel hidden space-y-5">
       <div class="surface-card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">Underbody Maintenance Blueprints</h2>
-            <p class="text-xs text-slate-500">Each vehicle has its own schematic and service checklist. Click any system to inspect it or mark it Done.</p>
+            <h2 class="text-base font-extrabold text-slate-900">Realistic Underbody Maintenance Blueprints</h2>
+            <p class="text-xs text-slate-500">Each vehicle shows its own distinct schematic &amp; color-coded service status — click any zone to inspect or toggle Done</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Due Now</span>
@@ -165,8 +201,9 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Upcoming</span>
           </div>
         </div>
+
+        <div id="blueprintVehiclesContainer" class="space-y-6"></div>
       </div>
-      <div id="blueprintPanels" class="space-y-6"></div>
     </section>
 
     <section id="tab-fuel" class="tab-panel hidden space-y-5">
@@ -185,6 +222,7 @@
         <div class="surface-card p-4 border-t-4 border-t-blue-600"><h3 class="text-xs font-bold text-slate-700 mb-2">Monthly Fuel Spend</h3><canvas id="fuelSpendChart" height="190"></canvas></div>
         <div class="surface-card p-4 border-t-4 border-t-amber-500"><h3 class="text-xs font-bold text-slate-700 mb-2">Price / Gallon</h3><canvas id="priceChart" height="190"></canvas></div>
       </div>
+
       <div class="surface-card p-5 border-l-4 border-l-emerald-500">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
@@ -208,6 +246,7 @@
         </div>
         <div id="gasSavingsResult" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
       </div>
+
       <div class="surface-card p-5">
         <h3 class="text-sm font-bold text-slate-900 mb-3">Fill-Up Log</h3>
         <div id="fuelLogTable"></div>
@@ -239,7 +278,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">Service History</h2>
-            <p class="text-xs text-slate-500">Maintenance &amp; repair records with line-item price comparisons, edit, and delete</p>
+            <p class="text-xs text-slate-500">Organized maintenance &amp; repair records with RO breakdown, price comparisons, edit, and delete</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <input id="historySearchInput" type="text" placeholder="Filter RO, code, part..." class="rounded-xl border border-slate-200 px-3 py-2 text-xs w-48" />
@@ -250,16 +289,14 @@
         </div>
         <div id="serviceHistoryTable"></div>
       </div>
-    </section>
 
-    <section id="tab-reminders" class="tab-panel hidden space-y-4">
       <div id="registrationTrackerCard" class="surface-card p-5 space-y-4 border-t-4 border-t-indigo-500">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900">Registration &amp; Plate Renewals (No Image Saved)</h3>
             <p class="text-xs text-slate-500">Snap a registration card or renewal notice to log fee, paid date, and next due date</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <input id="regPhotoInput" type="file" accept="image/*" capture="environment" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700" />
             <button type="button" id="scanRegBtn" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white whitespace-nowrap">Scan Reg</button>
           </div>
@@ -267,12 +304,14 @@
         <p id="regScanStatus" class="text-xs text-indigo-700"></p>
         <div id="registrationsList" class="space-y-2"></div>
       </div>
+    </section>
 
+    <section id="tab-reminders" class="tab-panel hidden space-y-4">
       <div class="surface-card p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">Mileage Roadmap &amp; Reminders (0–200,000 Miles)</h2>
-            <p class="text-xs text-slate-500">Generated from the Wisconsin maintenance schedule relative to each vehicle's current odometer</p>
+            <p class="text-xs text-slate-500">Generated from your Excel Wisconsin maintenance schedule relative to each vehicle's current odometer</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <select id="reminderFilterSelect" class="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs font-semibold text-amber-900">
@@ -296,7 +335,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">AI Garage Diagnostics</h2>
-            <p class="text-xs text-slate-500">Schedule, Wisconsin winter &amp; shop-rate analysis for Pilot (3.5L V6) and CR-V (2.0L Hybrid)</p>
+            <p class="text-xs text-slate-500">Schedule, rate comparison &amp; Wisconsin winter analysis for Pilot (3.5L V6) and CR-V (2.0L Hybrid)</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="runAiBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-pink-600 hover:bg-pink-700 text-white">Refresh Analysis</button>
@@ -366,17 +405,6 @@
       </div>
       <form id="serviceForm" class="space-y-3">
         <input id="svcEditId" type="hidden" />
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="aiServicePrompt" class="text-[11px] font-bold uppercase tracking-wider text-blue-900">AI Quick Log (Code or Repair Order)</label>
-            <span class="text-[10px] text-blue-700">e.g. "B1 at 37500 $145"</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="aiServicePrompt" type="text" placeholder="Type Honda code (A1, B1, 3, 6) or paste RO text..." class="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs" />
-            <button type="button" id="parseAiServiceBtn" class="px-3 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">Parse</button>
-          </div>
-          <div id="aiServicePreview" class="hidden text-[11px] text-slate-700 bg-white border border-blue-200 rounded-lg p-2.5 space-y-1"></div>
-        </div>
 
         <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
           <div class="flex items-center justify-between">
@@ -390,6 +418,17 @@
           <p id="receiptScanStatus" class="text-[11px] text-emerald-800"></p>
         </div>
 
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="aiServicePrompt" class="text-[11px] font-bold uppercase tracking-wider text-blue-900">AI Quick Log (Code or Repair Order)</label>
+            <span class="text-[10px] text-blue-700">e.g. "B1 at 37500 $145"</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="aiServicePrompt" type="text" placeholder="Type Honda code (A1, B1, 3, 6) or paste RO text..." class="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs" />
+            <button type="button" id="parseAiServiceBtn" class="px-3 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">Parse</button>
+          </div>
+          <div id="aiServicePreview" class="hidden text-[11px] text-slate-700 bg-white border border-blue-200 rounded-lg p-2.5 space-y-1"></div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle</label>
@@ -510,7 +549,7 @@
         <p id="firebaseStatusMsg" class="text-[11px] text-slate-500"></p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Gemini API Key (needed for receipt &amp; registration OCR; stored in this browser only)</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Optional Gemini API Key (localStorage)</label>
         <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -536,59 +575,29 @@
     const PHOTO_KEY = 'my_garage_photos_v1';
     const FB_KEY = 'my_garage_firebase_v1';
 
-    /* ------------------------------------------------------------------
-       Helpers
-    ------------------------------------------------------------------ */
-    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const fmtIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const todayIso = () => fmtIso(new Date());
-    const num = v => Number(v) || 0;
-
-    /* ------------------------------------------------------------------
-       Per-vehicle blueprint zones (each car has its OWN systems list)
-    ------------------------------------------------------------------ */
-    const ZONE_DEFS = {
-      pilot: [
-        { id: 'oil',         label: 'Engine Oil & Filter',        area: 'Front Bay',       interval: 'Every 5,000 mi (WI severe)', spec: '0W-20 Full Synthetic (5.8 qt)' },
-        { id: 'tires',       label: 'Tire Rotation & PSI',        area: 'All 4 Corners',   interval: 'Every 7,500 mi',             spec: '35 PSI all four tires / AWD tread match' },
-        { id: 'recall',      label: 'Recall / Software Update',   area: 'ECU & EPS',       interval: 'One-time (37,000 mi)',       spec: 'Recall #TQA / NHTSA 26V-721 (free reprogram)' },
-        { id: 'inspection',  label: 'Multi-Point & Salt Inspection', area: 'Underbody',    interval: 'Every 15,000 mi',            spec: 'Brakes, boots, hoses, WI salt check' },
-        { id: 'filters',     label: 'Air & Cabin Filters',        area: 'Intake & HVAC',   interval: 'Every 30,000 mi',            spec: 'OEM engine & pollen filters' },
-        { id: 'trans',       label: '10-Speed ATF & Transfer Fluid', area: 'Drivetrain',   interval: 'Every 40,000 mi',            spec: 'Honda ATF DW-1' },
-        { id: 'diff',        label: 'i-VTM4 Rear Differential',   area: 'Rear Axle',       interval: 'Every 40,000 mi',            spec: 'Honda AWD Differential Fluid' },
-        { id: 'brake_fluid', label: 'Brake Fluid Flush',          area: 'Hydraulic Lines', interval: 'Every 3 years',              spec: 'Honda Heavy Duty DOT 3 + caliper pin lube' },
-        { id: 'timing',      label: 'Timing Belt, Water Pump & Plugs', area: 'Valvetrain', interval: '100,000 mi / 200,000 mi',    spec: 'OEM timing kit + spark plugs' },
-        { id: 'coolant',     label: 'Engine Coolant',             area: 'Radiator',        interval: '110,000 mi then 60,000 mi',  spec: 'Honda Type 2 Long-Life' },
-        { id: 'undercoat',   label: 'Winter Undercoating',        area: 'Frame Rails',     interval: 'Annual / 15,000 mi',         spec: 'Lanolin corrosion protection' },
-        { id: 'battery',     label: '12V Battery & Charging',     area: 'Front Corner',    interval: 'Every 30,000 mi / 24 mo',    spec: 'Load test, terminals, vent check' }
-      ],
-      crv: [
-        { id: 'oil',         label: 'Engine Oil & Filter',        area: 'Engine Bay',      interval: 'Every 5,000 mi (WI severe)', spec: '0W-20 Full Synthetic (4.2 qt)' },
-        { id: 'tires',       label: 'Tire Rotation & PSI',        area: 'All 4 Corners',   interval: 'Every 7,500 mi',             spec: '35F / 33R PSI (235/60R18)' },
-        { id: 'inspection',  label: 'Multi-Point & Salt Inspection', area: 'Subframe',     interval: 'Every 15,000 mi',            spec: 'Brakes, boots, HV cable shield, salt check' },
-        { id: 'filters',     label: 'Air & Cabin Filters',        area: 'Intake & HVAC',   interval: 'Every 30,000 mi',            spec: '17220-6MA-J01 / 80291-TF3-E01' },
-        { id: 'trans',       label: 'eCVT / Direct Drive Fluid',  area: 'e-CVT & Motors',  interval: 'Every 50,000 mi',            spec: 'Honda HEVF-Type 1 (3.0 qt)' },
-        { id: 'diff',        label: 'AWD Rear Differential',      area: 'Rear Axle',       interval: '15,000 mi then every 30,000 mi', spec: 'Honda DPSF-II (1.32 qt)' },
-        { id: 'brake_fluid', label: 'Brake Fluid Flush',          area: 'Hydraulic Lines', interval: 'Every 3 years',              spec: 'Honda DOT 3 + caliper slide-pin lube' },
-        { id: 'timing',      label: 'Spark Plugs (Timing Chain)', area: 'Cylinder Head',   interval: 'Every 100,000 mi',           spec: 'NGK DILZKAR7G11Y' },
-        { id: 'coolant',     label: 'Engine & HV Coolant',        area: 'Cooling Loop',    interval: 'Every 60,000 mi',            spec: 'Honda Type 2 + HV loop check' },
-        { id: 'undercoat',   label: 'Winter Undercoating',        area: 'Chassis Rails',   interval: 'Annual / 15,000 mi',         spec: 'Lanolin + caliper slide-pin care' },
-        { id: 'battery',     label: '12V & Hybrid Battery Health', area: 'IPU / Rear Floor', interval: 'Every 30,000 mi',          spec: 'Load test, IPU vent & fan check' },
-        { id: 'warranty',    label: 'Warranty Record Check',      area: 'Records',         interval: '150,000 mi milestone',       spec: '10yr/150k head gasket record & HV health log' }
-      ]
-    };
-    const zoneDef = (k, id) => (ZONE_DEFS[k] || []).find(z => z.id === id) || { id, label: id, area: '', interval: '', spec: '' };
-    const zoneValid = (k, id) => (ZONE_DEFS[k] || []).some(z => z.id === id);
+    const ZONES = [
+      { id: 'oil', label: 'Engine Oil & Filter', area: 'Front Bay', intervalMi: 5000, intervalMo: 12, spec: '0W-20 Full Synthetic' },
+      { id: 'tires', label: 'Tire Rotation & PSI', area: 'All 4 Corners', intervalMi: 7500, intervalMo: 12, spec: '35 PSI target / AWD tread match' },
+      { id: 'recall', label: 'Recall / Software Check', area: 'ECU & EPS', intervalMi: 999999, intervalMo: 999, spec: 'Recall #TQA / NHTSA 26V-721' },
+      { id: 'inspection', label: 'Multi-Point Inspection', area: 'Underbody', intervalMi: 15000, intervalMo: 12, spec: 'Brakes, boots, WI salt check' },
+      { id: 'filters', label: 'Air & Cabin Filters', area: 'Intake & HVAC', intervalMi: 30000, intervalMo: 24, spec: 'OEM engine & pollen filters' },
+      { id: 'trans', label: 'Transmission / eCVT Fluid', area: 'Drivetrain', intervalMi: 40000, intervalMo: 48, spec: 'Honda ATF / HEVF-Type 1' },
+      { id: 'diff', label: 'Rear Differential Fluid', area: 'Rear Axle', intervalMi: 30000, intervalMo: 48, spec: 'Honda DPSF-II / AWD fluid' },
+      { id: 'brake_fluid', label: 'Brake Fluid Flush', area: 'Hydraulic Lines', intervalMi: 999999, intervalMo: 36, spec: 'DOT 3 + caliper pin lube' },
+      { id: 'timing', label: 'Timing Belt / Chain & Plugs', area: 'Valvetrain', intervalMi: 100000, intervalMo: 84, spec: 'OEM kit / spark plugs' },
+      { id: 'coolant', label: 'Coolant & HV Loop Check', area: 'Cooling System', intervalMi: 60000, intervalMo: 72, spec: 'Honda Type 2 Long-Life' },
+      { id: 'undercoat', label: 'Winter Undercoating', area: 'Chassis Rail', intervalMi: 15000, intervalMo: 12, spec: 'Lanolin corrosion protection' },
+      { id: 'battery', label: '12V & Hybrid Health', area: 'Power Pack', intervalMi: 30000, intervalMo: 24, spec: 'Load test & vent check' },
+    ];
 
     const EXCEL_SCHEDULES = {
       pilot: [
         { id: 'recall', code: 'Recall #TQA', label: 'EPS Steering & Shift Software Update', spec: 'Free Dealer Reprogram (26V-721)', note: 'Due now at 37k mi', fixedMiles: [37000] },
-        { id: 'oil', code: 'A / B', label: 'Engine Oil & Filter Change', spec: '0W-20 Full Synthetic (5.8 qt)', note: 'Every 5k mi in WI winters', step: 5000 },
-        { id: 'tires', code: 'Sub-1', label: 'Tire Rotation & PSI Check', spec: '35 PSI all four tires', note: 'Every 7.5k mi for AWD tread', step: 7500 },
-        { id: 'inspection', code: 'Code B', label: 'Multi-Point & Salt Inspection', spec: 'Brakes, boots, hoses, chassis', note: 'Every 15k mi', step: 15000 },
-        { id: 'undercoat', code: 'WI Care', label: 'Lanolin Winter Undercoating', spec: 'Chassis & frame rails', note: 'Annual / 15k mi WI salt protection', step: 15000 },
-        { id: 'filters', code: 'Sub-2', label: 'Engine Air & Cabin Pollen Filters', spec: 'OEM filters + belt check', note: 'Every 30k mi', step: 30000 },
-        { id: 'battery', code: 'Sub-8', label: '12V Battery & Charging Test', spec: 'Load test, terminals, vent check', note: 'Every 30k mi / 24 mo', step: 30000 },
+        { id: 'oil', code: 'A / B', label: 'Engine Oil & Filter Change', spec: '0W-20 Full Synthetic (5.8 qt)', note: 'Every 5k mi in WI winters', step: 5000, start: 5000 },
+        { id: 'tires', code: 'Sub-1', label: 'Tire Rotation & PSI Check', spec: '35 PSI all four tires', note: 'Every 7.5k mi for AWD tread', step: 7500, start: 7500 },
+        { id: 'inspection', code: 'Code B', label: 'Multi-Point & Salt Inspection', spec: 'Brakes, boots, hoses, chassis', note: 'Every 15k mi', step: 15000, start: 15000 },
+        { id: 'undercoat', code: 'WI Care', label: 'Lanolin Winter Undercoating', spec: 'Chassis & frame rails', note: 'Annual / 15k mi WI salt protection', step: 15000, start: 15000 },
+        { id: 'filters', code: 'Sub-2', label: 'Engine Air & Cabin Pollen Filters', spec: 'OEM filters + belt check', note: 'Every 30k mi', step: 30000, start: 30000 },
         { id: 'trans', code: 'Sub-3', label: '10-Speed ATF & Transfer Fluid', spec: 'Honda ATF (37k–45k first)', note: 'Every 40k mi cycle', fixedMiles: [40000, 80000, 120000, 160000, 200000] },
         { id: 'diff', code: 'Sub-6', label: 'i-VTM4 Rear Differential Fluid', spec: 'Honda AWD Differential Fluid', note: 'Every 40k mi cycle', fixedMiles: [40000, 80000, 120000, 160000, 200000] },
         { id: 'brake_fluid', code: 'Sub-7', label: 'Brake Fluid Flush & Pin Lube', spec: 'Honda Heavy Duty DOT 3', note: 'Every 3 yrs (Due now 2023→2026)', fixedMiles: [37000, 75000, 115000, 155000, 195000] },
@@ -597,18 +606,15 @@
       ],
       crv: [
         { id: 'oil', code: 'A1 Pass', label: 'First Service Pass Oil & Rotation', spec: '0W-20 (4.2 qt, 15400-PLM-A02)', note: 'Honda Service Pass before Feb 2027', fixedMiles: [6000] },
-        { id: 'oil', code: 'A / B', label: 'Engine Oil & Filter Change', spec: '0W-20 Full Synthetic (4.2 qt)', note: 'Every 5k mi (10yr/150k warranty)', step: 5000 },
-        { id: 'tires', code: 'Sub-1', label: 'Tire Rotation & PSI Check', spec: '35F / 33R PSI (235/60R18)', note: 'Every 7.5k mi', step: 7500 },
-        { id: 'inspection', code: 'Code B', label: 'Multi-Point & Salt Inspection', spec: 'Brakes, boots, HV cable shield', note: 'Every 15k mi', step: 15000 },
+        { id: 'oil', code: 'A / B', label: 'Engine Oil & Filter Change', spec: '0W-20 Full Synthetic (4.2 qt)', note: 'Every 5k mi (10yr/150k warranty)', step: 5000, start: 5000 },
+        { id: 'tires', code: 'Sub-1', label: 'Tire Rotation & PSI Check', spec: '35F / 33R PSI (235/60R18)', note: 'Every 7.5k mi', step: 7500, start: 7500 },
         { id: 'diff', code: 'Sub-6', label: 'AWD Rear Differential Fluid', spec: 'Honda DPSF-II (1.32 qt)', note: '15k first, then 30k mi', fixedMiles: [15000, 45000, 75000, 105000, 135000, 165000, 195000] },
-        { id: 'filters', code: 'Sub-2', label: 'Engine Air & Cabin Filters', spec: '17220-6MA-J01 / 80291-TF3-E01', note: 'Every 30k mi', step: 30000 },
-        { id: 'undercoat', code: 'WI Care', label: 'Lanolin Winter Undercoating', spec: 'Chassis & caliper slide-pin care', note: 'Every 15k mi / annual WI winter', step: 15000 },
-        { id: 'battery', code: 'Sub-8', label: '12V & Hybrid Battery Health Check', spec: 'Load test, IPU vent & fan check', note: 'Every 30k mi', step: 30000 },
-        { id: 'brake_fluid', code: 'Sub-7', label: 'Brake Fluid Flush & Pin Lube', spec: 'Honda DOT 3', note: 'Every 3 yrs (~30k mi)', fixedMiles: [30000, 60000, 90000, 120000, 150000, 180000] },
+        { id: 'filters', code: 'Sub-2', label: 'Engine Air & Cabin Filters', spec: '17220-6MA-J01 / 80291-TF3-E01', note: 'Every 30k mi', step: 30000, start: 30000 },
+        { id: 'undercoat', code: 'WI Care', label: 'Lanolin Winter Undercoating', spec: 'Chassis & caliper slide-pin care', note: 'Every 15k mi / annual WI winter', step: 15000, start: 15000 },
         { id: 'trans', code: 'Sub-3', label: 'eCVT / Direct Drive Fluid', spec: 'Honda HEVF-Type 1 (3.0 qt)', note: 'Every 50k mi cycle', fixedMiles: [50000, 100000, 150000, 200000] },
         { id: 'coolant', code: 'Sub-5', label: 'Engine & HV Coolant Service', spec: 'Honda Type 2 + HV loop check', note: 'Every 60k mi', fixedMiles: [60000, 120000, 180000] },
         { id: 'timing', code: 'Sub-4', label: 'Spark Plugs Replacement', spec: 'NGK DILZKAR7G11Y (Timing chain)', note: 'Every 100k mi', fixedMiles: [100000, 200000] },
-        { id: 'warranty', code: 'Warranty', label: '10yr/150k Head Gasket Record Check', spec: 'Keep receipts & HV health log', note: '150k mi milestone', fixedMiles: [150000] }
+        { id: 'battery', code: 'Warranty', label: '10yr/150k Head Gasket Record Check', spec: 'Keep receipts & HV health log', note: '150k mi milestone', fixedMiles: [150000] }
       ]
     };
 
@@ -638,40 +644,12 @@
       geminiKey: ''
     };
 
-    function normalizeState(p) {
-      p = p || {};
-      const d = structuredClone(DEFAULT_STATE);
-      return {
-        ...d, ...p,
-        vehicles: {
-          pilot: { ...d.vehicles.pilot, ...(p.vehicles?.pilot || {}) },
-          crv: { ...d.vehicles.crv, ...(p.vehicles?.crv || {}) }
-        },
-        completedZones: { ...d.completedZones, ...(p.completedZones || {}) },
-        completedMilestones: p.completedMilestones || {},
-        services: Array.isArray(p.services) ? p.services : [],
-        fuelLogs: Array.isArray(p.fuelLogs) ? p.fuelLogs : [],
-        reminders: Array.isArray(p.reminders) ? p.reminders : [],
-        registrations: Array.isArray(p.registrations) ? p.registrations : [],
-        geminiKey: p.geminiKey || ''
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return normalizeState(raw ? JSON.parse(raw) : null);
-      } catch { return normalizeState(null); }
-    }
-    function loadPhotos() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); } catch { return {}; } }
-    function loadFirebaseConfig() { try { return JSON.parse(localStorage.getItem(FB_KEY) || 'null'); } catch { return null; } }
-
     let state = loadState();
     let photos = loadPhotos();
     let fbConfig = loadFirebaseConfig();
     let activeVehicle = 'all';
     let activeTab = 'overview';
-    let activeZoneByVeh = { pilot: 'oil', crv: 'oil' };
+    let activeZoneByVehicle = { pilot: 'oil', crv: 'oil' };
     let spendScope = 'all';
     let photoTargetVehicle = null;
     let charts = {};
@@ -679,7 +657,6 @@
     let pendingAiZones = [];
     let pendingReceiptMeta = null;
     let toastTimer = null;
-    let msCache = {};
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -690,15 +667,29 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          vehicles: { ...DEFAULT_STATE.vehicles, ...(parsed.vehicles || {}) },
+          completedZones: { ...DEFAULT_STATE.completedZones, ...(parsed.completedZones || {}) },
+          completedMilestones: parsed.completedMilestones || {},
+          registrations: Array.isArray(parsed.registrations) ? parsed.registrations : []
+        };
+      } catch { return structuredClone(DEFAULT_STATE); }
+    }
+    function loadPhotos() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); } catch { return {}; } }
+    function loadFirebaseConfig() { try { return JSON.parse(localStorage.getItem(FB_KEY) || 'null'); } catch { return null; } }
+
     function saveState(skipCloud = false) {
-      msCache = {};
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (!skipCloud && fbConfig?.databaseURL) scheduleFirebasePush();
     }
 
-    /* ------------------------------------------------------------------
-       Firebase (REST) sync
-    ------------------------------------------------------------------ */
     function setSyncStatus(mode, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
@@ -709,23 +700,29 @@
         mode === 'error' ? 'bg-rose-500' : 'bg-slate-400'
       );
     }
+
     function normalizeDbUrl(config) {
       let url = typeof config === 'string' ? config.trim() : String(config?.databaseURL || '').trim();
       url = url.replace(/\/+$/, '');
       const path = (config?.path || 'myGarage').replace(/^\/+|\/+$/g, '');
       return `${url}/${path}.json`;
     }
+
     function scheduleFirebasePush() { clearTimeout(fbTimer); fbTimer = setTimeout(pushToFirebase, 400); }
+
     async function pushToFirebase() {
       if (!fbConfig?.databaseURL) return;
       setSyncStatus('syncing', 'Syncing...');
       try {
         const payload = { ...state, geminiKey: '', updatedAt: new Date().toISOString() };
-        const res = await fetch(normalizeDbUrl(fbConfig), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const res = await fetch(normalizeDbUrl(fbConfig), {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         setSyncStatus('synced', 'Firebase Synced');
       } catch { setSyncStatus('error', 'Sync Error'); }
     }
+
     async function pullFromFirebase() {
       if (!fbConfig?.databaseURL) { setSyncStatus('local', 'Local Only'); return; }
       setSyncStatus('syncing', 'Syncing...');
@@ -734,8 +731,12 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const remote = await res.json();
         if (remote && remote.vehicles) {
-          state = normalizeState({ ...remote, geminiKey: state.geminiKey || '' });
-          msCache = {};
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...remote,
+            registrations: Array.isArray(remote.registrations) ? remote.registrations : [],
+            geminiKey: state.geminiKey || ''
+          };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
         }
@@ -743,9 +744,228 @@
       } catch { setSyncStatus('error', 'Sync Error'); }
     }
 
-    /* ------------------------------------------------------------------
-       Service parsing (local + Gemini)
-    ------------------------------------------------------------------ */
+    function fileToInlinePart(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1] || '';
+          resolve({ inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function parseReceiptImagesWithGemini(files) {
+      if (!state.geminiKey) {
+        throw new Error('Add your Gemini API Key in Settings first to OCR receipt photos.');
+      }
+      const parts = await Promise.all([...files].slice(0, 3).map(fileToInlinePart));
+      const prompt = `Extract JSON only from these service invoice photos. Do not guess missing numbers.
+Schema:
+{
+  "vehicle": "pilot" | "crv",
+  "roNumber": string,
+  "date": "YYYY-MM-DD",
+  "odometer": number,
+  "shop": string,
+  "laborTotal": number,
+  "partsTotal": number,
+  "shopSupplies": number,
+  "discountTotal": number,
+  "taxTotal": number,
+  "grandTotal": number,
+  "lineItems": [
+    { "code": string, "title": string, "parts": number, "labor": number, "total": number }
+  ]
+}`;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...parts] }] })
+        }
+      );
+      if (!res.ok) throw new Error('Gemini OCR failed: HTTP ' + res.status);
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('Could not parse JSON from receipt OCR.');
+      return JSON.parse(match[0]);
+    }
+
+    function normalizeServiceKey(title) {
+      return String(title || '')
+        .toLowerCase()
+        .replace(/\b(code|maintenance|service|flush|replacement|change)\b/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function computeServicePriceComparisons(vehicleKey) {
+      const rows = state.services
+        .filter(s => s.vehicle === vehicleKey)
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const byEntry = new Map();
+      const groups = new Map();
+
+      rows.forEach(entry => {
+        const lineItems = Array.isArray(entry.lineItems) && entry.lineItems.length
+          ? entry.lineItems
+          : [{ code: '', title: entry.title, parts: 0, labor: 0, total: Number(entry.cost || 0) }];
+
+        const comparedLines = lineItems.map(li => {
+          const key = normalizeServiceKey(li.title || entry.title);
+          const prevList = groups.get(key) || [];
+          const prev = prevList.length ? prevList[prevList.length - 1] : null;
+          const curTotal = Number(li.total ?? entry.cost ?? 0);
+          const delta = prev ? +(curTotal - prev.total).toFixed(2) : null;
+          const pct = prev && prev.total > 0 ? +(((curTotal - prev.total) / prev.total) * 100).toFixed(1) : null;
+          const record = { date: entry.date, odometer: entry.odometer, total: curTotal, labor: Number(li.labor || 0), parts: Number(li.parts || 0) };
+          prevList.push(record);
+          groups.set(key, prevList);
+          return { ...li, prev, delta, pct };
+        });
+
+        byEntry.set(entry.id, comparedLines);
+      });
+
+      return { byEntry, groups };
+    }
+
+    function addMonthsIso(isoDate, months = 12) {
+      const base = isoDate ? new Date(isoDate + 'T00:00:00') : new Date();
+      if (Number.isNaN(base.getTime())) return '';
+      const d = new Date(base.getFullYear(), base.getMonth() + months, base.getDate());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function daysUntilIso(isoDate) {
+      if (!isoDate) return null;
+      const target = new Date(isoDate + 'T00:00:00').getTime();
+      const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00').getTime();
+      return Math.round((target - today) / 86400000);
+    }
+
+    async function parseRegistrationPhotoWithGemini(file) {
+      if (!state.geminiKey) {
+        throw new Error('Add your Gemini API Key in Settings first to OCR registration photos.');
+      }
+      const part = await fileToInlinePart(file);
+      const prompt = `Extract JSON only from this vehicle registration card or renewal receipt. Do not guess missing values.
+Schema:
+{
+  "vehicle": "pilot" | "crv",
+  "plate": string,
+  "vin": string,
+  "state": string,
+  "paidDate": "YYYY-MM-DD",
+  "renewalDate": "YYYY-MM-DD",
+  "fee": number,
+  "termMonths": number
+}`;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, part] }] })
+        }
+      );
+      if (!res.ok) throw new Error('Registration OCR failed: HTTP ' + res.status);
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('Could not parse registration JSON.');
+      return JSON.parse(match[0]);
+    }
+
+    function saveRegistrationRecord(rec) {
+      state.registrations = Array.isArray(state.registrations) ? state.registrations : [];
+      const paidDate = rec.paidDate || new Date().toISOString().slice(0, 10);
+      const termMonths = Number(rec.termMonths) || 12;
+      const renewalDate = rec.renewalDate || addMonthsIso(paidDate, termMonths);
+      const fee = Number(rec.fee || 0);
+      const vehicle = rec.vehicle === 'crv' ? 'crv' : 'pilot';
+
+      const record = {
+        id: Date.now(),
+        vehicle,
+        plate: (rec.plate || '').trim().toUpperCase(),
+        vin: (rec.vin || '').trim().toUpperCase(),
+        stateCode: (rec.state || 'WI').trim().toUpperCase(),
+        paidDate,
+        renewalDate,
+        termMonths,
+        fee
+      };
+      state.registrations.unshift(record);
+
+      if (fee > 0) {
+        state.services.unshift({
+          id: Date.now() + 1,
+          vehicle,
+          date: paidDate,
+          title: `Registration Renewal (${record.plate || record.stateCode})`,
+          odometer: Number(state.vehicles[vehicle]?.odometer || 0),
+          cost: fee,
+          notes: `Next renewal: ${renewalDate}${record.vin ? ' • VIN ' + record.vin : ''}`,
+          lineItems: [{ code: 'REG', title: 'Vehicle Registration Fee', parts: 0, labor: 0, total: fee }]
+        });
+      }
+
+      state.reminders.push({
+        vehicle,
+        title: `Registration Renewal Due (${record.plate || 'Plate'})`,
+        miles: null,
+        date: renewalDate
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteRegistrationRecord(id) {
+      state.registrations = (state.registrations || []).filter(r => r.id !== id);
+      saveState();
+      renderRegistrationTracker();
+      showToast('Registration removed');
+    }
+
+    function renderRegistrationTracker() {
+      const el = document.getElementById('registrationsList');
+      if (!el) return;
+      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
+      const rows = (state.registrations || []).filter(r => keys.includes(r.vehicle));
+      if (!rows.length) {
+        el.innerHTML = '<p class="text-xs text-slate-500">No registrations logged yet. Snap a card or notice above—the photo is discarded right after OCR.</p>';
+        return;
+      }
+      el.innerHTML = rows.map(r => {
+        const days = daysUntilIso(r.renewalDate);
+        const badge = days == null ? ''
+          : days <= 0 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Renewal Due</span>'
+          : days <= 30 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Due in ${days}d</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${days}d left</span>`;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900">${state.vehicles[r.vehicle].name.replace('Honda ', '')}</span>
+                ${r.plate ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${r.plate}</span>` : ''}
+                ${badge}
+              </div>
+              <div class="text-slate-600">Paid <strong>${r.paidDate}</strong> ($${Number(r.fee).toFixed(2)}) • Next renewal: <strong>${r.renewalDate}</strong></div>
+            </div>
+            <button onclick="deleteRegistrationRecord(${r.id})" class="text-rose-600 hover:underline font-semibold">Remove</button>
+          </div>`;
+      }).join('');
+    }
+
     function parseLocalServiceText(text, fallbackVeh) {
       const lower = text.toLowerCase();
       let vehicle = fallbackVeh;
@@ -754,11 +974,13 @@
 
       const milesMatch = text.match(/\b(\d{2,3},?\d{3})\s*(?:mi|miles|m)?\b/i) || text.match(/(?:at|@)\s*(\d{2,6})\b/i);
       const odometer = milesMatch ? Number(milesMatch[1].replace(/,/g, '')) : Number(state.vehicles[vehicle].odometer);
+
       const costMatch = text.match(/\$\s*(\d+(?:\.\d{1,2})?)/) || text.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks)\b/i);
       const cost = costMatch ? Number(costMatch[1]) : 0;
 
       const titles = new Set();
       const zones = new Set();
+
       const minderCodes = [...text.toUpperCase().matchAll(/\b(?:CODE\s*)?([AB][1-7])\b/g)].map(m => m[1]);
       [...new Set(minderCodes)].forEach(code => {
         const main = MINDER_MAP[code[0]];
@@ -781,13 +1003,16 @@
         [/recall|software|tqa|tsb/, 'recall', 'Recall / Software Check']
       ];
       keywordZones.forEach(([re, zId, label]) => {
-        if (re.test(lower) && !zones.has(zId)) { zones.add(zId); titles.add(label); }
+        if (re.test(lower) && !zones.has(zId)) {
+          zones.add(zId);
+          titles.add(label);
+        }
       });
 
       const roMatch = text.match(/RO\s*#?\s*\d+|Repair Order\s*#?\s*\d+/i);
       const title = titles.size ? [...titles].join(' • ') : text.trim().slice(0, 60) || 'Service Entry';
       const notes = roMatch ? `${roMatch[0]} (Quick-logged)` : `Quick-log: "${text.trim().slice(0, 140)}"`;
-      return { vehicle, odometer, cost, title, zones: [...zones].filter(z => zoneValid(vehicle, z)), notes };
+      return { vehicle, odometer, cost, title, zones: [...zones], notes };
     }
 
     async function parseAiServiceInput(text, fallbackVeh) {
@@ -805,102 +1030,31 @@
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         if (!jsonMatch) return localParsed;
         const ai = JSON.parse(jsonMatch[0]);
-        const vehicle = ai.vehicle === 'crv' ? 'crv' : (ai.vehicle === 'pilot' ? 'pilot' : localParsed.vehicle);
-        const aiZones = (Array.isArray(ai.zones) ? ai.zones : []).filter(z => zoneValid(vehicle, z));
         return {
-          vehicle,
+          vehicle: ai.vehicle === 'crv' ? 'crv' : (ai.vehicle === 'pilot' ? 'pilot' : localParsed.vehicle),
           title: ai.title || localParsed.title,
           odometer: Number(ai.odometer) || localParsed.odometer,
-          cost: Number.isFinite(Number(ai.cost)) && ai.cost != null ? Number(ai.cost) : localParsed.cost,
-          zones: aiZones.length ? aiZones : localParsed.zones.filter(z => zoneValid(vehicle, z)),
+          cost: Number(ai.cost) ?? localParsed.cost,
+          zones: Array.isArray(ai.zones) && ai.zones.length ? ai.zones : localParsed.zones,
           notes: `Gemini log: "${text.trim().slice(0, 120)}"`
         };
       } catch { return localParsed; }
     }
 
-    /* ------------------------------------------------------------------
-       Receipt OCR + price comparisons
-    ------------------------------------------------------------------ */
-    function fileToInlinePart(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || '');
-          const base64 = dataUrl.split(',')[1] || '';
-          resolve({ inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } });
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function getZoneStatus(vehKey, zoneId) {
+      const done = (state.completedZones[vehKey] || []).includes(zoneId);
+      if (done) return 'done';
+      const miles = Number(state.vehicles[vehKey].odometer || 0);
+      if (vehKey === 'pilot' && (zoneId === 'brake_fluid' || zoneId === 'recall')) return 'due_now';
+      if (vehKey === 'pilot' && (zoneId === 'trans' || zoneId === 'diff')) return 'due_soon';
+      if (vehKey === 'crv' && zoneId === 'oil' && miles >= 5000) return 'due_now';
+      if (vehKey === 'crv' && zoneId === 'diff' && miles >= 12000) return 'due_soon';
+      const z = ZONES.find(x => x.id === zoneId);
+      if (z && z.intervalMi < 900000 && miles >= z.intervalMi) return 'due_now';
+      if (z && z.intervalMi < 900000 && miles >= z.intervalMi * 0.85) return 'due_soon';
+      return 'upcoming';
     }
 
-    async function parseReceiptImagesWithGemini(files) {
-      if (!state.geminiKey) throw new Error('Add your Gemini API Key in Settings first to OCR receipt photos.');
-      const parts = await Promise.all([...files].slice(0, 3).map(fileToInlinePart));
-      const prompt = `Extract JSON only from these service invoice photos. Do not guess missing numbers.
-Schema:
-{
-  "vehicle": "pilot" | "crv",
-  "roNumber": string,
-  "date": "YYYY-MM-DD",
-  "odometer": number,
-  "shop": string,
-  "laborTotal": number,
-  "partsTotal": number,
-  "shopSupplies": number,
-  "discountTotal": number,
-  "taxTotal": number,
-  "grandTotal": number,
-  "lineItems": [
-    { "code": string, "title": string, "parts": number, "labor": number, "total": number }
-  ]
-}`;
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...parts] }] }) }
-      );
-      if (!res.ok) throw new Error('Gemini OCR failed: HTTP ' + res.status);
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) throw new Error('Could not parse JSON from receipt OCR.');
-      return JSON.parse(match[0]);
-    }
-
-    function normalizeServiceKey(title) {
-      return String(title || '').toLowerCase()
-        .replace(/\b(code|maintenance|service|flush|replacement|change)\b/g, '')
-        .replace(/[^a-z0-9]+/g, ' ').trim();
-    }
-
-    function computeServicePriceComparisons(vehicleKey) {
-      const rows = state.services.filter(s => s.vehicle === vehicleKey).slice()
-        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-      const byEntry = new Map();
-      const groups = new Map();
-      rows.forEach(entry => {
-        const lineItems = Array.isArray(entry.lineItems) && entry.lineItems.length
-          ? entry.lineItems
-          : [{ code: '', title: entry.title, parts: 0, labor: 0, total: Number(entry.cost || 0) }];
-        const comparedLines = lineItems.map(li => {
-          const key = normalizeServiceKey(li.title || entry.title);
-          const prevList = groups.get(key) || [];
-          const prev = prevList.length ? prevList[prevList.length - 1] : null;
-          const curTotal = Number(li.total ?? entry.cost ?? 0);
-          const delta = prev ? +(curTotal - prev.total).toFixed(2) : null;
-          const pct = prev && prev.total > 0 ? +(((curTotal - prev.total) / prev.total) * 100).toFixed(1) : null;
-          prevList.push({ date: entry.date, odometer: entry.odometer, total: curTotal, labor: Number(li.labor || 0), parts: Number(li.parts || 0) });
-          groups.set(key, prevList);
-          return { ...li, prev, delta, pct };
-        });
-        byEntry.set(entry.id, comparedLines);
-      });
-      return { byEntry, groups };
-    }
-
-    /* ------------------------------------------------------------------
-       Milestones & zone status (driven by each vehicle's own schedule)
-    ------------------------------------------------------------------ */
     function get200kMilestones(vehKey) {
       const miles = Number(state.vehicles[vehKey]?.odometer || 0);
       const defs = EXCEL_SCHEDULES[vehKey] || [];
@@ -917,38 +1071,24 @@ Schema:
           if (isDone) status = 'done';
           else if (targetMi <= miles) status = 'due_now';
           else if (targetMi <= miles + 5000) status = 'due_soon';
-          items.push({ key, vehKey, zoneId: d.id, code: d.code, label: d.label, spec: d.spec, note: d.note, targetMi, milesAway: targetMi - miles, status, isDone });
+          items.push({
+            key, vehKey, zoneId: d.id, code: d.code, label: d.label,
+            spec: d.spec, note: d.note, targetMi, milesAway: targetMi - miles, status, isDone
+          });
         });
       });
       const rank = { due_now: 0, due_soon: 1, upcoming: 2, done: 3 };
       return items.sort((a, b) => (rank[a.status] - rank[b.status]) || (a.targetMi - b.targetMi));
     }
-    function getMilestones(k) { return msCache[k] || (msCache[k] = get200kMilestones(k)); }
-    function zoneNext(k, zoneId) {
-      let best = null;
-      getMilestones(k).forEach(m => {
-        if (m.zoneId === zoneId && !m.isDone && (!best || m.targetMi < best.targetMi)) best = m;
-      });
-      return best;
-    }
-    function getZoneStatus(k, zoneId) {
-      if ((state.completedZones[k] || []).includes(zoneId)) return 'done';
-      const next = zoneNext(k, zoneId);
-      return next ? next.status : 'upcoming';
-    }
-    const STATUS_RANK = { due_now: 0, due_soon: 1, upcoming: 2, done: 3 };
-    const STATUS_LABEL = { due_now: 'Due Now', due_soon: 'Due Soon', upcoming: 'Upcoming', done: 'Done' };
 
     function toggleMilestoneDone(key) {
       state.completedMilestones[key] = !state.completedMilestones[key];
       saveState();
-      renderAll();
+      renderReminders();
+      renderOverview();
       showToast(state.completedMilestones[key] ? 'Milestone marked done' : 'Milestone reopened');
     }
 
-    /* ------------------------------------------------------------------
-       Vehicle cards
-    ------------------------------------------------------------------ */
     function svgFallback(vehKey) {
       const c = state.vehicles[vehKey].accent;
       return `data:image/svg+xml;utf8,` + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><rect width="640" height="320" fill="#F8FAFC"/><rect x="70" y="120" width="500" height="105" rx="34" fill="${c}"/><path d="M150 124 L215 62 L430 62 L505 124 Z" fill="${c}" opacity="0.9"/><circle cx="175" cy="228" r="38" fill="#0F172A"/><circle cx="175" cy="228" r="18" fill="#CBD5E1"/><circle cx="465" cy="228" r="38" fill="#0F172A"/><circle cx="465" cy="228" r="18" fill="#CBD5E1"/></svg>`);
@@ -960,18 +1100,17 @@ Schema:
       grid.className = keys.length === 1 ? 'grid grid-cols-1 gap-5' : 'grid grid-cols-1 lg:grid-cols-2 gap-5';
       grid.innerHTML = keys.map(k => {
         const v = state.vehicles[k];
-        const svcSpend = state.services.filter(s => s.vehicle === k).reduce((a, b) => a + num(b.cost), 0);
-        const gasSpend = state.fuelLogs.filter(f => f.vehicle === k).reduce((a, b) => a + num(b.total), 0);
-        const defs = ZONE_DEFS[k];
-        const dueNow = defs.filter(z => getZoneStatus(k, z.id) === 'due_now').length;
-        const doneCount = defs.filter(z => getZoneStatus(k, z.id) === 'done').length;
-        const pct = Math.round((doneCount / defs.length) * 100);
+        const svcSpend = state.services.filter(s => s.vehicle === k).reduce((a, b) => a + Number(b.cost || 0), 0);
+        const gasSpend = state.fuelLogs.filter(f => f.vehicle === k).reduce((a, b) => a + Number(b.total || 0), 0);
+        const dueNow = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').length;
+        const doneCount = (state.completedZones[k] || []).length;
+        const pct = Math.round((doneCount / ZONES.length) * 100);
         const imgSrc = photos[k] || v.photo || svgFallback(k);
         return `
           <div class="surface-card card-hover p-4 flex flex-col sm:flex-row gap-4 border-l-4" style="border-left-color:${v.accent}">
             <div class="relative sm:w-52 h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-              <img src="${esc(imgSrc)}" alt="${esc(v.name)}" onerror="this.onerror=null;this.src='${svgFallback(k)}'" class="w-full h-full object-cover" />
-              <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-900 border border-slate-200">${esc(v.badge)}</span>
+              <img src="${imgSrc}" alt="${v.name}" onerror="this.src='${svgFallback(k)}'" class="w-full h-full object-cover" />
+              <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-900 border border-slate-200">${v.badge}</span>
               <button onclick="triggerPhotoUpload('${k}')" class="absolute bottom-2 right-2 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-900/85 text-white hover:bg-slate-900">
                 <i data-lucide="camera" class="w-3 h-3"></i> Upload Photo
               </button>
@@ -979,18 +1118,20 @@ Schema:
             <div class="flex-1 flex flex-col justify-between">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <h2 class="text-base font-bold text-slate-900">${esc(v.name)}</h2>
+                  <h2 class="text-base font-bold text-slate-900">${v.name}</h2>
                   <button onclick="openGasModal('${k}')" class="text-[11px] font-bold text-emerald-700 hover:underline whitespace-nowrap">+ Gas</button>
                 </div>
                 <p class="text-xs font-semibold flex items-center gap-1.5 mt-0.5" style="color:${v.accent}">
-                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${v.accent}"></span> ${esc(v.color)}
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${v.accent}"></span> ${v.color}
                 </p>
-                <p class="text-[11px] text-slate-500 mt-1">${esc(v.specs)}</p>
+                <p class="text-[11px] text-slate-500 mt-1">${v.specs}</p>
                 <div class="mt-2">
                   <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
-                    <span>Blueprint Readiness</span><span>${doneCount}/${defs.length} (${pct}%)</span>
+                    <span>Blueprint Readiness</span><span>${doneCount}/${ZONES.length} (${pct}%)</span>
                   </div>
-                  <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div></div>
+                  <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div>
+                  </div>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 text-xs">
@@ -1003,49 +1144,48 @@ Schema:
       }).join('');
     }
 
-    /* ------------------------------------------------------------------
-       Overview
-    ------------------------------------------------------------------ */
     function renderOverview() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
-      const dueNow = keys.reduce((sum, k) => sum + ZONE_DEFS[k].filter(z => getZoneStatus(k, z.id) === 'due_now').length, 0);
-      const doneZones = keys.reduce((sum, k) => sum + ZONE_DEFS[k].filter(z => getZoneStatus(k, z.id) === 'done').length, 0);
-      const totalZones = keys.reduce((sum, k) => sum + ZONE_DEFS[k].length, 0);
+      const dueNow = keys.reduce((sum, k) => sum + ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').length, 0);
+      const doneZones = keys.reduce((sum, k) => sum + (state.completedZones[k] || []).length, 0);
+      const totalZones = keys.length * ZONES.length;
       const svcLogs = state.services.filter(s => keys.includes(s.vehicle));
       const gasLogs = state.fuelLogs.filter(f => keys.includes(f.vehicle));
-      const spend = svcLogs.reduce((a, b) => a + num(b.cost), 0) + gasLogs.reduce((a, b) => a + num(b.total), 0);
-      const miles = keys.reduce((a, k) => a + num(state.vehicles[k].odometer), 0);
+      const spend = svcLogs.reduce((a, b) => a + +b.cost, 0) + gasLogs.reduce((a, b) => a + +b.total, 0);
+      const miles = keys.reduce((a, k) => a + +state.vehicles[k].odometer, 0);
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="surface-card p-4 border-t-4 border-t-rose-500"><div class="text-xs text-slate-500 font-semibold">Due Now</div><div class="text-2xl font-extrabold text-rose-600 mt-1">${dueNow}</div><div class="text-[11px] text-slate-400">Items needing attention</div></div>
         <div class="surface-card p-4 border-t-4 border-t-emerald-500"><div class="text-xs text-slate-500 font-semibold">Completed Zones</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${doneZones} / ${totalZones}</div><div class="text-[11px] text-slate-400">Marked Done in Blueprint</div></div>
         <div class="surface-card p-4 border-t-4 border-t-violet-500"><div class="text-xs text-slate-500 font-semibold">Total Spend</div><div class="text-2xl font-extrabold text-slate-900 mt-1">$${spend.toFixed(2)}</div><div class="text-[11px] text-slate-400">${svcLogs.length + gasLogs.length} logged records</div></div>
-        <div class="surface-card p-4 border-t-4 border-t-sky-500"><div class="text-xs text-slate-500 font-semibold">Tracked Mileage</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${miles.toLocaleString()} mi</div><div class="text-[11px] text-slate-400">Combined odometer</div></div>`;
+        <div class="surface-card p-4 border-t-4 border-t-sky-500"><div class="text-xs text-slate-500 font-semibold">Tracked Mileage</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${miles.toLocaleString()} mi</div><div class="text-[11px] text-slate-400">Combined odometer</div></div>
+      `;
 
       const attention = [];
-      keys.forEach(k => ZONE_DEFS[k].forEach(z => {
+      keys.forEach(k => ZONES.forEach(z => {
         const st = getZoneStatus(k, z.id);
         if (st === 'due_now' || st === 'due_soon') attention.push({ k, z, st });
       }));
-      attention.sort((a, b) => STATUS_RANK[a.st] - STATUS_RANK[b.st]);
-      document.getElementById('overviewAttentionList').innerHTML = attention.slice(0, 6).map(({ k, z, st }) => `
+      document.getElementById('overviewAttentionList').innerHTML = attention.slice(0, 4).map(({ k, z, st }) => `
         <div class="p-3.5 rounded-xl border ${st === 'due_now' ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'} space-y-2">
           <div class="flex items-center justify-between text-[10px] font-bold uppercase">
-            <span class="text-slate-600">${esc(state.vehicles[k].name.replace('Honda ', ''))}</span>
-            <span class="${st === 'due_now' ? 'text-rose-700' : 'text-amber-700'}">${STATUS_LABEL[st]}</span>
+            <span class="text-slate-600">${state.vehicles[k].name.replace('Honda ', '')}</span>
+            <span class="${st === 'due_now' ? 'text-rose-700' : 'text-amber-700'}">${st === 'due_now' ? 'Due Now' : 'Due Soon'}</span>
           </div>
-          <div class="text-xs font-bold text-slate-900">${esc(z.label)}</div>
+          <div class="text-xs font-bold text-slate-900">${z.label}</div>
           <div class="flex gap-2 pt-1">
             <button onclick="markZoneDone('${k}','${z.id}')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Mark Done</button>
             <button onclick="inspectZone('${k}','${z.id}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white">Inspect</button>
           </div>
-        </div>`).join('') || '<p class="text-xs text-slate-500">All tracked zones are up to date.</p>';
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500">All tracked zones are up to date.</p>';
 
       document.getElementById('overviewRecentHistory').innerHTML = svcLogs.length ? svcLogs.slice(0, 5).map(s => `
         <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-none text-xs">
-          <div><div class="font-semibold text-slate-900">${esc(s.title)}</div><div class="text-slate-500">${esc(state.vehicles[s.vehicle].name)} • ${esc(s.date)}</div></div>
-          <div class="font-bold text-slate-900">$${num(s.cost).toFixed(2)}</div>
-        </div>`).join('') : `
+          <div><div class="font-semibold text-slate-900">${s.title}</div><div class="text-slate-500">${state.vehicles[s.vehicle].name} • ${s.date}</div></div>
+          <div class="font-bold text-slate-900">$${Number(s.cost).toFixed(2)}</div>
+        </div>
+      `).join('') : `
         <div class="text-center py-8 border border-dashed border-slate-200 rounded-xl space-y-2">
           <div class="text-xs font-bold text-slate-700">No services logged yet</div>
           <div class="text-[11px] text-slate-400">Log your first real service or expense to begin tracking.</div>
@@ -1067,199 +1207,332 @@ Schema:
         <div class="surface-card p-4 flex items-center justify-between">
           <div><div class="text-[11px] font-bold uppercase text-slate-400">Custom Reminders</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">${state.reminders.length} active</div></div>
           <button onclick="openReminderModal()" class="text-xs font-bold text-slate-700 hover:underline">+ Add</button>
-        </div>`;
+        </div>
+      `;
     }
 
-    /* ------------------------------------------------------------------
-       Blueprint: one distinct schematic per vehicle
-    ------------------------------------------------------------------ */
-    const BP_THEME = {
-      pilot: { bg: '#18222D', panel: '#0E1721', grid: '#94A3B8', line: '#CBD5E1', metalTop: '#CBD5E1', metalBot: '#1F2937', tag: 'text-slate-700', head: 'from-slate-100 to-slate-50 border-slate-300' },
-      crv:   { bg: '#0E2A4A', panel: '#091B30', grid: '#60A5FA', line: '#93C5FD', metalTop: '#93C5FD', metalBot: '#0F172A', tag: 'text-sky-800',  head: 'from-sky-100 to-blue-50 border-sky-300' }
-    };
-
-    function bpDefs(k, T) {
-      return `<defs>
-        <pattern id="grid_${k}" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M 44 0 L 0 0 0 44" fill="none" stroke="${T.grid}" stroke-opacity="0.16" stroke-width="1"/></pattern>
-        <linearGradient id="bp_${k}_done" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
-        <linearGradient id="bp_${k}_due_now" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient>
-        <linearGradient id="bp_${k}_due_soon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
-        <linearGradient id="bp_${k}_upcoming" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
-        <linearGradient id="bp_${k}_metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${T.metalTop}" stop-opacity="0.4"/><stop offset="100%" stop-color="${T.metalBot}" stop-opacity="0.9"/></linearGradient>
-      </defs>`;
+    function selectVehicleZone(vehKey, zoneId) {
+      activeZoneByVehicle[vehKey] = zoneId;
+      renderBlueprint();
     }
-    const BP_STROKE = { done: '#34D399', due_now: '#FB7185', due_soon: '#FBBF24', upcoming: '#38BDF8' };
-    function zAttr(k, id, sel) {
-      const st = getZoneStatus(k, id);
-      const on = sel === id;
-      return `fill="url(#bp_${k}_${st})" stroke="${on ? '#FFFFFF' : BP_STROKE[st]}" stroke-width="${on ? 3.5 : 2}" opacity="${on ? 0.98 : 0.86}"`;
-    }
-    const zg = (k, id, inner) => `<g class="bp-zone" onclick="selectZone('${k}','${id}')"><title>${esc(zoneDef(k, id).label)} — ${STATUS_LABEL[getZoneStatus(k, id)]}</title>${inner}</g>`;
-    const tx = (x, y, t, s = 10, fill = '#FFFFFF', w = 800) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}" fill="${fill}" pointer-events="none">${t}</text>`;
 
-    function bpTitleBlock(T, line1, line2, line3, k, sel) {
+    function renderSingleBlueprintCard(k) {
       const v = state.vehicles[k];
-      const st = getZoneStatus(k, sel);
-      return `<rect x="690" y="474" width="392" height="68" rx="4" fill="${T.panel}" stroke="${T.line}" stroke-width="1.6"/>
-        <text x="702" y="494" fill="#FFFFFF" font-size="12.5" font-weight="900">${line1}</text>
-        <text x="702" y="511" fill="${T.line}" font-size="10" font-weight="700">${line2}</text>
-        <text x="702" y="526" fill="#BAE6FD" font-size="9.5">STATUS: ${STATUS_LABEL[st].toUpperCase()} • ODOMETER: ${Number(v.odometer).toLocaleString()} MI</text>
-        <text x="702" y="538" fill="${T.line}" font-size="9" fill-opacity=".8">${line3}</text>`;
-    }
+      const isCrv = k === 'crv';
+      const activeZoneId = activeZoneByVehicle[k] || 'oil';
+      const activeZone = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
+      const activeStatus = getZoneStatus(k, activeZone.id);
 
-    // ---- Honda Pilot: long 3-row SUV, 3.5L V6 up front, driveshaft, fuel tank, dual exhaust ----
-    function pilotBlueprint(sel) {
-      const k = 'pilot', T = BP_THEME.pilot, A = id => zAttr(k, id, sel);
-      const wheel = (cx, y, l) => `<rect x="${cx - 62}" y="${y}" width="124" height="56" rx="14" ${A('tires')}/>${tx(cx, y + 33, l, 11)}`;
-      const cal = (cx, y) => `<rect x="${cx - 24}" y="${y}" width="48" height="20" rx="6" ${A('brake_fluid')}/>`;
-      return `<svg viewBox="0 0 1100 560" class="w-full min-w-[760px] h-auto select-none" role="img" aria-label="Honda Pilot underbody blueprint">
-        ${bpDefs(k, T)}
-        <rect width="1100" height="560" rx="12" fill="${T.bg}"/><rect width="1100" height="560" rx="12" fill="url(#grid_${k})"/>
-        <rect x="14" y="14" width="1072" height="532" fill="none" stroke="${T.line}" stroke-opacity=".45" stroke-width="2"/>
-        ${tx(54, 285, 'FRONT', 13, T.line)}${tx(1048, 285, 'REAR', 13, T.line)}
-        <path d="M 100 280 C 100 190, 140 162, 210 160 L 900 160 C 975 164, 1010 205, 1010 280 C 1010 355, 975 396, 900 400 L 210 400 C 140 398, 100 370, 100 280 Z" fill="${T.panel}" stroke="${T.line}" stroke-width="3"/>
-        <!-- decor: 3-row cabin floor, driveshaft, dual exhaust, fuel tank -->
-        <rect x="470" y="205" width="250" height="150" rx="14" fill="none" stroke="${T.line}" stroke-opacity=".25" stroke-dasharray="6 5"/>
-        <path d="M 460 280 L 730 280" stroke="#E2E8F0" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
-        <path d="M 330 336 L 430 348 L 860 348" fill="none" stroke="#E2E8F0" stroke-opacity=".6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 860 348 L 960 322 M 860 348 L 960 374" stroke="#E2E8F0" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>
-        <rect x="958" y="314" width="34" height="16" rx="5" fill="${T.panel}" stroke="${T.line}"/><rect x="958" y="366" width="34" height="16" rx="5" fill="${T.panel}" stroke="${T.line}"/>
-        <rect x="610" y="296" width="110" height="76" rx="14" fill="url(#bp_${k}_metal)" stroke="${T.line}" stroke-opacity=".6"/>${tx(665, 338, 'FUEL TANK', 10, '#E2E8F0')}
-        <!-- zones -->
-        ${zg(k, 'undercoat', `<rect x="230" y="172" width="640" height="8" rx="4" ${A('undercoat')}/><rect x="230" y="380" width="640" height="8" rx="4" ${A('undercoat')}/>${tx(790, 196, 'LANOLIN RAILS', 9, '#E2E8F0')}`)}
-        ${zg(k, 'tires', wheel(270, 100, 'FL') + wheel(270, 404, 'FR') + wheel(781, 100, 'RL') + wheel(781, 404, 'RR'))}
-        ${zg(k, 'brake_fluid', cal(270, 150) + cal(270, 390) + cal(781, 150) + cal(781, 390))}
-        ${zg(k, 'battery', `<rect x="116" y="184" width="62" height="34" rx="8" ${A('battery')}/>${tx(147, 206, '12V', 10)}`)}
-        ${zg(k, 'coolant', `<rect x="116" y="236" width="30" height="88" rx="8" ${A('coolant')}/>${tx(131, 284, 'RAD', 8)}`)}
-        ${zg(k, 'timing', `<rect x="158" y="236" width="36" height="88" rx="8" ${A('timing')}/>${tx(176, 284, 'BELT', 8)}`)}
-        ${zg(k, 'oil', `<rect x="202" y="236" width="140" height="88" rx="10" ${A('oil')}/>${tx(272, 278, '3.5L V6', 12)}${tx(272, 296, '0W-20 OIL PAN', 9, '#E2E8F0', 700)}`)}
-        ${zg(k, 'filters', `<rect x="210" y="180" width="120" height="42" rx="10" ${A('filters')}/>${tx(270, 205, 'AIR / CABIN', 10)}`)}
-        ${zg(k, 'recall', `<rect x="350" y="180" width="100" height="42" rx="10" ${A('recall')}/>${tx(400, 205, 'ECU / EPS', 10)}`)}
-        ${zg(k, 'trans', `<rect x="352" y="236" width="108" height="88" rx="10" ${A('trans')}/>${tx(406, 276, '10-SPD AT', 11)}${tx(406, 292, '+ TRANSFER', 9, '#E2E8F0', 700)}`)}
-        ${zg(k, 'inspection', `<rect x="480" y="196" width="110" height="60" rx="10" ${A('inspection')}/>${tx(535, 222, 'MULTI-POINT', 10)}${tx(535, 236, 'SUBFRAME', 8.5, '#E2E8F0', 700)}`)}
-        ${zg(k, 'diff', `<rect x="730" y="240" width="102" height="80" rx="14" ${A('diff')}/><circle cx="781" cy="280" r="16" fill="${T.panel}" stroke="#FFFFFF" stroke-width="2"/>${tx(781, 234, 'i-VTM4 DIFF', 9.5, '#E0F2FE')}`)}
-        ${bpTitleBlock(T, '2023 HONDA PILOT TOURING AWD • 3.5L V6', 'UNDERBODY MAINTENANCE BLUEPRINT • 3-ROW SUV', 'SCALE 1:20 • WI SEVERE SCHEDULE', k, sel)}
-      </svg>`;
-    }
+      const palette = {
+        done:     { fill: `url(#bpGradDone_${k})`,     stroke: '#34D399' },
+        due_now:  { fill: `url(#bpGradDueNow_${k})`,  stroke: '#FB7185' },
+        due_soon: { fill: `url(#bpGradDueSoon_${k})`, stroke: '#FBBF24' },
+        upcoming: { fill: `url(#bpGradUpcoming_${k})`,stroke: '#38BDF8' }
+      };
 
-    // ---- CR-V Hybrid: shorter body, transverse 2.0L + e-CVT/motors, IPU battery pack, single exhaust ----
-    function crvBlueprint(sel) {
-      const k = 'crv', T = BP_THEME.crv, A = id => zAttr(k, id, sel);
-      const wheel = (cx, y, l) => `<rect x="${cx - 62}" y="${y}" width="124" height="56" rx="14" ${A('tires')}/>${tx(cx, y + 33, l, 11)}`;
-      const cal = (cx, y) => `<rect x="${cx - 24}" y="${y}" width="48" height="20" rx="6" ${A('brake_fluid')}/>`;
-      return `<svg viewBox="0 0 1100 560" class="w-full min-w-[760px] h-auto select-none" role="img" aria-label="Honda CR-V Hybrid underbody blueprint">
-        ${bpDefs(k, T)}
-        <rect width="1100" height="560" rx="12" fill="${T.bg}"/><rect width="1100" height="560" rx="12" fill="url(#grid_${k})"/>
-        <rect x="14" y="14" width="1072" height="532" fill="none" stroke="${T.line}" stroke-opacity=".45" stroke-width="2"/>
-        ${tx(100, 285, 'FRONT', 13, T.line)}${tx(1000, 285, 'REAR', 13, T.line)}
-        <path d="M 150 280 C 150 196, 188 164, 250 162 L 850 162 C 912 166, 950 204, 950 280 C 950 356, 912 394, 850 398 L 250 398 C 188 396, 150 364, 150 280 Z" fill="${T.panel}" stroke="${T.line}" stroke-width="3"/>
-        <!-- decor: prop shaft, single exhaust + muffler, fuel tank, HV orange cable -->
-        <path d="M 442 280 L 690 280" stroke="#E2E8F0" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
-        <path d="M 330 340 L 430 352 L 790 352" fill="none" stroke="#E2E8F0" stroke-opacity=".6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="790" y="338" width="80" height="28" rx="12" fill="url(#bp_${k}_metal)" stroke="${T.line}" stroke-opacity=".7"/>${tx(830, 357, 'MUFFLER', 8, '#E2E8F0')}
-        <rect x="780" y="206" width="100" height="84" rx="14" fill="url(#bp_${k}_metal)" stroke="${T.line}" stroke-opacity=".6"/>${tx(830, 252, 'FUEL TANK', 10, '#E2E8F0')}
-        <path d="M 342 262 C 420 262, 450 214, 552 262" fill="none" stroke="#FB923C" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
-        <!-- zones -->
-        ${zg(k, 'undercoat', `<rect x="230" y="172" width="620" height="8" rx="4" ${A('undercoat')}/><rect x="230" y="380" width="620" height="8" rx="4" ${A('undercoat')}/>${tx(700, 196, 'LANOLIN RAILS', 9, '#E2E8F0')}`)}
-        ${zg(k, 'tires', wheel(270, 100, 'FL') + wheel(270, 404, 'FR') + wheel(725, 100, 'RL') + wheel(725, 404, 'RR'))}
-        ${zg(k, 'brake_fluid', cal(270, 150) + cal(270, 390) + cal(725, 150) + cal(725, 390))}
-        ${zg(k, 'coolant', `<rect x="170" y="230" width="28" height="100" rx="8" ${A('coolant')}/>${tx(184, 284, 'RAD', 8)}`)}
-        ${zg(k, 'timing', `<rect x="212" y="206" width="120" height="24" rx="8" ${A('timing')}/>${tx(272, 222, 'SPARK PLUGS', 9)}`)}
-        ${zg(k, 'oil', `<rect x="212" y="238" width="120" height="68" rx="10" ${A('oil')}/>${tx(272, 266, '2.0L HYBRID', 11)}${tx(272, 282, '0W-20 OIL PAN', 8.5, '#E2E8F0', 700)}`)}
-        ${zg(k, 'warranty', `<rect x="212" y="312" width="120" height="24" rx="8" ${A('warranty')}/>${tx(272, 328, 'HEAD GASKET REC', 8)}`)}
-        ${zg(k, 'filters', `<rect x="342" y="184" width="84" height="40" rx="10" ${A('filters')}/>${tx(384, 208, 'AIR / CABIN', 9.5)}`)}
-        ${zg(k, 'trans', `<rect x="342" y="238" width="100" height="86" rx="10" ${A('trans')}/>${tx(392, 274, 'e-CVT', 12)}${tx(392, 290, '+ 2 MOTORS', 9, '#E2E8F0', 700)}`)}
-        ${zg(k, 'inspection', `<rect x="462" y="190" width="70" height="176" rx="12" ${A('inspection')}/>${tx(497, 274, 'SUBFRAME', 9)}${tx(497, 288, 'MULTI-PT', 9)}`)}
-        ${zg(k, 'battery', `<rect x="552" y="232" width="120" height="96" rx="12" ${A('battery')}/>${tx(612, 274, 'HYBRID IPU', 11)}${tx(612, 291, '+ 12V BATTERY', 8.5, '#E2E8F0', 700)}`)}
-        ${zg(k, 'diff', `<rect x="690" y="244" width="70" height="72" rx="14" ${A('diff')}/><circle cx="725" cy="280" r="14" fill="${T.panel}" stroke="#FFFFFF" stroke-width="2"/>${tx(725, 238, 'AWD DIFF', 9.5, '#E0F2FE')}`)}
-        ${bpTitleBlock(T, '2026 HONDA CR-V TRAILSPORT HYBRID AWD', 'UNDERBODY MAINTENANCE BLUEPRINT • 2.0L e-CVT HYBRID', 'SCALE 1:20 • WI SEVERE SCHEDULE', k, sel)}
-      </svg>`;
-    }
+      const p = (id) => {
+        const st = getZoneStatus(k, id);
+        const sel = activeZone.id === id;
+        const c = palette[st] || palette.upcoming;
+        return `fill="${c.fill}" stroke="${sel ? '#FFFFFF' : c.stroke}" stroke-width="${sel ? '3.5' : '2'}" opacity="${sel ? '0.98' : '0.82'}"`;
+      };
 
-    function selectZone(k, id) { activeZoneByVeh[k] = id; renderBlueprint(); }
+      const dueNowItems = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now');
+      const dueSoonItems = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_soon');
+      const doneItems = ZONES.filter(z => getZoneStatus(k, z.id) === 'done');
 
-    function blueprintPanelHtml(k) {
-      const v = state.vehicles[k];
-      const T = BP_THEME[k];
-      const defs = ZONE_DEFS[k];
-      const sel = zoneValid(k, activeZoneByVeh[k]) ? activeZoneByVeh[k] : defs[0].id;
-      activeZoneByVeh[k] = sel;
-      const zone = zoneDef(k, sel);
-      const status = getZoneStatus(k, sel);
-      const next = zoneNext(k, sel);
-      const svg = k === 'crv' ? crvBlueprint(sel) : pilotBlueprint(sel);
+      const zoneHistory = state.services.filter(s => s.vehicle === k && s.title.toLowerCase().includes(activeZone.label.split(' ')[0].toLowerCase()));
 
-      const sorted = [...defs].sort((a, b) => STATUS_RANK[getZoneStatus(k, a.id)] - STATUS_RANK[getZoneStatus(k, b.id)]);
-      const rowCls = { due_now: 'bg-rose-50 border-rose-200', due_soon: 'bg-amber-50 border-amber-200', upcoming: 'bg-sky-50 border-sky-200', done: 'bg-emerald-50 border-emerald-200' };
-      const dotCls = { due_now: 'bg-rose-500', due_soon: 'bg-amber-400', upcoming: 'bg-sky-400', done: 'bg-emerald-500' };
-      const txtCls = { due_now: 'text-rose-700', due_soon: 'text-amber-800', upcoming: 'text-sky-800', done: 'text-emerald-700' };
-      const counts = { due_now: 0, due_soon: 0, upcoming: 0, done: 0 };
-      defs.forEach(z => counts[getZoneStatus(k, z.id)]++);
+      const bgTheme = isCrv
+        ? { outer: '#09243A', grid: '#38BDF8', frame: '#7DD3FC', body: '#051524', accent: '#1E3A5F', tag: '2026 CR-V TRAILSPORT HYBRID • 2.0L e-CVT AWD' }
+        : { outer: '#161C24', grid: '#94A3B8', frame: '#CBD5E1', body: '#0B0F14', accent: '#5F686E', tag: '2023 PILOT TOURING • 3.5L V6 10AT AWD' };
 
-      const checklist = sorted.map(z => {
-        const st = getZoneStatus(k, z.id);
-        const nx = zoneNext(k, z.id);
-        const when = st === 'done' ? 'Completed'
-          : nx ? `${nx.targetMi.toLocaleString()} mi${nx.milesAway > 0 ? ` • in ${nx.milesAway.toLocaleString()} mi` : ' • overdue / due'}`
-          : 'No upcoming milestone';
-        return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${rowCls[st]} ${z.id === sel ? 'ring-2 ring-slate-900' : ''}">
-            <button type="button" onclick="selectZone('${k}','${z.id}')" class="flex items-center gap-2 text-left min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotCls[st]}"></span>
-              <span class="min-w-0">
-                <span class="block text-xs font-bold text-slate-900 truncate">${esc(z.label)}</span>
-                <span class="block text-[10px] ${txtCls[st]} font-semibold">${STATUS_LABEL[st]} • ${esc(when)}</span>
-              </span>
-            </button>
-            <button type="button" onclick="markZoneDone('${k}','${z.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap ${st === 'done' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${st === 'done' ? 'Undo' : 'Done'}</button>
-          </div>`;
-      }).join('');
+      const svgHtml = isCrv ? `
+        <svg viewBox="0 0 1100 620" class="w-full min-w-[740px] h-auto select-none">
+          <defs>
+            <pattern id="bpGrid_crv" width="44" height="44" patternUnits="userSpaceOnUse">
+              <path d="M 44 0 L 0 0 0 44" fill="none" stroke="${bgTheme.grid}" stroke-opacity="0.2" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="bpGradDone_crv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+            <linearGradient id="bpGradDueNow_crv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient>
+            <linearGradient id="bpGradDueSoon_crv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+            <linearGradient id="bpGradUpcoming_crv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+          </defs>
+          <rect width="1100" height="620" fill="${bgTheme.outer}" rx="12"/>
+          <rect width="1100" height="620" fill="url(#bpGrid_crv)" rx="12"/>
+          <rect x="14" y="14" width="1072" height="592" fill="none" stroke="${bgTheme.frame}" stroke-opacity="0.45" stroke-width="2"/>
+          <text x="34" y="315" fill="#7DD3FC" font-size="13" font-weight="800" letter-spacing="2">FRONT</text>
+          <text x="1016" y="315" fill="#7DD3FC" font-size="13" font-weight="800" letter-spacing="2">REAR</text>
 
-      const firstWord = zone.label.split(' ')[0].toLowerCase();
-      const zoneHistory = state.services.filter(s => s.vehicle === k && String(s.title).toLowerCase().includes(firstWord));
+          <!-- Compact Hybrid Crossover Silhouette -->
+          <path d="M 165 310 C 165 205, 225 170, 320 165 L 795 165 C 885 170, 935 215, 935 310 C 935 405, 885 450, 795 455 L 320 455 C 225 450, 165 415, 165 310 Z"
+                fill="${bgTheme.body}" stroke="#38BDF8" stroke-width="3"/>
+          <!-- Dual Hybrid Rails -->
+          <path d="M 230 225 L 870 225 M 230 395 L 870 395" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+
+          <!-- Tires (235/60R18) -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','tires')">
+            <rect x="255" y="122" width="130" height="52" rx="14" ${p('tires')}/>
+            <rect x="255" y="446" width="130" height="52" rx="14" ${p('tires')}/>
+            <rect x="740" y="122" width="130" height="52" rx="14" ${p('tires')}/>
+            <rect x="740" y="446" width="130" height="52" rx="14" ${p('tires')}/>
+            <text x="320" y="153" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">FL 235/60R18</text>
+            <text x="320" y="477" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">FR 235/60R18</text>
+            <text x="805" y="153" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">RL 235/60R18</text>
+            <text x="805" y="477" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">RR 235/60R18</text>
+          </g>
+
+          <!-- Brake Fluid / Calipers -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','brake_fluid')">
+            <rect x="296" y="182" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+            <rect x="296" y="414" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+            <text x="320" y="198" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+            <text x="320" y="430" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+          </g>
+
+          <!-- HV Cooling Loop -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','coolant')">
+            <rect x="218" y="242" width="32" height="136" rx="8" ${p('coolant')}/>
+            <text x="234" y="314" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF" transform="rotate(-90 234 314)">HV COOLANT</text>
+          </g>
+
+          <!-- 2.0L Hybrid Engine Oil -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','oil')">
+            <rect x="262" y="244" width="118" height="74" rx="10" ${p('oil')}/>
+            <text x="321" y="278" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">2.0L HYBRID</text>
+            <text x="321" y="297" text-anchor="middle" font-size="9" font-weight="700" fill="#E0F2FE">0W-20 (4.2 QT)</text>
+          </g>
+
+          <!-- eCVT Drive -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','trans')">
+            <rect x="262" y="328" width="118" height="52" rx="8" ${p('trans')}/>
+            <text x="321" y="358" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">e-CVT HEVF-1</text>
+          </g>
+
+          <!-- ECU / EPS -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','recall')">
+            <rect x="394" y="282" width="38" height="56" rx="7" ${p('recall')}/>
+            <text x="413" y="314" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF">ECU</text>
+          </g>
+
+          <!-- Undercoating -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','undercoat')">
+            <rect x="446" y="220" width="115" height="180" rx="16" ${p('undercoat')}/>
+            <text x="503" y="305" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">LANOLIN COAT</text>
+            <text x="503" y="323" text-anchor="middle" font-size="9" font-weight="700" fill="#E0F2FE">WI HYBRID FLOOR</text>
+          </g>
+
+          <!-- Li-Ion Hybrid Battery Pack (Under Rear Seat) -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','battery')">
+            <rect x="578" y="248" width="142" height="124" rx="14" ${p('battery')}/>
+            <text x="649" y="303" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">LI-ION PACK</text>
+            <text x="649" y="322" text-anchor="middle" font-size="9" font-weight="700" fill="#E0F2FE">10YR/150K LOG</text>
+          </g>
+
+          <!-- Filters -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','filters')">
+            <rect x="394" y="182" width="130" height="32" rx="8" ${p('filters')}/>
+            <text x="459" y="202" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">AIR &amp; CABIN FILTERS</text>
+          </g>
+
+          <!-- Spark Plugs / Timing Chain -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','timing')">
+            <rect x="394" y="406" width="130" height="32" rx="8" ${p('timing')}/>
+            <text x="459" y="426" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">CHAIN &amp; PLUGS</text>
+          </g>
+
+          <!-- Rear Differential (DPSF-II) -->
+          <g class="bp-zone" onclick="selectVehicleZone('crv','diff')">
+            <rect x="748" y="264" width="114" height="92" rx="16" ${p('diff')}/>
+            <circle cx="805" cy="310" r="24" fill="#0F172A" stroke="#FFF" stroke-width="2.2"/>
+            <text x="805" y="253" text-anchor="middle" font-size="10" font-weight="800" fill="#E0F2FE">REAR DIFF (15K)</text>
+          </g>
+
+          <rect x="736" y="518" width="344" height="82" rx="4" fill="#051524" stroke="#38BDF8" stroke-width="1.6"/>
+          <text x="748" y="540" fill="#FFFFFF" font-size="12" font-weight="900">${bgTheme.tag}</text>
+          <text x="748" y="559" fill="#7DD3FC" font-size="10" font-weight="700">SELECTED: ${activeZone.label.toUpperCase()} (${activeStatus.toUpperCase().replace('_',' ')})</text>
+          <text x="748" y="577" fill="#BAE6FD" font-size="9.5">ODOMETER: ${Number(v.odometer).toLocaleString()} MI • DUE NOW: ${dueNowItems.length}</text>
+          <text x="748" y="592" fill="#38BDF8" font-size="9">HYBRID SCHEMATIC • WI SEVERE</text>
+        </svg>` : `
+        <svg viewBox="0 0 1100 620" class="w-full min-w-[740px] h-auto select-none">
+          <defs>
+            <pattern id="bpGrid_pilot" width="44" height="44" patternUnits="userSpaceOnUse">
+              <path d="M 44 0 L 0 0 0 44" fill="none" stroke="${bgTheme.grid}" stroke-opacity="0.18" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="bpGradDone_pilot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+            <linearGradient id="bpGradDueNow_pilot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient>
+            <linearGradient id="bpGradDueSoon_pilot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+            <linearGradient id="bpGradUpcoming_pilot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+          </defs>
+          <rect width="1100" height="620" fill="${bgTheme.outer}" rx="12"/>
+          <rect width="1100" height="620" fill="url(#bpGrid_pilot)" rx="12"/>
+          <rect x="14" y="14" width="1072" height="592" fill="none" stroke="${bgTheme.frame}" stroke-opacity="0.45" stroke-width="2"/>
+          <text x="34" y="315" fill="#CBD5E1" font-size="13" font-weight="800" letter-spacing="2">FRONT</text>
+          <text x="1016" y="315" fill="#CBD5E1" font-size="13" font-weight="800" letter-spacing="2">REAR</text>
+
+          <!-- 3-Row SUV Chassis Silhouette -->
+          <path d="M 140 310 C 140 185, 205 152, 310 146 L 835 146 C 925 152, 975 202, 975 310 C 975 418, 925 468, 835 474 L 310 474 C 205 468, 140 435, 140 310 Z"
+                fill="${bgTheme.body}" stroke="#94A3B8" stroke-width="3"/>
+          <path d="M 210 212 L 905 212 M 210 408 L 905 408" stroke="#94A3B8" stroke-opacity="0.55" stroke-width="11" stroke-linecap="round"/>
+
+          <!-- Tires -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','tires')">
+            <rect x="242" y="112" width="136" height="54" rx="14" ${p('tires')}/>
+            <rect x="242" y="454" width="136" height="54" rx="14" ${p('tires')}/>
+            <rect x="752" y="112" width="136" height="54" rx="14" ${p('tires')}/>
+            <rect x="752" y="454" width="136" height="54" rx="14" ${p('tires')}/>
+            <text x="310" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">FL 255/60R18</text>
+            <text x="310" y="485" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">FR 255/60R18</text>
+            <text x="820" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">RL TIRE</text>
+            <text x="820" y="485" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">RR TIRE</text>
+          </g>
+
+          <!-- Brake Fluid -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','brake_fluid')">
+            <rect x="286" y="176" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+            <rect x="286" y="420" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+            <text x="310" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+            <text x="310" y="436" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+          </g>
+
+          <!-- Radiator / Coolant -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','coolant')">
+            <rect x="202" y="232" width="32" height="156" rx="8" ${p('coolant')}/>
+            <text x="218" y="314" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF" transform="rotate(-90 218 314)">COOLANT</text>
+          </g>
+
+          <!-- 3.5L V6 Oil -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','oil')">
+            <rect x="248" y="242" width="118" height="82" rx="10" ${p('oil')}/>
+            <text x="307" y="279" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">3.5L V6</text>
+            <text x="307" y="299" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">0W-20 (5.8 QT)</text>
+          </g>
+
+          <!-- 10-Speed ATF -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','trans')">
+            <rect x="248" y="334" width="118" height="52" rx="8" ${p('trans')}/>
+            <text x="307" y="364" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF">10-SPD ATF</text>
+          </g>
+
+          <!-- Recall #TQA -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','recall')">
+            <rect x="382" y="280" width="44" height="60" rx="7" ${p('recall')}/>
+            <text x="404" y="313" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF">#TQA</text>
+          </g>
+
+          <!-- Undercoating -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','undercoat')">
+            <rect x="442" y="218" width="122" height="184" rx="16" ${p('undercoat')}/>
+            <text x="503" y="305" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">LANOLIN COAT</text>
+            <text x="503" y="323" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">3-ROW CHASSIS</text>
+          </g>
+
+          <!-- Timing Belt & 12V -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','timing')">
+            <rect x="582" y="254" width="136" height="52" rx="10" ${p('timing')}/>
+            <text x="650" y="284" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">TIMING BELT / 100K</text>
+          </g>
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','battery')">
+            <rect x="582" y="316" width="136" height="52" rx="10" ${p('battery')}/>
+            <text x="650" y="346" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">12V AGM BATTERY</text>
+          </g>
+
+          <!-- Filters -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','filters')">
+            <rect x="442" y="172" width="140" height="32" rx="8" ${p('filters')}/>
+            <text x="512" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">AIR &amp; CABIN FILTERS</text>
+          </g>
+
+          <!-- i-VTM4 Rear Diff -->
+          <g class="bp-zone" onclick="selectVehicleZone('pilot','diff')">
+            <rect x="760" y="264" width="118" height="92" rx="16" ${p('diff')}/>
+            <circle cx="819" cy="310" r="24" fill="#0F172A" stroke="#FFF" stroke-width="2.2"/>
+            <text x="819" y="253" text-anchor="middle" font-size="10" font-weight="800" fill="#E2E8F0">i-VTM4 DIFF (40K)</text>
+          </g>
+
+          <circle cx="922" cy="310" r="38" fill="#0F172A" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="922" y="314" text-anchor="middle" font-size="9.5" font-weight="800" fill="#CBD5E1">SPARE</text>
+
+          <rect x="744" y="518" width="336" height="82" rx="4" fill="#0B0F14" stroke="#94A3B8" stroke-width="1.6"/>
+          <text x="756" y="540" fill="#FFFFFF" font-size="12" font-weight="900">${bgTheme.tag}</text>
+          <text x="756" y="559" fill="#CBD5E1" font-size="10" font-weight="700">SELECTED: ${activeZone.label.toUpperCase()} (${activeStatus.toUpperCase().replace('_',' ')})</text>
+          <text x="756" y="577" fill="#E2E8F0" font-size="9.5">ODOMETER: ${Number(v.odometer).toLocaleString()} MI • DUE NOW: ${dueNowItems.length}</text>
+          <text x="756" y="592" fill="#94A3B8" font-size="9">V6 SCHEMATIC • WI SEVERE</text>
+        </svg>`;
+
+      const statusBadge = (st) => st === 'done'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Done</span>'
+        : st === 'due_now'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Due Now</span>'
+        : st === 'due_soon'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Due Soon</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Upcoming</span>';
 
       return `
-        <div class="surface-card p-5 space-y-4 border-l-4" style="border-left-color:${v.accent}">
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-gradient-to-r ${T.head} px-4 py-2.5">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <div>
-              <div class="text-sm font-extrabold text-slate-900">${esc(v.name)}</div>
-              <div class="text-[11px] text-slate-600">${esc(v.specs)} • ${Number(v.odometer).toLocaleString()} mi</div>
+              <h3 class="text-base font-extrabold text-slate-900">${v.name}</h3>
+              <p class="text-xs text-slate-500">${v.specs} • ${Number(v.odometer).toLocaleString()} mi</p>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">Due Now ${counts.due_now}</span>
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Due Soon ${counts.due_soon}</span>
-              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">Upcoming ${counts.upcoming}</span>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Done ${counts.done}</span>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Due Now: ${dueNowItems.length}</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Due Soon: ${dueSoonItems.length}</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Done: ${doneItems.length}</span>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-7 space-y-3 min-w-0">
-              <div class="rounded-2xl border border-slate-700 p-3 overflow-x-auto shadow-inner" style="background:${T.bg}">${svg}</div>
+            <div class="lg:col-span-7 space-y-3">
+              <div class="relative rounded-2xl border border-slate-800 bg-slate-950 p-3 overflow-x-auto shadow-inner">
+                ${svgHtml}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${ZONES.map(z => {
+                  const st = getZoneStatus(k, z.id);
+                  const sel = z.id === activeZone.id;
+                  const chip = st === 'done' ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : st === 'due_now' ? 'bg-rose-50 border-rose-300 text-rose-900'
+                    : st === 'due_soon' ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-sky-50 border-sky-200 text-sky-900';
+                  return `<button type="button" onclick="selectVehicleZone('${k}','${z.id}')" class="text-left px-3 py-2 rounded-xl border text-[11px] font-bold truncate ${chip} ${sel ? 'ring-2 ring-slate-900' : ''}">${z.label}</button>`;
+                }).join('')}
+              </div>
             </div>
-            <div class="lg:col-span-5 space-y-4 min-w-0">
-              <div class="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-white">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${rowCls[status]} ${txtCls[status]} border">${STATUS_LABEL[status]}</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${esc(zone.area)}</span>
-                </div>
-                <h3 class="text-base font-extrabold text-slate-900">${esc(zone.label)}</h3>
-                <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${esc(zone.spec)}</span></p>
-                <p class="text-xs text-slate-500">Interval: ${esc(zone.interval)}</p>
-                <p class="text-xs text-slate-500">Next milestone: <strong class="text-slate-800">${next ? next.targetMi.toLocaleString() + ' mi' : '—'}</strong></p>
-                <div class="flex gap-2 pt-1">
-                  <button onclick="markZoneDone('${k}','${sel}')" class="flex-1 py-2.5 text-xs font-bold rounded-xl ${status === 'done' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${status === 'done' ? 'Completed (Click to Undo)' : 'Mark Done'}</button>
-                  <button onclick="quickLogZoneService('${k}','${esc(zone.label).replace(/'/g, '')}','${sel}')" class="px-3.5 py-2.5 text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-slate-800">+ Log</button>
-                </div>
-                <div class="pt-2 border-t border-slate-100 text-xs">
-                  <div class="font-bold text-slate-700 mb-1">Matching Service Logs (${zoneHistory.length})</div>
-                  ${zoneHistory.length ? zoneHistory.slice(0, 3).map(h => `<div class="flex justify-between py-0.5 text-slate-600"><span>${esc(h.date)} • ${Number(h.odometer).toLocaleString()} mi</span><span class="font-semibold text-slate-900">$${num(h.cost).toFixed(2)}</span></div>`).join('') : '<div class="text-slate-400">No matching logs yet.</div>'}
+
+            <div class="lg:col-span-5 surface-card p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-cyan-700">${activeZone.area}</span>
+                ${statusBadge(activeStatus)}
+              </div>
+              <h4 class="text-base font-extrabold text-slate-900">${activeZone.label}</h4>
+              <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${activeZone.spec}</span></p>
+              <p class="text-xs text-slate-500">Interval: every ${activeZone.intervalMi < 900000 ? activeZone.intervalMi.toLocaleString() + ' mi / ' : ''}${activeZone.intervalMo} mos</p>
+              <div class="flex gap-2">
+                <button onclick="markZoneDone('${k}','${activeZone.id}')" class="flex-1 py-2 text-xs font-bold rounded-xl ${activeStatus === 'done' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                  ${activeStatus === 'done' ? 'Completed (Undo)' : 'Mark Done'}
+                </button>
+                <button onclick="quickLogZoneService('${k}','${activeZone.label}')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-slate-800">+ Log</button>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Services Needed Checklist</div>
+                <div class="max-h-44 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                  ${[...dueNowItems, ...dueSoonItems].length ? [...dueNowItems, ...dueSoonItems].map(item => {
+                    const st = getZoneStatus(k, item.id);
+                    return `
+                      <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${st === 'due_now' ? 'bg-rose-50/70 border-rose-200' : 'bg-amber-50/70 border-amber-200'}">
+                        <button type="button" onclick="selectVehicleZone('${k}','${item.id}')" class="text-left font-semibold text-slate-900 truncate">${item.label}</button>
+                        <button type="button" onclick="markZoneDone('${k}','${item.id}')" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0">Done</button>
+                      </div>`;
+                  }).join('') : '<div class="text-emerald-700 font-semibold">No Due Now or Due Soon items.</div>'}
                 </div>
               </div>
 
-              <div class="space-y-2">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Services To Do • ${esc(v.name.replace('Honda ', ''))}</h4>
-                <div class="space-y-1.5 max-h-[360px] overflow-y-auto pr-1">${checklist}</div>
+              <div class="pt-2 border-t border-slate-100 text-xs">
+                <div class="font-bold text-slate-700 mb-1">Matching Service Logs (${zoneHistory.length})</div>
+                ${zoneHistory.length ? zoneHistory.slice(0, 3).map(h => `<div class="flex justify-between py-1 text-slate-600"><span>${h.date} • ${Number(h.odometer).toLocaleString()} mi</span><span class="font-semibold text-slate-900">$${Number(h.cost).toFixed(2)}</span></div>`).join('') : '<div class="text-slate-400">No matching logs yet.</div>'}
               </div>
             </div>
           </div>
@@ -1268,15 +1541,13 @@ Schema:
 
     function renderBlueprint() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
-      document.getElementById('blueprintPanels').innerHTML = keys.map(blueprintPanelHtml).join('');
+      document.getElementById('blueprintVehiclesContainer').innerHTML = keys.map(renderSingleBlueprintCard).join('');
     }
 
-    function quickLogZoneService(vehKey, label, zoneId) {
+    function quickLogZoneService(vehKey, label) {
       openServiceModal();
       document.getElementById('svcVehicle').value = vehKey;
-      document.getElementById('svcOdometer').value = state.vehicles[vehKey].odometer;
       document.getElementById('svcTitle').value = label;
-      if (zoneId) pendingAiZones = [zoneId];
     }
 
     function markZoneDone(k, zoneId) {
@@ -1289,29 +1560,21 @@ Schema:
       showToast(idx >= 0 ? 'Zone reopened' : 'Zone marked done');
     }
 
-    function setActiveVehicle(v) {
-      activeVehicle = v;
-      document.querySelectorAll('.veh-btn').forEach(b => {
-        b.className = 'veh-btn px-3 py-1.5 text-xs font-bold rounded-lg ' + (b.dataset.veh === v ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-      });
-      renderAll();
+    function inspectZone(k, zoneId) {
+      activeVehicle = k;
+      activeZoneByVehicle[k] = zoneId;
+      switchTab('blueprint');
     }
-    function inspectZone(k, zoneId) { activeZoneByVeh[k] = zoneId; setActiveVehicle(k); switchTab('blueprint'); }
 
-    /* ------------------------------------------------------------------
-       Fuel
-    ------------------------------------------------------------------ */
     function computeMpgList(logs) {
-      const out = [];
-      ['pilot', 'crv'].forEach(k => {
-        const sorted = logs.filter(l => l.vehicle === k).sort((a, b) => a.odometer - b.odometer);
-        sorted.forEach((entry, i) => {
-          if (!entry.fullTank || i === 0) { out.push({ ...entry, mpg: null }); return; }
-          const diff = entry.odometer - sorted[i - 1].odometer;
-          out.push({ ...entry, mpg: diff > 0 && entry.gallons > 0 ? diff / entry.gallons : null });
-        });
+      const sorted = [...logs].sort((a, b) => a.odometer - b.odometer);
+      return sorted.map((entry, i) => {
+        if (!entry.fullTank || i === 0) return { ...entry, mpg: null };
+        const prev = sorted[i - 1];
+        const diff = entry.odometer - prev.odometer;
+        const mpg = diff > 0 && entry.gallons > 0 ? diff / entry.gallons : null;
+        return { ...entry, mpg };
       });
-      return out.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.odometer - b.odometer);
     }
 
     function renderGasSavings() {
@@ -1326,8 +1589,9 @@ Schema:
       const savings = localCost - costcoNet;
       document.getElementById('gasSavingsResult').innerHTML = `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Est. Fuel (${miles.toLocaleString()} mi @ ${refMpg} MPG)</div><div class="text-base font-extrabold text-slate-900 mt-0.5">${gallons.toFixed(1)} gal</div></div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Costco Net (after ${(cb * 100).toFixed(1)}% CB)</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">$${costcoNet.toFixed(2)}</div></div>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-emerald-800 font-semibold">Estimated Savings vs Local</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">${savings >= 0 ? '+' : ''}$${savings.toFixed(2)}</div></div>`;
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Costco Net (after ${(cb*100).toFixed(1)}% CB)</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">$${costcoNet.toFixed(2)}</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-emerald-800 font-semibold">Estimated Savings vs Local</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">${savings >= 0 ? '+' : ''}$${savings.toFixed(2)}</div></div>
+      `;
     }
 
     function renderFuel() {
@@ -1336,22 +1600,23 @@ Schema:
       const mpgRows = computeMpgList(logs);
       const validMpg = mpgRows.map(r => r.mpg).filter(Boolean);
       const avgMpg = validMpg.length ? (validMpg.reduce((a, b) => a + b, 0) / validMpg.length).toFixed(1) : '—';
-      const totalGal = logs.reduce((a, b) => a + num(b.gallons), 0);
-      const totalCost = logs.reduce((a, b) => a + num(b.total), 0);
+      const totalGal = logs.reduce((a, b) => a + +b.gallons, 0);
+      const totalCost = logs.reduce((a, b) => a + +b.total, 0);
       const avgPrice = totalGal > 0 ? (totalCost / totalGal).toFixed(3) : '0.000';
 
       document.getElementById('fuelKpis').innerHTML = `
         <div class="surface-card p-4 border-t-4 border-t-emerald-500"><div class="text-xs text-slate-500">Avg MPG</div><div class="text-2xl font-extrabold mt-1">${avgMpg}</div></div>
         <div class="surface-card p-4 border-t-4 border-t-cyan-500"><div class="text-xs text-slate-500">Total Gallons</div><div class="text-2xl font-extrabold mt-1">${totalGal.toFixed(2)}</div></div>
         <div class="surface-card p-4 border-t-4 border-t-blue-600"><div class="text-xs text-slate-500">Fuel Spend</div><div class="text-2xl font-extrabold mt-1">$${totalCost.toFixed(2)}</div></div>
-        <div class="surface-card p-4 border-t-4 border-t-amber-500"><div class="text-xs text-slate-500">Avg $/Gal</div><div class="text-2xl font-extrabold mt-1">$${avgPrice}</div></div>`;
+        <div class="surface-card p-4 border-t-4 border-t-amber-500"><div class="text-xs text-slate-500">Avg $/Gal</div><div class="text-2xl font-extrabold mt-1">$${avgPrice}</div></div>
+      `;
 
       document.getElementById('fuelLogTable').innerHTML = logs.length ? `
         <div class="overflow-x-auto"><table class="w-full text-xs text-left">
           <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-4">Date</th><th class="py-2 pr-4">Vehicle</th><th class="py-2 pr-4">Odometer</th><th class="py-2 pr-4">Gallons</th><th class="py-2 pr-4">Total</th><th class="py-2 pr-4">$/Gal</th><th class="py-2 pr-4">MPG</th><th class="py-2 text-right">Action</th></tr></thead>
           <tbody>${[...mpgRows].reverse().map(r => `
             <tr class="border-b border-slate-100">
-              <td class="py-2.5 pr-4">${esc(r.date)}</td><td class="py-2.5 pr-4">${esc(state.vehicles[r.vehicle].name)}</td><td class="py-2.5 pr-4">${Number(r.odometer).toLocaleString()} mi</td>
+              <td class="py-2.5 pr-4">${r.date}</td><td class="py-2.5 pr-4">${state.vehicles[r.vehicle].name}</td><td class="py-2.5 pr-4">${Number(r.odometer).toLocaleString()} mi</td>
               <td class="py-2.5 pr-4">${Number(r.gallons).toFixed(3)}</td><td class="py-2.5 pr-4">$${Number(r.total).toFixed(2)}</td>
               <td class="py-2.5 pr-4">$${(r.total / r.gallons).toFixed(3)}</td><td class="py-2.5 pr-4">${r.mpg ? r.mpg.toFixed(1) : '—'}</td>
               <td class="py-2.5 text-right"><button onclick="deleteFuelLog(${r.id})" class="text-rose-600 hover:underline font-semibold">Delete</button></td>
@@ -1365,13 +1630,9 @@ Schema:
     function deleteFuelLog(id) {
       if (!confirm('Delete this fill-up?')) return;
       state.fuelLogs = state.fuelLogs.filter(f => f.id !== id);
-      saveState(); renderAll(); showToast('Fill-up deleted');
-    }
-
-    function rebuildChart(id, config) {
-      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
-      const ctx = document.getElementById(id);
-      if (ctx && window.Chart) charts[id] = new Chart(ctx, config);
+      saveState();
+      renderAll();
+      showToast('Fill-up deleted');
     }
 
     function renderFuelCharts(mpgRows) {
@@ -1379,70 +1640,83 @@ Schema:
       const mpgData = mpgRows.map(r => r.mpg ? +r.mpg.toFixed(1) : null);
       const priceData = mpgRows.map(r => +(r.total / r.gallons).toFixed(3));
       const monthly = {};
-      mpgRows.forEach(r => { const m = String(r.date).slice(0, 7); monthly[m] = (monthly[m] || 0) + num(r.total); });
+      mpgRows.forEach(r => { const m = r.date.slice(0, 7); monthly[m] = (monthly[m] || 0) + +r.total; });
+
       rebuildChart('mpgChart', { type: 'line', data: { labels, datasets: [{ label: 'MPG', data: mpgData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.18)', fill: true, tension: 0.35 }] }, options: { plugins: { legend: { display: false } } } });
-      rebuildChart('fuelSpendChart', { type: 'bar', data: { labels: Object.keys(monthly), datasets: [{ label: 'Spend ($)', data: Object.values(monthly), backgroundColor: ['#2563EB', '#0EA5E9', '#6366F1', '#10B981'], borderRadius: 8 }] }, options: { plugins: { legend: { display: false } } } });
+      rebuildChart('fuelSpendChart', { type: 'bar', data: { labels: Object.keys(monthly), datasets: [{ label: 'Spend ($)', data: Object.values(monthly), backgroundColor: ['#2563EB','#0EA5E9','#6366F1','#10B981'], borderRadius: 8 }] }, options: { plugins: { legend: { display: false } } } });
       rebuildChart('priceChart', { type: 'line', data: { labels, datasets: [{ label: '$/Gal', data: priceData, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.16)', fill: true, tension: 0.35 }] }, options: { plugins: { legend: { display: false } } } });
     }
 
-    /* ------------------------------------------------------------------
-       Spending
-    ------------------------------------------------------------------ */
     function renderSpendingCharts() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
-      const svcFor = k => spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === k).reduce((a, b) => a + num(b.cost), 0) : 0;
-      const fuelFor = k => spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === k).reduce((a, b) => a + num(b.total), 0) : 0;
       const svcLogs = state.services.filter(s => keys.includes(s.vehicle));
       const gasLogs = state.fuelLogs.filter(f => keys.includes(f.vehicle));
-      const svcTotal = keys.reduce((a, k) => a + svcFor(k), 0);
-      const gasTotal = keys.reduce((a, k) => a + fuelFor(k), 0);
-      const pilotTotal = svcFor('pilot') + fuelFor('pilot');
-      const crvTotal = svcFor('crv') + fuelFor('crv');
+      const svcTotal = spendScope !== 'fuel' ? svcLogs.reduce((a, b) => a + +b.cost, 0) : 0;
+      const gasTotal = spendScope !== 'service' ? gasLogs.reduce((a, b) => a + +b.total, 0) : 0;
+      const pilotTotal = (spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === 'pilot').reduce((a, b) => a + +b.cost, 0) : 0)
+        + (spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === 'pilot').reduce((a, b) => a + +f.total, 0) : 0);
+      const crvTotal = (spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === 'crv').reduce((a, b) => a + +b.cost, 0) : 0)
+        + (spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === 'crv').reduce((a, b) => a + +f.total, 0) : 0);
 
       document.getElementById('spendSummaryStrip').innerHTML = `
         <div class="surface-card p-4 bg-gradient-to-br from-violet-50 to-white border-violet-200"><div class="text-xs font-bold text-violet-700">Service Spend</div><div class="text-xl font-extrabold text-slate-900 mt-1">$${svcTotal.toFixed(2)}</div></div>
         <div class="surface-card p-4 bg-gradient-to-br from-emerald-50 to-white border-emerald-200"><div class="text-xs font-bold text-emerald-700">Fuel Spend</div><div class="text-xl font-extrabold text-slate-900 mt-1">$${gasTotal.toFixed(2)}</div></div>
-        <div class="surface-card p-4 bg-gradient-to-br from-sky-50 to-white border-sky-200"><div class="text-xs font-bold text-sky-700">Pilot vs CR-V</div><div class="text-sm font-extrabold text-slate-900 mt-1.5">$${pilotTotal.toFixed(2)} / $${crvTotal.toFixed(2)}</div></div>`;
+        <div class="surface-card p-4 bg-gradient-to-br from-sky-50 to-white border-sky-200"><div class="text-xs font-bold text-sky-700">Pilot vs CR-V</div><div class="text-sm font-extrabold text-slate-900 mt-1.5">$${pilotTotal.toFixed(2)} / $${crvTotal.toFixed(2)}</div></div>
+      `;
 
       const months = [...new Set([
-        ...(spendScope !== 'fuel' ? svcLogs.map(s => String(s.date).slice(0, 7)) : []),
-        ...(spendScope !== 'service' ? gasLogs.map(f => String(f.date).slice(0, 7)) : [])
+        ...(spendScope !== 'fuel' ? svcLogs.map(s => s.date.slice(0, 7)) : []),
+        ...(spendScope !== 'service' ? gasLogs.map(f => f.date.slice(0, 7)) : [])
       ])].sort();
+
       const colorMap = { pilot: '#7C3AED', crv: '#0284C7' };
       const datasets = keys.map(k => ({
-        label: state.vehicles[k].name, backgroundColor: colorMap[k], borderRadius: 8,
+        label: state.vehicles[k].name,
+        backgroundColor: colorMap[k],
+        borderRadius: 8,
         data: months.map(m => {
-          const sSum = spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === k && String(s.date).startsWith(m)).reduce((a, b) => a + num(b.cost), 0) : 0;
-          const fSum = spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === k && String(f.date).startsWith(m)).reduce((a, b) => a + num(b.total), 0) : 0;
+          const sSum = spendScope !== 'fuel' ? state.services.filter(s => s.vehicle === k && s.date.startsWith(m)).reduce((a, b) => a + +b.cost, 0) : 0;
+          const fSum = spendScope !== 'service' ? state.fuelLogs.filter(f => f.vehicle === k && f.date.startsWith(m)).reduce((a, b) => a + +f.total, 0) : 0;
           return +(sSum + fSum).toFixed(2);
         })
       }));
       rebuildChart('spendBarChart', { type: 'bar', data: { labels: months, datasets } });
-      rebuildChart('spendDoughnutChart', { type: 'doughnut', data: { labels: ['Maintenance & Repairs', 'Fuel'], datasets: [{ data: [svcTotal, gasTotal], backgroundColor: ['#8B5CF6', '#10B981'], borderWidth: 2, borderColor: '#FFFFFF' }] } });
+      rebuildChart('spendDoughnutChart', {
+        type: 'doughnut',
+        data: {
+          labels: ['Maintenance & Repairs', 'Fuel'],
+          datasets: [{ data: [svcTotal, gasTotal], backgroundColor: ['#8B5CF6', '#10B981'], borderWidth: 2, borderColor: '#FFFFFF' }]
+        }
+      });
 
-      const topSvc = [...svcLogs].sort((a, b) => num(b.cost) - num(a.cost)).slice(0, 5);
+      const topSvc = [...svcLogs].sort((a, b) => Number(b.cost) - Number(a.cost)).slice(0, 5);
       document.getElementById('spendDetailsCard').innerHTML = `
         <h3 class="text-sm font-bold text-slate-900 mb-3">Largest Service Expenses</h3>
         ${topSvc.length ? `<div class="space-y-2 text-xs">${topSvc.map(s => `
           <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-none">
-            <div><span class="font-bold text-slate-900">${esc(s.title)}</span> <span class="text-slate-500">• ${esc(state.vehicles[s.vehicle].name.replace('Honda ', ''))} (${esc(s.date)})</span></div>
-            <span class="font-extrabold text-violet-700">$${num(s.cost).toFixed(2)}</span>
-          </div>`).join('')}</div>` : '<p class="text-xs text-slate-500">No service expenses recorded yet.</p>'}`;
+            <div><span class="font-bold text-slate-900">${s.title}</span> <span class="text-slate-500">• ${state.vehicles[s.vehicle].name.replace('Honda ', '')} (${s.date})</span></div>
+            <span class="font-extrabold text-violet-700">$${Number(s.cost).toFixed(2)}</span>
+          </div>`).join('')}</div>` : '<p class="text-xs text-slate-500">No service expenses recorded yet.</p>'}
+      `;
     }
 
-    /* ------------------------------------------------------------------
-       Service history (with RO meta + line-item price comparisons)
-    ------------------------------------------------------------------ */
+    function rebuildChart(id, config) {
+      if (charts[id]) charts[id].destroy();
+      const ctx = document.getElementById(id);
+      if (ctx) charts[id] = new Chart(ctx, config);
+    }
+
     function deleteService(id) {
       if (!confirm('Delete this service entry?')) return;
       state.services = state.services.filter(s => s.id !== id);
-      saveState(); renderAll(); showToast('Service entry deleted');
+      saveState();
+      renderAll();
+      showToast('Service entry deleted');
     }
 
     function editService(id) {
       const rec = state.services.find(s => s.id === id);
       if (!rec) return;
-      pendingReceiptMeta = null; pendingAiZones = [];
       document.getElementById('serviceModalTitle').textContent = 'Edit Service Entry';
       document.getElementById('svcEditId').value = rec.id;
       document.getElementById('svcVehicle').value = rec.vehicle;
@@ -1451,17 +1725,18 @@ Schema:
       document.getElementById('svcOdometer').value = rec.odometer;
       document.getElementById('svcCost').value = rec.cost;
       document.getElementById('svcNotes').value = rec.notes || '';
+      pendingReceiptMeta = rec.receiptMeta ? { ...rec.receiptMeta, lineItems: rec.lineItems || [] } : null;
       openModal('serviceModal');
     }
 
     function renderHistory() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
       const q = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
-      const compMaps = { pilot: computeServicePriceComparisons('pilot'), crv: computeServicePriceComparisons('crv') };
-      const rows = state.services
-        .filter(s => keys.includes(s.vehicle))
-        .filter(s => !q || `${s.title} ${s.notes || ''} ${s.date} ${s.receiptMeta?.roNumber || ''} ${(s.lineItems || []).map(l => l.title).join(' ')}`.toLowerCase().includes(q))
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const compMaps = {
+        pilot: computeServicePriceComparisons('pilot'),
+        crv: computeServicePriceComparisons('crv')
+      };
+      const rows = state.services.filter(s => keys.includes(s.vehicle) && (!q || `${s.title} ${s.notes} ${s.date}`.toLowerCase().includes(q)));
 
       document.getElementById('serviceHistoryTable').innerHTML = rows.length ? `
         <div class="space-y-3">
@@ -1472,60 +1747,54 @@ Schema:
               <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="font-bold text-slate-900">${esc(r.date)}</span>
+                    <span class="font-bold text-slate-900">${r.date}</span>
                     <span class="mx-1.5 text-slate-300">•</span>
-                    <span class="font-bold text-slate-800">${esc(state.vehicles[r.vehicle].name.replace('Honda ', ''))}</span>
+                    <span class="font-bold text-slate-800">${state.vehicles[r.vehicle].name.replace('Honda ', '')}</span>
                     <span class="mx-1.5 text-slate-300">•</span>
                     <span class="text-slate-600">${Number(r.odometer).toLocaleString()} mi</span>
                   </div>
                   <div class="flex items-center gap-3">
-                    <span class="text-sm font-extrabold text-slate-900">$${num(r.cost).toFixed(2)}</span>
+                    <span class="text-sm font-extrabold text-slate-900">$${Number(r.cost).toFixed(2)}</span>
                     <button onclick="editService(${r.id})" class="text-blue-600 hover:underline font-semibold">Edit</button>
                     <button onclick="deleteService(${r.id})" class="text-rose-600 hover:underline font-semibold">Delete</button>
                   </div>
                 </div>
-                <div class="font-semibold text-slate-800">${esc(r.title)}</div>
+                <div class="font-semibold text-slate-800">${r.title}</div>
                 ${m ? `<div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
-                  ${m.shop ? `<span class="px-2 py-0.5 rounded bg-slate-100">${esc(m.shop)}</span>` : ''}
-                  ${m.roNumber ? `<span class="px-2 py-0.5 rounded bg-slate-100 font-mono">RO# ${esc(m.roNumber)}</span>` : ''}
-                  <span>Labor: <strong>$${num(m.laborTotal).toFixed(2)}</strong></span>
-                  <span>Parts: <strong>$${num(m.partsTotal).toFixed(2)}</strong></span>
-                  <span>Supplies: <strong>$${num(m.shopSupplies).toFixed(2)}</strong></span>
-                  ${m.discountTotal ? `<span class="text-emerald-700">Savings: <strong>-$${Math.abs(num(m.discountTotal)).toFixed(2)}</strong></span>` : ''}
-                  <span>Tax: <strong>$${num(m.taxTotal).toFixed(2)}</strong></span>
+                  ${m.roNumber ? `<span class="px-2 py-0.5 rounded bg-slate-100 font-mono">RO# ${m.roNumber}</span>` : ''}
+                  <span>Labor: <strong>$${Number(m.laborTotal || 0).toFixed(2)}</strong></span>
+                  <span>Parts: <strong>$${Number(m.partsTotal || 0).toFixed(2)}</strong></span>
+                  <span>Supplies: <strong>$${Number(m.shopSupplies || 0).toFixed(2)}</strong></span>
+                  ${m.discountTotal ? `<span class="text-emerald-700">Savings: <strong>-$${Math.abs(Number(m.discountTotal)).toFixed(2)}</strong></span>` : ''}
+                  <span>Tax: <strong>$${Number(m.taxTotal || 0).toFixed(2)}</strong></span>
                 </div>` : ''}
                 ${lines.length ? `<div class="divide-y divide-slate-100 border-t border-slate-100 pt-1">
                   ${lines.map(li => {
                     const badge = li.delta == null
                       ? '<span class="text-slate-400">Baseline</span>'
                       : li.delta > 0
-                        ? `<span class="text-rose-600 font-bold">+$${li.delta.toFixed(2)} (${li.pct > 0 ? '+' : ''}${li.pct ?? 0}%) vs ${esc(li.prev.date)}</span>`
-                        : li.delta < 0
-                          ? `<span class="text-emerald-700 font-bold">-$${Math.abs(li.delta).toFixed(2)} (${li.pct ?? 0}%) vs ${esc(li.prev.date)}</span>`
-                          : `<span class="text-slate-500 font-bold">No change vs ${esc(li.prev.date)}</span>`;
+                        ? `<span class="text-rose-600 font-bold">+$${li.delta.toFixed(2)} (${li.pct > 0 ? '+' : ''}${li.pct}%) vs ${li.prev.date}</span>`
+                        : `<span class="text-emerald-700 font-bold">-$${Math.abs(li.delta).toFixed(2)} (${li.pct}%) vs ${li.prev.date}</span>`;
                     return `<div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <span class="text-slate-700">${li.code ? `<strong>${esc(li.code)}</strong> ` : ''}${esc(li.title)}</span>
-                      <span class="flex items-center gap-3">${badge}<strong class="text-slate-900">$${num(li.total).toFixed(2)}</strong></span>
+                      <span class="text-slate-700">${li.code ? `<strong>${li.code}</strong> ` : ''}${li.title}</span>
+                      <span class="flex items-center gap-3">${badge}<strong class="text-slate-900">$${Number(li.total || 0).toFixed(2)}</strong></span>
                     </div>`;
                   }).join('')}
                 </div>` : ''}
-                ${r.notes ? `<div class="text-[11px] text-slate-500">${esc(r.notes)}</div>` : ''}
+                ${r.notes ? `<div class="text-[11px] text-slate-500">${r.notes}</div>` : ''}
               </div>`;
           }).join('')}
         </div>` : '<p class="text-xs text-slate-500">No service entries logged yet.</p>';
-    }
 
-    /* ------------------------------------------------------------------
-       Reminders + Registration tracker
-    ------------------------------------------------------------------ */
-    function removeReminder(idx) { state.reminders.splice(idx, 1); saveState(); renderReminders(); renderOverview(); }
+      renderRegistrationTracker();
+    }
 
     function renderReminders() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
       const filterVal = document.getElementById('reminderFilterSelect')?.value || 'all';
-      const allMilestones = keys.flatMap(k => getMilestones(k));
+      const allMilestones = keys.flatMap(k => get200kMilestones(k));
       const filtered = filterVal === 'all' ? allMilestones : allMilestones.filter(m => m.status === filterVal);
-      const customItems = state.reminders.map((r, i) => ({ r, i })).filter(x => keys.includes(x.r.vehicle));
+      const customItems = state.reminders.filter(r => keys.includes(r.vehicle));
 
       const badgeMap = {
         due_now:  ['bg-rose-100 text-rose-800 border-rose-200', 'Due Now'],
@@ -1533,6 +1802,7 @@ Schema:
         upcoming: ['bg-sky-100 text-sky-800 border-sky-200', 'Upcoming'],
         done:     ['bg-emerald-100 text-emerald-800 border-emerald-200', 'Done']
       };
+
       const counts = {
         due_now: allMilestones.filter(m => m.status === 'due_now').length,
         due_soon: allMilestones.filter(m => m.status === 'due_soon').length,
@@ -1547,24 +1817,31 @@ Schema:
             <div class="space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[10px] font-bold">${m.targetMi.toLocaleString()} mi</span>
-                <span class="font-bold text-slate-900">${esc(m.label)}</span>
+                <span class="font-bold text-slate-900">${m.label}</span>
                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${cls}">${label}</span>
-                <span class="text-[10px] font-semibold text-slate-500">${esc(m.code)}</span>
+                <span class="text-[10px] font-semibold text-slate-500">${m.code}</span>
               </div>
               <div class="text-slate-500">
-                ${esc(state.vehicles[m.vehKey].name.replace('Honda ', ''))} • ${esc(m.spec)} • ${esc(m.note)}
+                ${state.vehicles[m.vehKey].name.replace('Honda ', '')} • ${m.spec} • ${m.note}
                 ${m.milesAway > 0 ? ` • in ${m.milesAway.toLocaleString()} mi` : ''}
               </div>
             </div>
-            <button onclick="toggleMilestoneDone('${m.key}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${m.isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${m.isDone ? 'Undo' : 'Mark Done'}</button>
+            <button onclick="toggleMilestoneDone('${m.key}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${m.isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+              ${m.isDone ? 'Undo' : 'Mark Done'}
+            </button>
           </div>`;
       }).join('');
 
-      const customHtml = customItems.length ? customItems.map(({ r, i }) => `
-        <div class="flex items-center justify-between py-2.5 px-3 rounded-xl border border-amber-100 bg-amber-50/40 text-xs">
-          <div><div class="font-semibold">${esc(r.title)} <span class="text-[10px] text-amber-700">(Custom)</span></div><div class="text-slate-500">${esc(state.vehicles[r.vehicle].name)} ${r.miles ? '• ' + Number(r.miles).toLocaleString() + ' mi' : ''} ${r.date ? '• ' + esc(r.date) : ''}</div></div>
-          <button onclick="removeReminder(${i})" class="text-rose-600 font-semibold">Remove</button>
-        </div>`).join('') : '<p class="text-xs text-slate-500">No custom reminders added yet.</p>';
+      const customHtml = customItems.length
+        ? customItems.map(r => {
+            const idx = state.reminders.indexOf(r);
+            return `
+              <div class="flex items-center justify-between py-2.5 px-3 rounded-xl border border-amber-100 bg-amber-50/40 text-xs">
+                <div><div class="font-semibold">${r.title} <span class="text-[10px] text-amber-700">(Custom)</span></div><div class="text-slate-500">${state.vehicles[r.vehicle].name} ${r.miles ? '• ' + Number(r.miles).toLocaleString() + ' mi' : ''} ${r.date ? '• ' + r.date : ''}</div></div>
+                <button onclick="state.reminders.splice(${idx},1);saveState();renderReminders()" class="text-rose-600 font-semibold">Remove</button>
+              </div>`;
+          }).join('')
+        : '<p class="text-xs text-slate-500">No custom reminders added yet.</p>';
 
       document.getElementById('remindersList').innerHTML = `
         <div class="space-y-5">
@@ -1582,141 +1859,30 @@ Schema:
         </div>`;
     }
 
-    function addMonthsIso(isoDate, months = 12) {
-      const base = isoDate ? new Date(isoDate + 'T00:00:00') : new Date();
-      if (Number.isNaN(base.getTime())) return '';
-      return fmtIso(new Date(base.getFullYear(), base.getMonth() + months, base.getDate()));
-    }
-    function daysUntilIso(isoDate) {
-      if (!isoDate) return null;
-      const target = new Date(isoDate + 'T00:00:00').getTime();
-      if (Number.isNaN(target)) return null;
-      const today = new Date(todayIso() + 'T00:00:00').getTime();
-      return Math.round((target - today) / 86400000);
-    }
-
-    async function parseRegistrationPhotoWithGemini(file) {
-      if (!state.geminiKey) throw new Error('Add your Gemini API Key in Settings first to OCR registration photos.');
-      const part = await fileToInlinePart(file);
-      const prompt = `Extract JSON only from this vehicle registration card or renewal receipt. Do not guess missing values.
-Schema:
-{
-  "vehicle": "pilot" | "crv",
-  "plate": string,
-  "vin": string,
-  "state": string,
-  "paidDate": "YYYY-MM-DD",
-  "renewalDate": "YYYY-MM-DD",
-  "fee": number,
-  "termMonths": number
-}`;
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, part] }] }) }
-      );
-      if (!res.ok) throw new Error('Registration OCR failed: HTTP ' + res.status);
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) throw new Error('Could not parse registration JSON.');
-      return JSON.parse(match[0]);
-    }
-
-    function saveRegistrationRecord(rec) {
-      state.registrations = Array.isArray(state.registrations) ? state.registrations : [];
-      const paidDate = rec.paidDate || todayIso();
-      const termMonths = Number(rec.termMonths) || 12;
-      const renewalDate = rec.renewalDate || addMonthsIso(paidDate, termMonths);
-      const fee = Number(rec.fee || 0);
-      const vehicle = rec.vehicle === 'crv' ? 'crv' : 'pilot';
-      const id = Date.now();
-      const record = {
-        id, vehicle,
-        plate: String(rec.plate || '').trim().toUpperCase(),
-        vin: String(rec.vin || '').trim().toUpperCase(),
-        stateCode: String(rec.state || 'WI').trim().toUpperCase(),
-        paidDate, renewalDate, termMonths, fee
-      };
-      state.registrations.unshift(record);
-
-      if (fee > 0) {
-        state.services.unshift({
-          id: id + 1, regId: id, vehicle, date: paidDate,
-          title: `Registration Renewal (${record.plate || record.stateCode})`,
-          odometer: Number(state.vehicles[vehicle]?.odometer || 0),
-          cost: fee,
-          notes: `Next renewal: ${renewalDate}${record.vin ? ' • VIN ' + record.vin : ''}`,
-          lineItems: [{ code: 'REG', title: 'Vehicle Registration Fee', parts: 0, labor: 0, total: fee }]
-        });
-      }
-      state.reminders.push({ vehicle, regId: id, title: `Registration Renewal Due (${record.plate || 'Plate'})`, miles: null, date: renewalDate });
-      saveState();
-      renderAll();
-    }
-
-    function deleteRegistrationRecord(id) {
-      state.registrations = (state.registrations || []).filter(r => r.id !== id);
-      state.services = state.services.filter(s => s.regId !== id);
-      state.reminders = state.reminders.filter(r => r.regId !== id);
-      saveState();
-      renderAll();
-    }
-
-    function renderRegistrationTracker() {
-      const el = document.getElementById('registrationsList');
-      if (!el) return;
-      const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
-      const rows = (state.registrations || []).filter(r => keys.includes(r.vehicle));
-      if (!rows.length) {
-        el.innerHTML = '<p class="text-xs text-slate-500">No registrations logged yet. Snap a card or notice above—the photo is discarded right after OCR.</p>';
-        return;
-      }
-      el.innerHTML = rows.map(r => {
-        const days = daysUntilIso(r.renewalDate);
-        const badge = days == null ? ''
-          : days <= 0 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Renewal Due</span>'
-          : days <= 30 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Due in ${days}d</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${days}d left</span>`;
-        return `
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-slate-900">${esc(state.vehicles[r.vehicle].name.replace('Honda ', ''))}</span>
-                ${r.plate ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${esc(r.plate)}</span>` : ''}
-                ${badge}
-              </div>
-              <div class="text-slate-600">Paid <strong>${esc(r.paidDate)}</strong> ($${Number(r.fee).toFixed(2)}) • Next renewal: <strong>${esc(r.renewalDate)}</strong></div>
-            </div>
-            <button onclick="deleteRegistrationRecord(${r.id})" class="text-rose-600 hover:underline font-semibold">Remove</button>
-          </div>`;
-      }).join('');
-    }
-
-    /* ------------------------------------------------------------------
-       AI insights (schedule + shop-rate/price check)
-    ------------------------------------------------------------------ */
     function renderAiInsights() {
       const keys = activeVehicle === 'all' ? ['pilot', 'crv'] : [activeVehicle];
-      const tips = {
-        pilot: 'Budget timing belt, water pump, and spark plugs around 100K &amp; 200K mi, and keep lanolin undercoating annual in Wisconsin salt.',
-        crv: 'First AWD rear diff service is at 15K mi, eCVT fluid at 50K/100K/150K/200K mi, and keep receipts for the 10yr/150k warranty.'
-      };
       const cards = keys.map(k => {
         const v = state.vehicles[k];
-        const due = ZONE_DEFS[k].filter(z => getZoneStatus(k, z.id) === 'due_now').map(z => z.label);
-        const soon = ZONE_DEFS[k].filter(z => getZoneStatus(k, z.id) === 'due_soon').map(z => z.label);
-        const withMeta = state.services.filter(s => s.vehicle === k && s.receiptMeta && num(s.receiptMeta.laborTotal) > 0);
-        const avgLabor = withMeta.length ? (withMeta.reduce((a, b) => a + num(b.receiptMeta.laborTotal), 0) / withMeta.length).toFixed(2) : null;
+        const svc = state.services.filter(s => s.vehicle === k);
+        const withMeta = svc.filter(s => s.receiptMeta && s.receiptMeta.laborTotal > 0);
+        const avgLabor = withMeta.length
+          ? (withMeta.reduce((a, b) => a + Number(b.receiptMeta.laborTotal), 0) / withMeta.length).toFixed(2)
+          : null;
         const { groups } = computeServicePriceComparisons(k);
-        const repeatLines = [...groups.entries()].filter(([, arr]) => arr.length >= 2).map(([name, arr]) => {
-          const first = arr[0].total, last = arr[arr.length - 1].total, diff = last - first;
-          return `${esc(name)}: $${first.toFixed(2)} → $${last.toFixed(2)} (${diff >= 0 ? '+' : ''}$${diff.toFixed(2)})`;
-        });
+        const repeatLines = [...groups.entries()]
+          .filter(([, arr]) => arr.length >= 2)
+          .map(([name, arr]) => {
+            const first = arr[0].total, last = arr[arr.length - 1].total;
+            const diff = last - first;
+            return `${name}: $${first.toFixed(2)} → $${last.toFixed(2)} (${diff >= 0 ? '+' : ''}$${diff.toFixed(2)})`;
+          });
+        const dueNow = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').map(z => z.label);
+
         return `
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 ${k === 'crv' ? 'to-cyan-50/50 border-cyan-200' : 'to-blue-50/50 border-blue-200'} border space-y-2">
-            <div class="text-xs font-extrabold text-slate-900">${esc(v.name)} (${Number(v.odometer).toLocaleString()} mi • 200K Plan)</div>
-            <p class="text-xs text-slate-600">${due.length ? 'Due now: <strong>' + due.map(esc).join(', ') + '</strong>. ' : 'Nothing overdue. '}${soon.length ? 'Coming up: ' + soon.map(esc).join(', ') + '. ' : ''}${tips[k]}</p>
-            <p class="text-xs text-slate-600 pt-1 border-t border-slate-200/70"><strong>Rate &amp; Price Check:</strong>
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-200 space-y-2">
+            <div class="text-xs font-extrabold text-slate-900">${v.name} — Rate &amp; Price Check</div>
+            <p class="text-xs text-slate-600">
+              ${dueNow.length ? `<strong>Due now:</strong> ${dueNow.join(', ')}. ` : ''}
               ${avgLabor ? `Avg logged invoice labor: <strong>$${avgLabor}</strong> across ${withMeta.length} RO(s). ` : 'Log a scanned invoice with Labor/Parts totals to track shop rate trends. '}
               ${repeatLines.length ? `Repeat items: ${repeatLines.join(' • ')}.` : 'Next time you do B1, Rear Diff, or Brake Fluid, the app will flag exact $ and % changes.'}
             </p>
@@ -1737,7 +1903,7 @@ Schema:
         const summary = JSON.stringify({
           pilot: { miles: state.vehicles.pilot.odometer, done: state.completedZones.pilot },
           crv: { miles: state.vehicles.crv.odometer, done: state.completedZones.crv },
-          recentServices: state.services.slice(0, 5).map(s => ({ vehicle: s.vehicle, date: s.date, title: s.title, odometer: s.odometer, cost: s.cost }))
+          recentServices: state.services.slice(0, 5)
         });
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1745,14 +1911,12 @@ Schema:
         });
         const data = await res.json();
         out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response returned.';
-      } catch { out.textContent = 'Could not reach Gemini API. Check your key or connection.'; }
+      } catch {
+        out.textContent = 'Could not reach Gemini API. Check your key or connection.';
+      }
     }
 
-    /* ------------------------------------------------------------------
-       App shell
-    ------------------------------------------------------------------ */
     function renderAll() {
-      msCache = {};
       renderVehicleCards();
       renderOverview();
       renderBlueprint();
@@ -1760,7 +1924,6 @@ Schema:
       renderSpendingCharts();
       renderHistory();
       renderReminders();
-      renderRegistrationTracker();
       renderAiInsights();
       lucide.createIcons();
     }
@@ -1771,23 +1934,17 @@ Schema:
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
       if (tab === 'fuel') renderFuel();
       if (tab === 'spending') renderSpendingCharts();
+      if (tab === 'blueprint') renderBlueprint();
+      if (tab === 'history') renderHistory();
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      if (id === 'serviceModal') {
-        pendingReceiptMeta = null; pendingAiZones = [];
-        document.getElementById('aiServicePreview').classList.add('hidden');
-        document.getElementById('receiptScanStatus').textContent = '';
-        const rf = document.getElementById('receiptFilesInput'); if (rf) rf.value = '';
-      }
-    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function openGasModal(vehKey) {
       const k = vehKey || (activeVehicle === 'crv' ? 'crv' : 'pilot');
       document.getElementById('gasVehicle').value = k;
-      document.getElementById('gasDate').value = todayIso();
+      document.getElementById('gasDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('gasOdometer').value = state.vehicles[k].odometer;
       document.getElementById('gasGallons').value = '';
       document.getElementById('gasTotal').value = '';
@@ -1796,18 +1953,16 @@ Schema:
     }
     function openServiceModal() {
       const k = activeVehicle === 'crv' ? 'crv' : 'pilot';
-      pendingReceiptMeta = null; pendingAiZones = [];
       document.getElementById('serviceModalTitle').textContent = 'Log Service / Repair';
       document.getElementById('svcEditId').value = '';
       document.getElementById('svcVehicle').value = k;
-      document.getElementById('svcDate').value = todayIso();
+      document.getElementById('svcDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('svcTitle').value = '';
       document.getElementById('svcOdometer').value = state.vehicles[k].odometer;
       document.getElementById('svcCost').value = '';
       document.getElementById('svcNotes').value = '';
-      document.getElementById('aiServicePrompt').value = '';
-      document.getElementById('aiServicePreview').classList.add('hidden');
       document.getElementById('receiptScanStatus').textContent = '';
+      pendingReceiptMeta = null;
       openModal('serviceModal');
     }
     function openReminderModal() {
@@ -1816,7 +1971,11 @@ Schema:
     }
     function triggerPhotoUpload(k) { photoTargetVehicle = k; document.getElementById('photoUploadInput').click(); }
 
-    document.querySelectorAll('.veh-btn').forEach(btn => btn.addEventListener('click', () => setActiveVehicle(btn.dataset.veh)));
+    document.querySelectorAll('.veh-btn').forEach(btn => btn.addEventListener('click', () => {
+      activeVehicle = btn.dataset.veh;
+      document.querySelectorAll('.veh-btn').forEach(b => b.className = 'veh-btn px-3 py-1.5 text-xs font-bold rounded-lg ' + (b === btn ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'));
+      renderAll();
+    }));
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.querySelectorAll('.scope-btn').forEach(btn => btn.addEventListener('click', () => {
       spendScope = btn.dataset.scope;
@@ -1824,7 +1983,10 @@ Schema:
       renderSpendingCharts();
     }));
 
-    ['calcLocalPrice', 'calcCostcoPrice', 'calcCashback', 'calcMiles'].forEach(id => document.getElementById(id).addEventListener('input', renderGasSavings));
+    ['calcLocalPrice', 'calcCostcoPrice', 'calcCashback', 'calcMiles'].forEach(id =>
+      document.getElementById(id).addEventListener('input', renderGasSavings)
+    );
+
     document.getElementById('historySearchInput').addEventListener('input', renderHistory);
     document.getElementById('reminderFilterSelect').addEventListener('change', renderReminders);
     document.getElementById('openGasBtn').addEventListener('click', () => openGasModal());
@@ -1841,29 +2003,13 @@ Schema:
       openModal('settingsModal');
     });
 
-    document.getElementById('parseAiServiceBtn').addEventListener('click', async () => {
-      const prompt = document.getElementById('aiServicePrompt').value.trim();
-      if (!prompt) return;
-      const btn = document.getElementById('parseAiServiceBtn');
-      btn.textContent = 'Parsing...'; btn.disabled = true;
-      const parsed = await parseAiServiceInput(prompt, document.getElementById('svcVehicle').value);
-      btn.textContent = 'Parse'; btn.disabled = false;
-      document.getElementById('svcVehicle').value = parsed.vehicle;
-      document.getElementById('svcTitle').value = parsed.title;
-      document.getElementById('svcOdometer').value = parsed.odometer;
-      if (parsed.cost > 0) document.getElementById('svcCost').value = parsed.cost.toFixed(2);
-      document.getElementById('svcNotes').value = parsed.notes;
-      pendingAiZones = parsed.zones;
-      const preview = document.getElementById('aiServicePreview');
-      preview.classList.remove('hidden');
-      preview.innerHTML = `<div><strong>Matched:</strong> ${esc(parsed.title)} • <strong>${Number(parsed.odometer).toLocaleString()} mi</strong>${parsed.cost ? ` • <strong>$${parsed.cost.toFixed(2)}</strong>` : ''}</div>
-        <div class="text-emerald-700">Will mark Blueprint done: ${parsed.zones.length ? parsed.zones.map(z => esc(zoneDef(parsed.vehicle, z).label)).join(', ') : 'none'}</div>`;
-    });
-
     document.getElementById('scanReceiptBtn')?.addEventListener('click', async () => {
       const input = document.getElementById('receiptFilesInput');
       const statusEl = document.getElementById('receiptScanStatus');
-      if (!input?.files?.length) { statusEl.textContent = 'Select 1–2 receipt photos first.'; return; }
+      if (!input?.files?.length) {
+        statusEl.textContent = 'Select 1–2 receipt photos first.';
+        return;
+      }
       statusEl.textContent = 'Reading receipt in memory (not saving image)...';
       try {
         const parsed = await parseReceiptImagesWithGemini(input.files);
@@ -1884,7 +2030,6 @@ Schema:
         ].filter(Boolean);
         document.getElementById('svcNotes').value = metaBits.join(' • ');
         pendingReceiptMeta = parsed;
-        pendingAiZones = parseLocalServiceText(summaryTitle, veh).zones;
         statusEl.textContent = `Parsed ${parsed.lineItems?.length || 0} lines. Image discarded—click Save Entry to store data.`;
         input.value = '';
       } catch (err) {
@@ -1896,7 +2041,10 @@ Schema:
       const input = document.getElementById('regPhotoInput');
       const statusEl = document.getElementById('regScanStatus');
       const file = input?.files?.[0];
-      if (!file) { statusEl.textContent = 'Choose or capture a registration photo first.'; return; }
+      if (!file) {
+        statusEl.textContent = 'Choose or capture a registration photo first.';
+        return;
+      }
       statusEl.textContent = 'Reading registration in memory (photo will not be saved)...';
       try {
         const parsed = await parseRegistrationPhotoWithGemini(file);
@@ -1906,6 +2054,25 @@ Schema:
       } catch (err) {
         statusEl.textContent = err.message || 'Registration OCR failed.';
       }
+    });
+
+    document.getElementById('parseAiServiceBtn').addEventListener('click', async () => {
+      const prompt = document.getElementById('aiServicePrompt').value.trim();
+      if (!prompt) return;
+      const btn = document.getElementById('parseAiServiceBtn');
+      btn.textContent = 'Parsing...'; btn.disabled = true;
+      const parsed = await parseAiServiceInput(prompt, document.getElementById('svcVehicle').value);
+      btn.textContent = 'Parse'; btn.disabled = false;
+      document.getElementById('svcVehicle').value = parsed.vehicle;
+      document.getElementById('svcTitle').value = parsed.title;
+      document.getElementById('svcOdometer').value = parsed.odometer;
+      if (parsed.cost > 0) document.getElementById('svcCost').value = parsed.cost.toFixed(2);
+      document.getElementById('svcNotes').value = parsed.notes;
+      pendingAiZones = parsed.zones;
+      const preview = document.getElementById('aiServicePreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `<div><strong>Matched:</strong> ${parsed.title} • <strong>${Number(parsed.odometer).toLocaleString()} mi</strong>${parsed.cost ? ` • <strong>$${parsed.cost.toFixed(2)}</strong>` : ''}</div>
+        <div class="text-emerald-700">Will mark Blueprint done: ${parsed.zones.length ? parsed.zones.join(', ') : 'none'}</div>`;
     });
 
     ['gasGallons', 'gasTotal'].forEach(id => document.getElementById(id).addEventListener('input', () => {
@@ -1930,12 +2097,10 @@ Schema:
     document.getElementById('serviceForm').addEventListener('submit', e => {
       e.preventDefault();
       const editId = document.getElementById('svcEditId').value;
+      const existing = editId ? state.services.find(s => s.id === Number(editId)) : null;
       const vehicle = document.getElementById('svcVehicle').value;
       const odometer = Number(document.getElementById('svcOdometer').value);
-      const existing = editId ? state.services.find(s => s.id === Number(editId)) : null;
-      const pm = pendingReceiptMeta;
       const entry = {
-        ...(existing || {}),
         id: editId ? Number(editId) : Date.now(),
         vehicle,
         date: document.getElementById('svcDate').value,
@@ -1943,26 +2108,28 @@ Schema:
         odometer,
         cost: Number(document.getElementById('svcCost').value),
         notes: document.getElementById('svcNotes').value.trim(),
-        lineItems: pm ? (pm.lineItems || []) : (existing?.lineItems || []),
-        receiptMeta: pm ? {
-          roNumber: pm.roNumber || '',
-          shop: pm.shop || '',
-          laborTotal: Number(pm.laborTotal || 0),
-          partsTotal: Number(pm.partsTotal || 0),
-          shopSupplies: Number(pm.shopSupplies || 0),
-          discountTotal: Number(pm.discountTotal || 0),
-          taxTotal: Number(pm.taxTotal || 0)
+        lineItems: pendingReceiptMeta?.lineItems || existing?.lineItems || [],
+        receiptMeta: pendingReceiptMeta ? {
+          roNumber: pendingReceiptMeta.roNumber || '',
+          shop: pendingReceiptMeta.shop || '',
+          laborTotal: Number(pendingReceiptMeta.laborTotal || 0),
+          partsTotal: Number(pendingReceiptMeta.partsTotal || 0),
+          shopSupplies: Number(pendingReceiptMeta.shopSupplies || 0),
+          discountTotal: Number(pendingReceiptMeta.discountTotal || 0),
+          taxTotal: Number(pendingReceiptMeta.taxTotal || 0)
         } : (existing?.receiptMeta || null)
       };
       if (editId) state.services = state.services.map(s => s.id === entry.id ? entry : s);
       else state.services.unshift(entry);
       if (odometer > state.vehicles[vehicle].odometer) state.vehicles[vehicle].odometer = odometer;
-      const zonesToMark = pendingAiZones.filter(z => zoneValid(vehicle, z));
-      if (zonesToMark.length) {
+      if (pendingAiZones.length) {
         state.completedZones[vehicle] = state.completedZones[vehicle] || [];
-        zonesToMark.forEach(zId => { if (!state.completedZones[vehicle].includes(zId)) state.completedZones[vehicle].push(zId); });
+        pendingAiZones.forEach(zId => { if (!state.completedZones[vehicle].includes(zId)) state.completedZones[vehicle].push(zId); });
+        pendingAiZones = [];
+        document.getElementById('aiServicePreview').classList.add('hidden');
+        document.getElementById('aiServicePrompt').value = '';
       }
-      document.getElementById('aiServicePrompt').value = '';
+      pendingReceiptMeta = null;
       saveState(); closeModal('serviceModal'); renderAll(); showToast('Service entry saved');
     });
 
@@ -1981,8 +2148,7 @@ Schema:
         miles: Number(document.getElementById('remMiles').value) || null,
         date: document.getElementById('remDate').value || null
       });
-      document.getElementById('remTitle').value = '';
-      saveState(); closeModal('reminderModal'); renderReminders(); renderOverview(); showToast('Reminder added');
+      saveState(); closeModal('reminderModal'); renderReminders(); showToast('Reminder added');
     });
 
     document.getElementById('photoUploadInput').addEventListener('change', e => {
@@ -1991,11 +2157,10 @@ Schema:
       const reader = new FileReader();
       reader.onload = () => {
         photos[photoTargetVehicle] = reader.result;
-        try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photos)); } catch { showToast('Photo too large to store'); }
+        localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
         renderVehicleCards(); lucide.createIcons(); showToast('Vehicle photo updated');
       };
       reader.readAsDataURL(file);
-      e.target.value = '';
     });
 
     document.getElementById('connectFirebaseBtn').addEventListener('click', () => {
@@ -2023,18 +2188,15 @@ Schema:
     });
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const safe = { ...state, geminiKey: '' };
-      const blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-garage-backup.json'; a.click();
       showToast('JSON exported');
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
       const lines = ['type,vehicle,date,odometer,label,amount'];
-      state.services.forEach(s => lines.push(`service,${s.vehicle},${s.date},${s.odometer},${q(s.title)},${s.cost}`));
-      state.fuelLogs.forEach(f => lines.push(`fuel,${f.vehicle},${f.date},${f.odometer},${q(f.gallons + ' gal')},${f.total}`));
-      (state.registrations || []).forEach(r => lines.push(`registration,${r.vehicle},${r.paidDate},,${q(r.plate + ' renews ' + r.renewalDate)},${r.fee}`));
+      state.services.forEach(s => lines.push(`service,${s.vehicle},${s.date},${s.odometer},"${s.title}",${s.cost}`));
+      state.fuelLogs.forEach(f => lines.push(`fuel,${f.vehicle},${f.date},${f.odometer},"${f.gallons} gal",${f.total}`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-garage-logs.csv'; a.click();
       showToast('CSV exported');
@@ -2044,15 +2206,18 @@ Schema:
       const file = e.target.files?.[0];
       if (!file) return;
       file.text().then(txt => {
-        const keepKey = state.geminiKey;
-        state = normalizeState({ ...JSON.parse(txt), geminiKey: keepKey });
+        const parsed = JSON.parse(txt);
+        state = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          registrations: Array.isArray(parsed.registrations) ? parsed.registrations : []
+        };
         saveState(); renderAll(); showToast('Backup imported');
-      }).catch(() => showToast('Invalid backup file'));
-      e.target.value = '';
+      });
     });
 
     document.getElementById('clearAllBtn').addEventListener('click', () => {
-      if (!confirm('Clear all logged services, gas fill-ups, reminders, and registrations?')) return;
+      if (!confirm('Clear all logged services, gas fill-ups, registrations, and reminders?')) return;
       state.services = []; state.fuelLogs = []; state.reminders = []; state.registrations = [];
       saveState(); renderAll(); showToast('All logs cleared');
     });
