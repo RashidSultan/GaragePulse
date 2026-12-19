@@ -871,10 +871,10 @@
       const zonesEl = document.getElementById('blueprintZones');
 
       const palette = {
-        done:     { fill: 'url(#gradDone)',     stroke: '#34D399' },
-        due_now:  { fill: 'url(#gradDueNow)',  stroke: '#FB7185' },
-        due_soon: { fill: 'url(#gradDueSoon)', stroke: '#FBBF24' },
-        upcoming: { fill: 'url(#gradUpcoming)',stroke: '#38BDF8' }
+        done:     { fill: 'url(#bpGradDone)',     stroke: '#34D399', glow: 'rgba(16,185,129,0.55)' },
+        due_now:  { fill: 'url(#bpGradDueNow)',  stroke: '#FB7185', glow: 'rgba(244,63,94,0.65)' },
+        due_soon: { fill: 'url(#bpGradDueSoon)', stroke: '#FBBF24', glow: 'rgba(245,158,11,0.60)' },
+        upcoming: { fill: 'url(#bpGradUpcoming)',stroke: '#38BDF8', glow: 'rgba(56,189,248,0.45)' }
       };
       const activeZone = ZONES.find(x => x.id === activeZoneId) || ZONES[0];
       const activeStatus = getZoneStatus(k, activeZone.id);
@@ -883,82 +883,146 @@
         const st = getZoneStatus(k, id);
         const sel = activeZone.id === id;
         const c = palette[st] || palette.upcoming;
-        return `fill="${c.fill}" stroke="${sel ? '#FFFFFF' : c.stroke}" stroke-width="${sel ? '3.5' : '2'}"`;
+        return `fill="${c.fill}" stroke="${sel ? '#FFFFFF' : c.stroke}" stroke-width="${sel ? '3.5' : '2'}" opacity="${sel ? '0.96' : '0.82'}"`;
       };
+
+      const isCrv = k === 'crv';
+      const titleTag = isCrv
+        ? '2026 HONDA CR-V TRAILSPORT HYBRID AWD • 2.0L e-CVT'
+        : '2023 HONDA PILOT TOURING AWD • 3.5L V6 10AT';
 
       zonesEl.innerHTML = `
         <div class="space-y-3">
-          <div class="relative rounded-2xl border border-cyan-900/60 bg-slate-950 p-3 sm:p-4 overflow-x-auto shadow-inner">
-            <svg viewBox="0 0 920 390" class="w-full min-w-[680px] h-auto select-none">
+          <div class="relative rounded-2xl border border-sky-800/80 bg-[#0B2340] p-3 sm:p-4 overflow-x-auto shadow-inner">
+            <svg viewBox="0 0 1100 620" class="w-full min-w-[740px] h-auto select-none">
               <defs>
-                <pattern id="bpGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#164E63" stroke-opacity="0.35" stroke-width="1"/>
+                <pattern id="bpCadGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#60A5FA" stroke-opacity="0.18" stroke-width="1"/>
                 </pattern>
-                <linearGradient id="gradDone" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
-                <linearGradient id="gradDueNow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E11D48"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient>
-                <linearGradient id="gradDueSoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
-                <linearGradient id="gradUpcoming" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
-                <linearGradient id="steelPipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+                <linearGradient id="bpGradDone" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10B981"/>
+                </linearGradient>
+                <linearGradient id="bpGradDueNow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#F43F5E"/>
+                </linearGradient>
+                <linearGradient id="bpGradDueSoon" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#F59E0B"/>
+                </linearGradient>
+                <linearGradient id="bpGradUpcoming" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient>
+                <linearGradient id="bpMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.45"/>
+                  <stop offset="50%" stop-color="#1E3A5F" stop-opacity="0.75"/>
+                  <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9"/>
+                </linearGradient>
               </defs>
-              <rect width="920" height="390" fill="url(#bpGrid)" rx="14"/>
-              <path d="M 55 195 C 55 88, 125 40, 235 36 L 710 36 C 815 44, 865 102, 865 195 C 865 288, 815 346, 710 354 L 235 354 C 125 350, 55 302, 55 195 Z"
-                    fill="#0B1220" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="2.5"/>
-              <path d="M 150 96 L 765 96 M 150 294 L 765 294" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
-              <path d="M 275 130 L 430 130 L 470 154 L 655 154 L 700 120 L 835 120" fill="none" stroke="url(#steelPipe)" stroke-width="9" stroke-linecap="round"/>
-              <path d="M 275 260 L 430 260 L 470 236 L 655 236 L 700 270 L 835 270" fill="none" stroke="url(#steelPipe)" stroke-width="9" stroke-linecap="round"/>
-              <rect x="330" y="187" width="380" height="16" rx="6" fill="#475569" stroke="#94A3B8" stroke-width="1.5"/>
+
+              <rect width="1100" height="620" fill="#0E2A4A" rx="12"/>
+              <rect width="1100" height="620" fill="url(#bpCadGrid)" rx="12"/>
+              <rect x="14" y="14" width="1072" height="592" fill="none" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="2"/>
+
+              <text x="36" y="315" fill="#BFDBFE" font-size="14" font-weight="800" letter-spacing="2">FRONT</text>
+              <text x="1018" y="315" fill="#BFDBFE" font-size="14" font-weight="800" letter-spacing="2">REAR</text>
+
+              <path d="M 145 310 C 145 190, 210 156, 315 150 L 820 150 C 915 156, 965 204, 965 310 C 965 416, 915 464, 820 470 L 315 470 C 210 464, 145 430, 145 310 Z"
+                    fill="#091B30" stroke="#93C5FD" stroke-width="3"/>
+              <path d="M 215 215 L 895 215 M 215 405 L 895 405" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="11" stroke-linecap="round"/>
+              <rect x="235" y="232" width="180" height="156" rx="16" fill="url(#bpMetal)" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.5"/>
+              <rect x="755" y="228" width="145" height="164" rx="18" fill="url(#bpMetal)" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.5"/>
+
+              <g fill="#1E3A5F" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="1.2">
+                <rect x="166" y="242" width="44" height="12" rx="3"/>
+                <rect x="166" y="264" width="44" height="12" rx="3"/>
+                <rect x="166" y="286" width="44" height="12" rx="3"/>
+                <rect x="166" y="308" width="44" height="12" rx="3"/>
+                <rect x="166" y="330" width="44" height="12" rx="3"/>
+                <rect x="166" y="352" width="44" height="12" rx="3"/>
+              </g>
 
               <g class="bp-zone" onclick="activeZoneId='tires';renderBlueprint()">
-                <rect x="165" y="12" width="125" height="46" rx="12" ${p('tires')}/>
-                <rect x="165" y="332" width="125" height="46" rx="12" ${p('tires')}/>
-                <rect x="640" y="12" width="125" height="46" rx="12" ${p('tires')}/>
-                <rect x="640" y="332" width="125" height="46" rx="12" ${p('tires')}/>
-                <text x="227" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">FL TIRE • 35 PSI</text>
-                <text x="227" y="360" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">FR TIRE • 35 PSI</text>
-                <text x="702" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">RL TIRE</text>
-                <text x="702" y="360" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">RR TIRE</text>
+                <rect x="242" y="114" width="136" height="54" rx="14" ${p('tires')}/>
+                <rect x="242" y="452" width="136" height="54" rx="14" ${p('tires')}/>
+                <rect x="748" y="114" width="136" height="54" rx="14" ${p('tires')}/>
+                <rect x="748" y="452" width="136" height="54" rx="14" ${p('tires')}/>
+                <text x="310" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FL 235/65R18</text>
+                <text x="310" y="483" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FR 235/65R18</text>
+                <text x="816" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">RL TIRE</text>
+                <text x="816" y="483" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">RR TIRE</text>
               </g>
 
               <g class="bp-zone" onclick="activeZoneId='brake_fluid';renderBlueprint()">
-                <rect x="200" y="70" width="56" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="200" y="296" width="56" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="674" y="70" width="56" height="24" rx="6" ${p('brake_fluid')}/>
-                <rect x="674" y="296" width="56" height="24" rx="6" ${p('brake_fluid')}/>
-                <text x="228" y="86" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="228" y="312" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="702" y="86" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">DOT3</text>
-                <text x="702" y="312" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">DOT3</text>
+                <rect x="286" y="176" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+                <rect x="286" y="420" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+                <rect x="792" y="176" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+                <rect x="792" y="420" width="48" height="24" rx="6" ${p('brake_fluid')}/>
+                <text x="310" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+                <text x="310" y="436" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+                <text x="816" y="192" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
+                <text x="816" y="436" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFF">DOT3</text>
               </g>
 
               <g class="bp-zone" onclick="activeZoneId='coolant';renderBlueprint()">
-                <rect x="92" y="110" width="40" height="170" rx="10" ${p('coolant')}/>
-                <text x="112" y="198" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF" transform="rotate(-90 112 198)">RADIATOR &amp; HV LOOP</text>
+                <rect x="208" y="232" width="30" height="156" rx="8" ${p('coolant')}/>
+                <circle cx="223" cy="276" r="10" fill="none" stroke="#FFF" stroke-width="1.5"/>
+                <circle cx="223" cy="344" r="10" fill="none" stroke="#FFF" stroke-width="1.5"/>
               </g>
 
               <g class="bp-zone" onclick="activeZoneId='oil';renderBlueprint()">
-                <rect x="148" y="114" width="142" height="162" rx="18" ${p('oil')}/>
-                <path d="M 166 138 H 272 M 166 168 H 272 M 166 222 H 272 M 166 252 H 272" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
-                <text x="219" y="190" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">ENGINE</text>
-                <text x="219" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#E2E8F0">0W-20 &amp; FILTER</text>
+                <rect x="248" y="246" width="112" height="86" rx="10" ${p('oil')}/>
+                <text x="304" y="286" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">${isCrv ? '2.0L HYBRID' : '3.5L V6'}</text>
+                <text x="304" y="304" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">0W-20 OIL PAN</text>
               </g>
 
               <g class="bp-zone" onclick="activeZoneId='trans';renderBlueprint()">
-                <polygon points="306,130 420,148 420,242 306,260" ${p('trans')}/>
-                <text x="362" y="191" text-anchor="middle" font-size="12" font-weight="900" fill="#FFF">TRANS</text>
-                <text x="362" y="209" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">ATF / eCVT</text>
+                <rect x="248" y="340" width="112" height="44" rx="8" ${p('trans')}/>
+                <text x="304" y="366" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">${isCrv ? 'e-CVT DRIVE' : '10-SPD ATF'}</text>
+              </g>
+
+              <g class="bp-zone" onclick="activeZoneId='recall';renderBlueprint()">
+                <rect x="372" y="298" width="24" height="86" rx="6" ${p('recall')}/>
+                <line x1="250" y1="205" x2="384" y2="298" stroke="#BAE6FD" stroke-width="2.5"/>
+                <line x1="250" y1="415" x2="384" y2="384" stroke="#BAE6FD" stroke-width="2.5"/>
               </g>
 
               <g class="bp-zone" onclick="activeZoneId='undercoat';renderBlueprint()">
-                <rect x="444" y="114" width="178" height="162" rx="14" ${p('undercoat')}/>
-                <text x="533" y="190" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">CHASSIS &amp; LANOLIN</text>
-                <text x="533" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#E2E8F0">SALT SHIELD</text>
+                <rect x="424" y="205" width="92" height="210" rx="18" ${p('undercoat')}/>
+                <text x="470" y="305" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">SKID PLATE</text>
+                <text x="470" y="322" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">LANOLIN / WI</text>
               </g>
 
-              <g class="bp-zone" onclick="activeZoneId='diff';renderBlueprint()">
-                <rect x="650" y="134" width="120" height="122" rx="18" ${p('diff')}/>
-                <circle cx="710" cy="195" r="26" fill="rgba(15,23,42,0.45)" stroke="#FFF" stroke-width="2.5"/>
-                <text x="710" y="124" text-anchor="middle" font-size="10" font-weight="800" fill="#22D3EE">REAR DIFF</text>
+              <g class="bp-zone" onclick="activeZoneId='battery';renderBlueprint()">
+                <rect x="528" y="264" width="142" height="92" rx="12" ${p('battery')}/>
+                <text x="599" y="304" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF">IPU / BATTERY</text>
+                <text x="599" y="322" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">&amp; AWD SHAFT</text>
               </g>
+
+              <g class="bp-zone" onclick="activeZoneId='filters';renderBlueprint()">
+                <rect x="612" y="172" width="116" height="72" rx="14" ${p('filters')}/>
+                <rect x="612" y="376" width="116" height="72" rx="14" ${p('filters')}/>
+                <text x="670" y="212" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">FUEL TANK</text>
+                <text x="670" y="416" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF">HEAT SHIELD</text>
+              </g>
+
+              <path d="M 380 264 L 526 264 L 548 310 L 760 310 L 845 215 L 930 215 M 760 310 L 845 405 L 930 405"
+                    fill="none" stroke="#E2E8F0" stroke-opacity="0.75" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="886" y="192" width="66" height="44" rx="8" fill="#1E3A5F" stroke="#93C5FD" stroke-width="1.8"/>
+              <rect x="886" y="384" width="66" height="44" rx="8" fill="#1E3A5F" stroke="#93C5FD" stroke-width="1.8"/>
+
+              <g class="bp-zone" onclick="activeZoneId='diff';renderBlueprint()">
+                <rect x="760" y="264" width="98" height="92" rx="16" ${p('diff')}/>
+                <circle cx="809" cy="310" r="24" fill="#0F172A" stroke="#FFF" stroke-width="2.2"/>
+                <text x="809" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="#E0F2FE">REAR DIFF</text>
+              </g>
+
+              <circle cx="912" cy="310" r="40" fill="#0F172A" stroke="#93C5FD" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <text x="912" y="314" text-anchor="middle" font-size="9.5" font-weight="800" fill="#BFDBFE">SPARE</text>
+
+              <rect x="748" y="518" width="332" height="82" rx="4" fill="#091B30" stroke="#93C5FD" stroke-width="1.6"/>
+              <text x="760" y="540" fill="#FFFFFF" font-size="12.5" font-weight="900">${titleTag}</text>
+              <text x="760" y="559" fill="#93C5FD" font-size="10" font-weight="700">UNDERBODY MAINTENANCE BLUEPRINT • CAD/X-RAY</text>
+              <text x="760" y="577" fill="#BAE6FD" font-size="9.5">STATUS: ${activeStatus.toUpperCase().replace('_',' ')} • ODOMETER: ${Number(v.odometer).toLocaleString()} MI</text>
+              <text x="760" y="592" fill="#60A5FA" font-size="9">SCALE 1:20 • WI SEVERE SCHEDULE</text>
             </svg>
           </div>
 
@@ -986,6 +1050,7 @@
           </button>
         </div>`;
     }
+
 
     function markZoneDone(k, zoneId) {
       state.completedZones[k] = state.completedZones[k] || [];
