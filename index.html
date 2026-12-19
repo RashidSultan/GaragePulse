@@ -78,6 +78,29 @@
 
     .bp-zone { cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
     .bp-zone:hover { filter: brightness(1.12); }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 70;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.65rem 1rem;
+      border-radius: 0.85rem;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
@@ -160,6 +183,9 @@
           <div id="overviewRecentHistory"></div>
         </div>
       </div>
+
+      <!-- Added: Quick Fleet Readiness & Cost-Per-Mile Strip -->
+      <div id="overviewReadinessStrip" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
     <section id="tab-blueprint" class="tab-panel hidden space-y-5">
@@ -207,6 +233,32 @@
         <div class="surface-card p-4 border-t-4 border-t-blue-600"><h3 class="text-xs font-bold text-slate-700 mb-2">Monthly Fuel Spend</h3><canvas id="fuelSpendChart" height="190"></canvas></div>
         <div class="surface-card p-4 border-t-4 border-t-amber-500"><h3 class="text-xs font-bold text-slate-700 mb-2">Price / Gallon</h3><canvas id="priceChart" height="190"></canvas></div>
       </div>
+
+      <!-- Added: Costco vs Nearby Gas Savings Calculator -->
+      <div class="surface-card p-5 border-l-4 border-l-emerald-500">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Costco vs. Nearby Gas Savings Estimator</h3>
+            <p class="text-xs text-slate-500">Compare local pump pricing against Costco wholesale fuel + cashback</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-semibold text-slate-600">Local $/gal
+              <input id="calcLocalPrice" type="number" step="0.01" value="4.09" class="ml-1 w-20 rounded-lg border border-slate-200 px-2 py-1 font-mono" />
+            </label>
+            <label class="font-semibold text-slate-600">Costco $/gal
+              <input id="calcCostcoPrice" type="number" step="0.01" value="3.59" class="ml-1 w-20 rounded-lg border border-slate-200 px-2 py-1 font-mono" />
+            </label>
+            <label class="font-semibold text-slate-600">Cashback %
+              <input id="calcCashback" type="number" step="0.5" value="5" class="ml-1 w-16 rounded-lg border border-slate-200 px-2 py-1 font-mono" />
+            </label>
+            <label class="font-semibold text-slate-600">Est. Miles
+              <input id="calcMiles" type="number" step="500" value="9000" class="ml-1 w-24 rounded-lg border border-slate-200 px-2 py-1 font-mono" />
+            </label>
+          </div>
+        </div>
+        <div id="gasSavingsResult" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
       <div class="surface-card p-5">
         <h3 class="text-sm font-bold text-slate-900 mb-3">Fill-Up Log</h3>
         <div id="fuelLogTable"></div>
@@ -230,6 +282,8 @@
         <div class="surface-card p-5 border-t-4 border-t-violet-500"><h3 class="text-sm font-bold text-slate-900 mb-3">Monthly Spend by Vehicle</h3><canvas id="spendBarChart" height="220"></canvas></div>
         <div class="surface-card p-5 border-t-4 border-t-pink-500"><h3 class="text-sm font-bold text-slate-900 mb-3">Category Breakdown</h3><canvas id="spendDoughnutChart" height="220"></canvas></div>
       </div>
+      <!-- Added: Top Service Line Items & Cost-Per-Mile -->
+      <div id="spendDetailsCard" class="surface-card p-5"></div>
     </section>
 
     <section id="tab-history" class="tab-panel hidden space-y-4">
@@ -281,9 +335,13 @@
             <h2 class="text-base font-extrabold text-slate-900">AI Garage Diagnostics</h2>
             <p class="text-xs text-slate-500">Schedule &amp; Wisconsin winter analysis for Pilot (3.5L V6) and CR-V (2.0L Hybrid)</p>
           </div>
-          <button id="runAiBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-pink-600 hover:bg-pink-700 text-white">Refresh Analysis</button>
+          <div class="flex items-center gap-2">
+            <button id="runAiBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-pink-600 hover:bg-pink-700 text-white">Refresh Analysis</button>
+            <button id="runLiveAiBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Gemini Deep Check</button>
+          </div>
         </div>
         <div id="aiOutput" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="aiLiveOutput" class="hidden p-4 rounded-2xl bg-pink-50/60 border border-pink-200 text-xs text-slate-700 whitespace-pre-wrap"></div>
       </div>
     </section>
   </main>
@@ -495,6 +553,7 @@
   </div>
 
   <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
 
   <script>
     const STORAGE_KEY = 'my_garage_state_v1';
@@ -580,6 +639,16 @@
     let charts = {};
     let fbTimer = null;
     let pendingAiZones = [];
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
 
     function loadState() {
       try {
@@ -771,6 +840,7 @@
       saveState();
       renderReminders();
       renderOverview();
+      showToast(state.completedMilestones[key] ? 'Milestone marked done' : 'Milestone reopened');
     }
 
     function svgFallback(vehKey) {
@@ -787,6 +857,8 @@
         const svcSpend = state.services.filter(s => s.vehicle === k).reduce((a, b) => a + Number(b.cost || 0), 0);
         const gasSpend = state.fuelLogs.filter(f => f.vehicle === k).reduce((a, b) => a + Number(b.total || 0), 0);
         const dueNow = ZONES.filter(z => getZoneStatus(k, z.id) === 'due_now').length;
+        const doneCount = (state.completedZones[k] || []).length;
+        const pct = Math.round((doneCount / ZONES.length) * 100);
         const imgSrc = photos[k] || v.photo || svgFallback(k);
         return `
           <div class="surface-card card-hover p-4 flex flex-col sm:flex-row gap-4 border-l-4" style="border-left-color:${v.accent}">
@@ -799,11 +871,22 @@
             </div>
             <div class="flex-1 flex flex-col justify-between">
               <div>
-                <h2 class="text-base font-bold text-slate-900">${v.name}</h2>
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-base font-bold text-slate-900">${v.name}</h2>
+                  <button onclick="openGasModal('${k}')" class="text-[11px] font-bold text-emerald-700 hover:underline whitespace-nowrap">+ Gas</button>
+                </div>
                 <p class="text-xs font-semibold flex items-center gap-1.5 mt-0.5" style="color:${v.accent}">
                   <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${v.accent}"></span> ${v.color}
                 </p>
                 <p class="text-[11px] text-slate-500 mt-1">${v.specs}</p>
+                <div class="mt-2">
+                  <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+                    <span>Blueprint Readiness</span><span>${doneCount}/${ZONES.length} (${pct}%)</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div>
+                  </div>
+                </div>
               </div>
               <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 text-xs">
                 <div><div class="text-[10px] uppercase text-slate-400 font-semibold">Odometer</div><div class="font-bold">${Number(v.odometer).toLocaleString()} mi</div></div>
@@ -862,6 +945,24 @@
           <div class="text-[11px] text-slate-400">Log your first real service or expense to begin tracking.</div>
           <button onclick="openServiceModal()" class="mt-1 inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white">+ Log Service</button>
         </div>`;
+
+      const nextPilot = Math.ceil(state.vehicles.pilot.odometer / 5000) * 5000;
+      const nextCrv = Math.ceil(state.vehicles.crv.odometer / 5000) * 5000;
+      const costPerMi = miles > 0 ? (spend / miles).toFixed(2) : '0.00';
+      document.getElementById('overviewReadinessStrip').innerHTML = `
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div><div class="text-[11px] font-bold uppercase text-slate-400">Next 5K Oil Check</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">Pilot ${nextPilot.toLocaleString()} mi • CR-V ${nextCrv.toLocaleString()} mi</div></div>
+          <button onclick="switchTab('reminders')" class="text-xs font-bold text-amber-700 hover:underline">Roadmap</button>
+        </div>
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div><div class="text-[11px] font-bold uppercase text-slate-400">Logged Cost / Mi</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">$${costPerMi} / mi</div></div>
+          <button onclick="switchTab('spending')" class="text-xs font-bold text-purple-700 hover:underline">Insights</button>
+        </div>
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div><div class="text-[11px] font-bold uppercase text-slate-400">Custom Reminders</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">${state.reminders.length} active</div></div>
+          <button onclick="openReminderModal()" class="text-xs font-bold text-slate-700 hover:underline">+ Add</button>
+        </div>
+      `;
     }
 
     function renderBlueprint() {
@@ -1039,8 +1140,12 @@
           </div>
         </div>`;
 
+      const zoneHistory = state.services.filter(s => s.vehicle === k && s.title.toLowerCase().includes(activeZone.label.split(' ')[0].toLowerCase()));
       document.getElementById('blueprintInspector').innerHTML = `
-        <div class="text-[11px] font-bold uppercase text-cyan-700">${v.name}</div>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase text-cyan-700">${v.name}</span>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${activeZone.area}</span>
+        </div>
         <h3 class="text-lg font-extrabold text-slate-900">${activeZone.label}</h3>
         <p class="text-xs text-slate-600">Spec: <span class="font-semibold">${activeZone.spec}</span></p>
         <p class="text-xs text-slate-500">Interval: every ${activeZone.intervalMi < 900000 ? activeZone.intervalMi.toLocaleString() + ' mi / ' : ''}${activeZone.intervalMo} mos</p>
@@ -1048,9 +1153,19 @@
           <button onclick="markZoneDone('${k}','${activeZone.id}')" class="flex-1 py-2.5 text-xs font-bold rounded-xl ${activeStatus === 'done' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
             ${activeStatus === 'done' ? 'Completed (Click to Undo)' : 'Mark Done'}
           </button>
+          <button onclick="quickLogZoneService('${k}','${activeZone.label}')" class="px-3.5 py-2.5 text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-slate-800">+ Log</button>
+        </div>
+        <div class="pt-3 border-t border-slate-100 text-xs">
+          <div class="font-bold text-slate-700 mb-1.5">Matching Service Logs (${zoneHistory.length})</div>
+          ${zoneHistory.length ? zoneHistory.slice(0, 3).map(h => `<div class="flex justify-between py-1 text-slate-600"><span>${h.date} • ${Number(h.odometer).toLocaleString()} mi</span><span class="font-semibold text-slate-900">$${Number(h.cost).toFixed(2)}</span></div>`).join('') : '<div class="text-slate-400">No matching logs yet.</div>'}
         </div>`;
     }
 
+    function quickLogZoneService(vehKey, label) {
+      openServiceModal();
+      document.getElementById('svcVehicle').value = vehKey;
+      document.getElementById('svcTitle').value = label;
+    }
 
     function markZoneDone(k, zoneId) {
       state.completedZones[k] = state.completedZones[k] || [];
@@ -1059,6 +1174,7 @@
       else state.completedZones[k].push(zoneId);
       saveState();
       renderAll();
+      showToast(idx >= 0 ? 'Zone reopened' : 'Zone marked done');
     }
 
     function inspectZone(k, zoneId) { activeVehicle = k; activeZoneId = zoneId; switchTab('blueprint'); }
@@ -1072,6 +1188,23 @@
         const mpg = diff > 0 && entry.gallons > 0 ? diff / entry.gallons : null;
         return { ...entry, mpg };
       });
+    }
+
+    function renderGasSavings() {
+      const localP = parseFloat(document.getElementById('calcLocalPrice')?.value) || 0;
+      const costcoP = parseFloat(document.getElementById('calcCostcoPrice')?.value) || 0;
+      const cb = (parseFloat(document.getElementById('calcCashback')?.value) || 0) / 100;
+      const miles = parseFloat(document.getElementById('calcMiles')?.value) || 0;
+      const refMpg = activeVehicle === 'crv' ? 38 : 22;
+      const gallons = miles / refMpg;
+      const localCost = gallons * localP;
+      const costcoNet = gallons * costcoP * (1 - cb);
+      const savings = localCost - costcoNet;
+      document.getElementById('gasSavingsResult').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Est. Fuel (${miles.toLocaleString()} mi @ ${refMpg} MPG)</div><div class="text-base font-extrabold text-slate-900 mt-0.5">${gallons.toFixed(1)} gal</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Costco Net (after ${(cb*100).toFixed(1)}% CB)</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">$${costcoNet.toFixed(2)}</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-emerald-800 font-semibold">Estimated Savings vs Local</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">${savings >= 0 ? '+' : ''}$${savings.toFixed(2)}</div></div>
+      `;
     }
 
     function renderFuel() {
@@ -1093,16 +1226,26 @@
 
       document.getElementById('fuelLogTable').innerHTML = logs.length ? `
         <div class="overflow-x-auto"><table class="w-full text-xs text-left">
-          <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-4">Date</th><th class="py-2 pr-4">Vehicle</th><th class="py-2 pr-4">Odometer</th><th class="py-2 pr-4">Gallons</th><th class="py-2 pr-4">Total</th><th class="py-2 pr-4">$/Gal</th><th class="py-2">MPG</th></tr></thead>
+          <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-4">Date</th><th class="py-2 pr-4">Vehicle</th><th class="py-2 pr-4">Odometer</th><th class="py-2 pr-4">Gallons</th><th class="py-2 pr-4">Total</th><th class="py-2 pr-4">$/Gal</th><th class="py-2 pr-4">MPG</th><th class="py-2 text-right">Action</th></tr></thead>
           <tbody>${[...mpgRows].reverse().map(r => `
             <tr class="border-b border-slate-100">
               <td class="py-2.5 pr-4">${r.date}</td><td class="py-2.5 pr-4">${state.vehicles[r.vehicle].name}</td><td class="py-2.5 pr-4">${Number(r.odometer).toLocaleString()} mi</td>
               <td class="py-2.5 pr-4">${Number(r.gallons).toFixed(3)}</td><td class="py-2.5 pr-4">$${Number(r.total).toFixed(2)}</td>
-              <td class="py-2.5 pr-4">$${(r.total / r.gallons).toFixed(3)}</td><td>${r.mpg ? r.mpg.toFixed(1) : '—'}</td>
+              <td class="py-2.5 pr-4">$${(r.total / r.gallons).toFixed(3)}</td><td class="py-2.5 pr-4">${r.mpg ? r.mpg.toFixed(1) : '—'}</td>
+              <td class="py-2.5 text-right"><button onclick="deleteFuelLog(${r.id})" class="text-rose-600 hover:underline font-semibold">Delete</button></td>
             </tr>`).join('')}</tbody>
         </table></div>` : '<p class="text-xs text-slate-500">No gas fill-ups logged yet. Click <strong>+ Add Gas</strong> to log your first tank.</p>';
 
+      renderGasSavings();
       renderFuelCharts(mpgRows);
+    }
+
+    function deleteFuelLog(id) {
+      if (!confirm('Delete this fill-up?')) return;
+      state.fuelLogs = state.fuelLogs.filter(f => f.id !== id);
+      saveState();
+      renderAll();
+      showToast('Fill-up deleted');
     }
 
     function renderFuelCharts(mpgRows) {
@@ -1158,6 +1301,16 @@
           datasets: [{ data: [svcTotal, gasTotal], backgroundColor: ['#8B5CF6', '#10B981'], borderWidth: 2, borderColor: '#FFFFFF' }]
         }
       });
+
+      const topSvc = [...svcLogs].sort((a, b) => Number(b.cost) - Number(a.cost)).slice(0, 5);
+      document.getElementById('spendDetailsCard').innerHTML = `
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Largest Service Expenses</h3>
+        ${topSvc.length ? `<div class="space-y-2 text-xs">${topSvc.map(s => `
+          <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-none">
+            <div><span class="font-bold text-slate-900">${s.title}</span> <span class="text-slate-500">• ${state.vehicles[s.vehicle].name.replace('Honda ', '')} (${s.date})</span></div>
+            <span class="font-extrabold text-violet-700">$${Number(s.cost).toFixed(2)}</span>
+          </div>`).join('')}</div>` : '<p class="text-xs text-slate-500">No service expenses recorded yet.</p>'}
+      `;
     }
 
     function rebuildChart(id, config) {
@@ -1171,6 +1324,7 @@
       state.services = state.services.filter(s => s.id !== id);
       saveState();
       renderAll();
+      showToast('Service entry deleted');
     }
 
     function editService(id) {
@@ -1309,15 +1463,42 @@
     function renderAiInsights() {
       const pilotDue = ZONES.filter(z => getZoneStatus('pilot', z.id) === 'due_now').map(z => z.label);
       const crvDue = ZONES.filter(z => getZoneStatus('crv', z.id) === 'due_now').map(z => z.label);
+      const pilotMiles = Number(state.vehicles.pilot.odometer || 0);
+      const crvMiles = Number(state.vehicles.crv.odometer || 0);
       document.getElementById('aiOutput').innerHTML = `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-200 space-y-1.5">
-          <div class="text-xs font-extrabold text-slate-900">2023 Pilot Touring (37k mi • 200K Plan)</div>
+          <div class="text-xs font-extrabold text-slate-900">2023 Pilot Touring (${pilotMiles.toLocaleString()} mi • 200K Plan)</div>
           <p class="text-xs text-slate-600">${pilotDue.length ? 'Priority items: ' + pilotDue.join(', ') + '.' : 'No overdue items.'} Budget timing belt, water pump, and spark plugs around 100K &amp; 200K mi, and keep lanolin undercoating annual in Wisconsin salt.</p>
         </div>
         <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-cyan-50/50 border border-cyan-200 space-y-1.5">
-          <div class="text-xs font-extrabold text-slate-900">2026 CR-V TrailSport Hybrid (6k mi • 200K Plan)</div>
+          <div class="text-xs font-extrabold text-slate-900">2026 CR-V TrailSport Hybrid (${crvMiles.toLocaleString()} mi • 200K Plan)</div>
           <p class="text-xs text-slate-600">${crvDue.length ? 'Priority items: ' + crvDue.join(', ') + '.' : 'Early-stage hybrid.'} First AWD rear diff service is at 15K mi, eCVT fluid at 50K/100K/150K/200K mi, and keep receipts for the 10yr/150k warranty.</p>
         </div>`;
+    }
+
+    async function runGeminiDeepCheck() {
+      const out = document.getElementById('aiLiveOutput');
+      out.classList.remove('hidden');
+      if (!state.geminiKey) {
+        out.textContent = 'Add a Gemini API key in Settings to run live AI diagnostics. Local rule-based insights above are always active.';
+        return;
+      }
+      out.textContent = 'Running Gemini diagnostics...';
+      try {
+        const summary = JSON.stringify({
+          pilot: { miles: state.vehicles.pilot.odometer, done: state.completedZones.pilot },
+          crv: { miles: state.vehicles.crv.odometer, done: state.completedZones.crv },
+          recentServices: state.services.slice(0, 5)
+        });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Give a concise Wisconsin winter maintenance & budgeting check (bullet points) for this garage state: ${summary}` }] }] })
+        });
+        const data = await res.json();
+        out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response returned.';
+      } catch {
+        out.textContent = 'Could not reach Gemini API. Check your key or connection.';
+      }
     }
 
     function renderAll() {
@@ -1383,6 +1564,10 @@
       renderSpendingCharts();
     }));
 
+    ['calcLocalPrice', 'calcCostcoPrice', 'calcCashback', 'calcMiles'].forEach(id =>
+      document.getElementById(id).addEventListener('input', renderGasSavings)
+    );
+
     document.getElementById('historySearchInput').addEventListener('input', renderHistory);
     document.getElementById('reminderFilterSelect').addEventListener('change', renderReminders);
     document.getElementById('openGasBtn').addEventListener('click', () => openGasModal());
@@ -1434,7 +1619,7 @@
       const fullTank = document.getElementById('gasFullTank').checked;
       state.fuelLogs.push({ id: Date.now(), vehicle, date, odometer, gallons, total, fullTank });
       if (odometer > state.vehicles[vehicle].odometer) state.vehicles[vehicle].odometer = odometer;
-      saveState(); closeModal('gasModal'); renderAll();
+      saveState(); closeModal('gasModal'); renderAll(); showToast('Fill-up saved');
     });
 
     document.getElementById('serviceForm').addEventListener('submit', e => {
@@ -1461,14 +1646,14 @@
         document.getElementById('aiServicePreview').classList.add('hidden');
         document.getElementById('aiServicePrompt').value = '';
       }
-      saveState(); closeModal('serviceModal'); renderAll();
+      saveState(); closeModal('serviceModal'); renderAll(); showToast('Service entry saved');
     });
 
     document.getElementById('milesForm').addEventListener('submit', e => {
       e.preventDefault();
       state.vehicles.pilot.odometer = Number(document.getElementById('pilotMilesInput').value);
       state.vehicles.crv.odometer = Number(document.getElementById('crvMilesInput').value);
-      saveState(); closeModal('milesModal'); renderAll();
+      saveState(); closeModal('milesModal'); renderAll(); showToast('Odometers updated');
     });
 
     document.getElementById('reminderForm').addEventListener('submit', e => {
@@ -1479,7 +1664,7 @@
         miles: Number(document.getElementById('remMiles').value) || null,
         date: document.getElementById('remDate').value || null
       });
-      saveState(); closeModal('reminderModal'); renderReminders();
+      saveState(); closeModal('reminderModal'); renderReminders(); showToast('Reminder added');
     });
 
     document.getElementById('photoUploadInput').addEventListener('change', e => {
@@ -1489,7 +1674,7 @@
       reader.onload = () => {
         photos[photoTargetVehicle] = reader.result;
         localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
-        renderVehicleCards(); lucide.createIcons();
+        renderVehicleCards(); lucide.createIcons(); showToast('Vehicle photo updated');
       };
       reader.readAsDataURL(file);
     });
@@ -1515,12 +1700,13 @@
 
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
-      saveState(true); closeModal('settingsModal');
+      saveState(true); closeModal('settingsModal'); showToast('Settings saved');
     });
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-garage-backup.json'; a.click();
+      showToast('JSON exported');
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1529,20 +1715,22 @@
       state.fuelLogs.forEach(f => lines.push(`fuel,${f.vehicle},${f.date},${f.odometer},"${f.gallons} gal",${f.total}`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-garage-logs.csv'; a.click();
+      showToast('CSV exported');
     });
 
     document.getElementById('importJsonInput').addEventListener('change', e => {
       const file = e.target.files?.[0];
       if (!file) return;
-      file.text().then(txt => { state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(txt) }; saveState(); renderAll(); });
+      file.text().then(txt => { state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(txt) }; saveState(); renderAll(); showToast('Backup imported'); });
     });
 
     document.getElementById('clearAllBtn').addEventListener('click', () => {
       if (!confirm('Clear all logged services, gas fill-ups, and reminders?')) return;
-      state.services = []; state.fuelLogs = []; state.reminders = []; saveState(); renderAll();
+      state.services = []; state.fuelLogs = []; state.reminders = []; saveState(); renderAll(); showToast('All logs cleared');
     });
 
-    document.getElementById('runAiBtn').addEventListener('click', renderAiInsights);
+    document.getElementById('runAiBtn').addEventListener('click', () => { renderAiInsights(); showToast('Insights refreshed'); });
+    document.getElementById('runLiveAiBtn').addEventListener('click', runGeminiDeepCheck);
 
     renderAll();
     if (fbConfig?.databaseURL) pullFromFirebase();
