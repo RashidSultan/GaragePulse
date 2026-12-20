@@ -798,7 +798,7 @@
       if (!state.geminiKey) return localParsed;
       try {
         const prompt = `Extract JSON only with keys: vehicle ("pilot" or "crv"), title (string), odometer (number|null), cost (number|null), zones (array). Input: "${text}". Fallback vehicle: "${fallbackVeh}".`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
@@ -859,7 +859,7 @@ Schema:
   ]
 }`;
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...parts] }] }) }
       );
       if (!res.ok) throw new Error('Gemini OCR failed: HTTP ' + res.status);
@@ -1582,7 +1582,7 @@ Schema:
   "termMonths": number
 }`;
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, part] }] }) }
       );
       if (!res.ok) throw new Error('Registration OCR failed: HTTP ' + res.status);
@@ -1710,7 +1710,7 @@ Schema:
           crv: { miles: state.vehicles.crv.odometer, done: state.completedZones.crv },
           recentServices: state.services.slice(0, 5).map(s => ({ vehicle: s.vehicle, date: s.date, title: s.title, odometer: s.odometer, cost: s.cost }))
         });
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: `Give a concise Wisconsin winter maintenance & budgeting check (bullet points) for this garage state: ${summary}` }] }] })
         });
