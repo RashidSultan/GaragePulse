@@ -178,6 +178,7 @@
         </div>
         <div id="overviewStats" class="surface-card p-5"></div>
       </div>
+      <div id="coverageCard" class="surface-card p-5"></div>
     </section>
 
     <section id="tab-blueprint" class="tab-panel hidden space-y-5">
@@ -346,7 +347,7 @@
             <label class="block text-xs font-semibold text-slate-600">Anything specific to ask? (optional)
               <input id="aiQuestion" type="text" placeholder="e.g. Am I overpaying at the dealer?" class="field mt-1" />
             </label>
-            <label class="flex items-center gap-2 text-xs text-slate-700"><input id="aiIncludePrivate" type="checkbox" class="rounded border-slate-300" /> Include plate and VIN (left out by default)</label>
+            <label class="flex items-center gap-2 text-xs text-slate-700"><input id="aiIncludePrivate" type="checkbox" class="rounded border-slate-300" /> Include plate, VIN and policy number (left out by default)</label>
             <div class="flex flex-wrap gap-2">
               <button id="aiCopyBtn" class="btn bg-pink-700 hover:bg-pink-800 text-white"><i data-lucide="copy" class="w-4 h-4"></i> Copy data + instructions</button>
               <button id="aiDownloadBtn" class="btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-800"><i data-lucide="download" class="w-4 h-4"></i> Save as file</button>
@@ -504,6 +505,36 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('reminderModal')" class="btn border border-slate-200">Cancel</button>
           <button type="submit" class="btn bg-slate-900 text-white">Save reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="warrantyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="warrantyModalTitle">
+    <div class="modal-card max-w-md">
+      <div class="flex items-center justify-between">
+        <h3 id="warrantyModalTitle" class="text-base font-bold text-slate-900">Add a warranty or service plan</h3>
+        <button type="button" onclick="closeModal('warrantyModal')" aria-label="Close" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="warrantyForm" class="space-y-3">
+        <input id="warEditId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <label class="lbl">Vehicle<select id="warVehicle" class="field mt-1"><option value="pilot">Pilot</option><option value="crv">CR-V Hybrid</option></select></label>
+          <label class="lbl">Plan name<input id="warName" type="text" required placeholder="e.g. Titanium Plus" class="field mt-1" /></label>
+          <label class="lbl">Ends at (miles)<input id="warMiles" type="number" inputmode="numeric" placeholder="100000" class="field mt-1" /></label>
+          <label class="lbl">Ends on (date)<input id="warDate" type="date" class="field mt-1" /></label>
+        </div>
+        <p class="text-xs text-slate-500">Use the odometer reading where it stops. Most plans end at the miles or the date, whichever comes first.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="lbl">Policy number<input id="warPolicy" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" class="field mt-1" /></label>
+          <label class="lbl">Deductible ($)<input id="warDeductible" type="number" step="0.01" inputmode="decimal" class="field mt-1" /></label>
+          <label class="lbl">Company<input id="warProvider" type="text" class="field mt-1" /></label>
+          <label class="lbl">Claims phone<input id="warPhone" type="tel" class="field mt-1" /></label>
+        </div>
+        <label class="lbl">Notes<input id="warNotes" type="text" placeholder="What's covered, rental car, roadside" class="field mt-1" /></label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('warrantyModal')" class="btn border border-slate-200">Cancel</button>
+          <button type="submit" class="btn bg-slate-900 text-white">Save plan</button>
         </div>
       </form>
     </div>
@@ -713,10 +744,10 @@
         pilot: { name: '2023 Honda Pilot Touring', color: 'Sonic Grey Pearl', accent: '#5F686E', badge: 'Paid Off', odometer: 37000, photo: 'pilot.png', specs: '3.5L V6 • 10-Speed AT • AWD' },
         crv: { name: '2026 Honda CR-V TrailSport Hybrid', color: 'Canyon River Blue Metallic', accent: '#1E3A5F', badge: 'Hybrid AWD', odometer: 6000, photo: 'crv.png', specs: '2.0L Hybrid • eCVT • AWD' }
       },
-      services: [], fuelLogs: [], reminders: [], registrations: [], insights: [], aiSummary: null,
+      services: [], fuelLogs: [], reminders: [], registrations: [], insights: [], warranties: [], aiSummary: null,
       settings: {}, deleted: {}, geminiKey: ''
     };
-    const LISTS = ['services', 'fuelLogs', 'reminders', 'registrations', 'insights'];
+    const LISTS = ['services', 'fuelLogs', 'reminders', 'registrations', 'insights', 'warranties'];
     const asList = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     let upgraded = false;
@@ -1285,6 +1316,7 @@
         zonesOf(k).filter(c => c.status !== 'ok').forEach(c => items.push({ k, status: c.status, title: c.id === 'recall' ? c.open[0].title : c.z.label, sub: dueText(c), act: `logZones('${k}',['${c.id}'])`, btn: 'Log it' }));
         const r = latestReg(k); if (r) { const s = regStatus(r); if (s.s !== 'ok') items.push({ k, status: s.s, title: 'Registration' + (r.plate ? ` (${r.plate})` : ''), sub: s.text, act: `openRegistrationModal('${k}')`, btn: 'Log it' }); }
       });
+      state.warranties.filter(w => keys.includes(w.vehicle)).forEach(w => { const c = coverStatus(w.vehicle, w.endMiles, w.endDate); if (c.s === 'soon') items.push({ k: w.vehicle, status: 'rec', title: `${w.name} is ending: ${c.text}`, sub: 'Have the car inspected and get any covered repairs claimed first', act: `openWarrantyModal(${Number(w.id)})`, btn: 'View' }); });
       state.reminders.filter(r => keys.includes(r.vehicle)).forEach(r => { const s = reminderStatus(r); if (s !== 'ok') items.push({ k: r.vehicle, status: s, title: r.title, sub: [r.date && niceDate(r.date), r.miles && mi(r.miles)].filter(Boolean).join(' or '), act: `finishReminder(${Number(r.id)})`, btn: 'Done' }); });
       return items.sort((a, b) => STATUS[a.status].rank - STATUS[b.status].rank);
     }
@@ -1319,18 +1351,57 @@
 
       renderDataCheck(keys);
       renderOverviewStats(keys);
+      renderCoverage(keys);
       renderOdoChart(keys);
     }
 
-    function warrantyRows(k) {
-      const v = state.vehicles[k], miles = num(v.odometer);
-      const plans = [['Bumper to bumper', 36, 36000], ['Powertrain', 60, 60000]];
-      return plans.map(([name, mo, lim]) => {
-        const end = v.inService ? addMonthsIso(v.inService, mo) : null, left = lim - miles;
-        const over = left <= 0 || (end && end <= todayIso());
-        return `<div class="flex justify-between gap-3"><span class="text-slate-600">${name} (${mo / 12} yr / ${lim / 1000}k mi)</span><span class="font-semibold text-right ${over ? 'text-slate-500' : 'text-slate-900'}">${over ? 'Ended' : `${mi(left)} left${end ? ', until ' + niceMonth(end) : ''}`}</span></div>`;
-      }).join('');
+    const FACTORY_PLANS = [['Bumper to bumper', 36, 36000], ['Powertrain', 60, 60000]];
+    // A plan ends at its mileage or its date, whichever comes first.
+    function coverStatus(k, endMiles, endDate) {
+      const left = endMiles ? num(endMiles) - num(state.vehicles[k].odometer) : null, days = endDate ? daysUntilIso(endDate) : null;
+      if ((left != null && left <= 0) || (days != null && days < 0)) return { s: 'over', text: 'Ended' };
+      const text = [left != null && `${mi(left)} left`, endDate && `until ${niceMonth(endDate)}`].filter(Boolean).join(', ') || 'Active, no end set';
+      return { s: (left != null && left <= 2000) || (days != null && days <= 90) ? 'soon' : 'active', left, days, text };
     }
+    const plansOf = k => state.warranties.filter(w => w.vehicle === k).sort((a, b) => num(b.endMiles) - num(a.endMiles));
+    function renderCoverage(keys) {
+      $('coverageCard').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 class="text-sm font-bold text-slate-900">Warranty &amp; coverage</h2><p class="text-xs text-slate-500">Check here before you pay for a repair</p></div><button onclick="openWarrantyModal()" class="btn border border-slate-300 bg-white hover:bg-slate-50 text-slate-900"><i data-lucide="shield-plus" class="w-4 h-4"></i> Add a plan</button></div>
+        <div class="grid grid-cols-1 ${keys.length > 1 ? 'lg:grid-cols-2' : ''} gap-x-8 gap-y-5">${keys.map(k => {
+          const v = state.vehicles[k];
+          const factory = FACTORY_PLANS.map(([name, mo, lim]) => { const c = coverStatus(k, lim, v.inService ? addMonthsIso(v.inService, mo) : null); return `<div class="flex justify-between gap-3 py-1.5"><span class="text-slate-600">Honda ${name.toLowerCase()} (${mo / 12} yr / ${lim / 1000}k mi)</span><span class="font-semibold text-right ${c.s === 'over' ? 'text-slate-500' : 'text-slate-900'}">${c.text}</span></div>`; }).join('');
+          const plans = plansOf(k).map(w => {
+            const c = coverStatus(k, w.endMiles, w.endDate), facts = [w.provider, w.deductible != null && `${money(w.deductible, 0)} deductible`].filter(Boolean);
+            const missing = [!w.endDate && 'end date', w.deductible == null && 'deductible', !w.phone && 'claims phone'].filter(Boolean);
+            return `<div class="p-3 mt-2 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold text-slate-900">${esc(w.name)}</span>${c.s === 'over' ? chip('bg-slate-100 text-slate-700 border-slate-200', 'Ended') : c.s === 'soon' ? chip(STATUS.rec.chip, 'Ending soon') : chip(STATUS.ok.chip, 'Active')}</div>
+              ${c.s === 'over' ? '' : `<div class="font-semibold text-slate-900">${c.text}${w.endMiles ? ` (ends at ${mi(w.endMiles)})` : ''}</div>`}
+              ${w.policy ? `<div class="text-slate-700">Policy <span class="font-mono font-semibold text-slate-900">${esc(w.policy)}</span> <button onclick="copyPolicy(${Number(w.id)})" class="ml-1 font-semibold text-blue-700 hover:underline">Copy</button></div>` : ''}
+              ${facts.length ? `<div class="text-slate-600">${facts.map(esc).join(' • ')}</div>` : ''}
+              ${w.phone ? `<div class="text-slate-700">Claims: <a class="font-semibold text-blue-700 hover:underline" href="tel:${esc(String(w.phone).replace(/[^\d+]/g, ''))}">${esc(w.phone)}</a></div>` : ''}
+              ${w.notes ? `<div class="text-slate-600 break-words">${esc(w.notes)}</div>` : ''}
+              ${missing.length && c.s !== 'over' ? `<div class="text-amber-800">Still to add: ${missing.join(', ')}</div>` : ''}
+              <div class="flex gap-3 pt-0.5"><button onclick="openWarrantyModal(${Number(w.id)})" class="font-semibold text-blue-700 hover:underline">Edit</button><button onclick="deleteWarranty(${Number(w.id)})" class="font-semibold text-rose-700 hover:underline">Delete</button></div>
+            </div>`; }).join('');
+          return `<div class="text-xs"><div class="font-bold text-sm text-slate-900">${esc(v.name)}</div><div class="divide-y divide-slate-100">${factory}</div>${plans}</div>`;
+        }).join('')}</div>`;
+    }
+    function openWarrantyModal(id) {
+      const w = id ? state.warranties.find(x => x.id === id) : null;
+      $('warrantyForm').reset(); $('warrantyModalTitle').textContent = w ? 'Edit plan' : 'Add a warranty or service plan';
+      $('warEditId').value = w ? w.id : ''; $('warVehicle').value = w ? w.vehicle : activeVehicle === 'crv' ? 'crv' : 'pilot';
+      [['warName', 'name'], ['warPolicy', 'policy'], ['warProvider', 'provider'], ['warMiles', 'endMiles'], ['warDate', 'endDate'], ['warDeductible', 'deductible'], ['warPhone', 'phone'], ['warNotes', 'notes']].forEach(([el, f]) => { $(el).value = w?.[f] ?? ''; });
+      openModal('warrantyModal');
+    }
+    function saveWarrantyForm() {
+      const id = Number($('warEditId').value) || uid(), old = state.warranties.find(x => x.id === id), t = el => $(el).value.trim();
+      if (!t('warMiles') && !t('warDate')) { showToast('Add the ending miles, the end date, or both'); return; }
+      const w = { ...(old || {}), id, u: Date.now(), vehicle: $('warVehicle').value, name: t('warName'), policy: t('warPolicy').replace(/^#\s*/, ''), provider: t('warProvider'), endMiles: num(t('warMiles')) || null, endDate: t('warDate') || null, deductible: t('warDeductible') === '' ? null : num(t('warDeductible')), phone: t('warPhone'), notes: t('warNotes') };
+      state.warranties = state.warranties.filter(x => x.id !== id).concat(w);
+      saveState(); closeModal('warrantyModal'); renderAll(); showToast('Plan saved');
+    }
+    function deleteWarranty(id) { if (!confirm('Delete this plan from the app?')) return; removeFrom('warranties', w => w.id === id); saveState(); renderAll(); showToast('Plan deleted'); }
+    async function copyPolicy(id) { const w = state.warranties.find(x => x.id === id); if (w) showToast(await copyText(w.policy) ? 'Policy number copied' : 'This browser blocked copying'); }
+
     function renderOverviewStats(keys) {
       $('overviewStats').innerHTML = `<h2 class="text-sm font-bold text-slate-900 mb-3">At a glance</h2><div class="space-y-5">` + keys.map(k => {
         const p = pace(k), miles = num(state.vehicles[k].odometer), mpg = avgMpg(k), price = avgPrice([k]);
@@ -1340,8 +1411,7 @@
         return `<div class="text-xs space-y-1.5"><div class="font-bold text-sm text-slate-900">${esc(state.vehicles[k].name)}</div>
           ${row('Your driving pace', p.known ? `${mi(p.perDay * 30.4)} a month, ${mi(p.perYear)} a year` : 'Needs a second reading (using 1,000 mi a month)')}
           ${row('Maintenance cost per mile', maint > 0 ? `${(maint / miles * 100).toFixed(1)}¢` : 'Nothing logged yet')}
-          ${row('Fuel cost per mile', price ? `${(price / (mpg || EPA[k]) * 100).toFixed(1)}¢${mpg ? '' : ' (using EPA ' + EPA[k] + ' MPG)'}` : 'Log a fill-up')}
-          ${warrantyRows(k)}</div>`;
+          ${row('Fuel cost per mile', price ? `${(price / (mpg || EPA[k]) * 100).toFixed(1)}¢${mpg ? '' : ' (using EPA ' + EPA[k] + ' MPG)'}` : 'Log a fill-up')}</div>`;
       }).join('') + '</div>';
     }
 
@@ -1821,7 +1891,7 @@
 
     function redactor(includePrivate) {
       if (includePrivate) return x => x;
-      const secrets = state.registrations.flatMap(r => [r.plate, r.vin]).filter(x => x && x.length > 3);
+      const secrets = state.registrations.flatMap(r => [r.plate, r.vin]).concat(state.warranties.map(w => w.policy)).filter(x => x && x.length > 3);
       return x => { let s = String(x ?? ''); secrets.forEach(q => { s = s.split(q).join('[removed]'); }); return s.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/g, m => /\d/.test(m) && /[A-Z]/.test(m) ? '[VIN removed]' : m).replace(/(registration number\s*)[A-Z0-9]{8,}/gi, '$1[removed]'); };
     }
     function buildAiData(includePrivate) {
@@ -1835,6 +1905,7 @@
             milesPerYear: p.known ? Math.round(p.perYear) : null, measuredMpg: m ? +m.toFixed(1) : null, epaCombinedMpg: EPA[k],
             loggedMaintenanceSpend: +spendOf([k], 'maint').toFixed(2), loggedFuelSpend: +spendOf([k], 'fuel').toFixed(2),
             registration: reg ? { expires: reg.renewalDate, lastPaid: reg.paidDate, fee: num(reg.fee), ...(includePrivate ? { plate: reg.plate, vin: reg.vin } : {}) } : null,
+            coverage: FACTORY_PLANS.map(([name, mo, lim]) => ({ plan: `Honda ${name.toLowerCase()}`, endsMiles: lim, endsDate: car(k).inService ? addMonthsIso(car(k).inService, mo) : null })).concat(plansOf(k).map(w => ({ plan: w.name, company: w.provider || null, endsMiles: w.endMiles, endsDate: w.endDate, deductible: w.deductible, notes: R(w.notes), ...(includePrivate ? { policy: w.policy } : {}) }))),
             schedule: zonesOf(k).map(c => ({ item: c.z.label, status: c.status === 'ok' && c.never ? 'Not due yet, never logged' : STATUS[c.status].label, lastDone: c.last ? { date: c.last.date, miles: num(c.last.odometer) || null } : null, nextMiles: c.nextMi, nextDate: c.nextDate, honda: c.z.hondaText, stricterAdvice: c.z.expertText, fluidOrPart: c.z.spec, ...(c.id === 'recall' ? { openRecalls: c.open.map(r => r.title) } : {}) }))
           }];
         })),
@@ -1848,7 +1919,7 @@
       const q = $('aiQuestion').value.trim(), data = buildAiData($('aiIncludePrivate').checked);
       return `You are an experienced Honda technician and a careful cost analyst. Analyze my two cars using the data at the bottom.
 
-Look for: services that are due, overdue or coming up; services I seem to be missing or have logged wrongly; open recalls; what to bundle into one visit; whether prices look fair; fuel costs and MPG; tires and winter care in Wisconsin; warranty deadlines; and mistakes in my records.${q ? `\n\nI especially want to know: ${q}` : ''}
+Look for: services that are due, overdue or coming up; services I seem to be missing or have logged wrongly; open recalls; what to bundle into one visit; whether prices look fair; fuel costs and MPG; tires and winter care in Wisconsin; warranty and service-plan deadlines, and past or upcoming repairs a plan might cover (don't assume what it covers, say what to check in the contract); and mistakes in my records.${q ? `\n\nI especially want to know: ${q}` : ''}
 
 Rules:
 - Base every finding on the data, or on facts you can verify. If you can search the web, check current recalls and typical prices. If you are not sure, say so in "detail".
@@ -2212,6 +2283,8 @@ ${JSON.stringify(data, null, 1)}`;
     });
     on('reminderForm', 'submit', e => { e.preventDefault(); if (!$('remMiles').value && !$('remDate').value) { showToast('Add miles or a date so it knows when to remind you'); return; } state.reminders.push({ id: uid(), u: Date.now(), vehicle: $('remVehicle').value, title: $('remTitle').value.trim(), miles: num($('remMiles').value) || null, date: $('remDate').value || null }); saveState(); closeModal('reminderModal'); renderAll(); showToast('Reminder added'); });
 
+    on('warrantyForm', 'submit', e => { e.preventDefault(); saveWarrantyForm(); });
+
     on('photoUploadInput', 'change', async e => {
       const file = e.target.files?.[0], k = photoTargetVehicle; e.target.value = ''; if (!file || !k) return;
       const url = URL.createObjectURL(file);
@@ -2259,7 +2332,7 @@ ${JSON.stringify(data, null, 1)}`;
         VEHS.forEach(k => { next.vehicles[k].u = now; }); next.deleted = del; state = next; saveState(); renderAll(); showToast('Backup restored');
       } catch { showToast('That isn\'t a My Garage backup file', 4000); }
     });
-    on('clearAllBtn', 'click', () => { if (!confirm('Delete every service, fill-up, reminder, registration and AI finding, on all your devices? Export a backup first if you might want them.')) return; LISTS.forEach(n => removeFrom(n, () => true)); state.aiSummary = null; saveState(); renderAll(); showToast('All logs cleared'); });
+    on('clearAllBtn', 'click', () => { if (!confirm('Delete every service, fill-up, reminder, registration and AI finding, on all your devices? Your warranty plans are kept. Export a backup first if you might want them.')) return; LISTS.filter(n => n !== 'warranties').forEach(n => removeFrom(n, () => true)); state.aiSummary = null; saveState(); renderAll(); showToast('All logs cleared'); });
 
     renderAll();
     const photosReady = initPhotos();
