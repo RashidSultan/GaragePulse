@@ -48,6 +48,8 @@
     .tab-btn[data-tab="blueprint"]  { background: #ECFEFF; color: #155E75; border-color: #A5F3FC; }
     .tab-btn[data-tab="fuel"]       { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
     .tab-btn[data-tab="spending"]   { background: #FAF5FF; color: #6B21A8; border-color: #E9D5FF; }
+    .tab-btn[data-tab="cost"] { background: #F0FDFA; color: #115E59; border-color: #99F6E4; }
+    .tab-btn[aria-selected="true"][data-tab="cost"] { background: linear-gradient(135deg,#0F766E,#0D9488); color: #FFF; border-color: #115E59; box-shadow: 0 6px 16px -4px rgba(15,118,110,.45); }
     .tab-btn[data-tab="history"]    { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
     .tab-btn[data-tab="reminders"]  { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
     .tab-btn[data-tab="ai"]         { background: #FDF2F8; color: #9D174D; border-color: #FBCFE8; }
@@ -133,10 +135,11 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-1 flex items-center gap-2 overflow-x-auto" role="tablist">
       <button role="tab" aria-selected="true" data-tab="overview" class="tab-btn"><i data-lucide="layout-grid" class="w-4 h-4"></i> Overview</button>
-      <button role="tab" aria-selected="false" data-tab="blueprint" class="tab-btn"><i data-lucide="cpu" class="w-4 h-4"></i> Maintenance Blueprint</button>
+      <button role="tab" aria-selected="false" data-tab="cost" class="tab-btn"><i data-lucide="wallet" class="w-4 h-4"></i> Cost to Own</button>
+      <button role="tab" aria-selected="false" data-tab="blueprint" class="tab-btn"><i data-lucide="cpu" class="w-4 h-4"></i> Blueprint</button>
       <button role="tab" aria-selected="false" data-tab="fuel" class="tab-btn"><i data-lucide="fuel" class="w-4 h-4"></i> Fuel &amp; MPG</button>
       <button role="tab" aria-selected="false" data-tab="spending" class="tab-btn"><i data-lucide="pie-chart" class="w-4 h-4"></i> Spending</button>
-      <button role="tab" aria-selected="false" data-tab="history" class="tab-btn"><i data-lucide="clipboard-list" class="w-4 h-4"></i> Service History</button>
+      <button role="tab" aria-selected="false" data-tab="history" class="tab-btn"><i data-lucide="clipboard-list" class="w-4 h-4"></i> History</button>
       <button role="tab" aria-selected="false" data-tab="reminders" class="tab-btn"><i data-lucide="bell-ring" class="w-4 h-4"></i> Reminders</button>
       <button role="tab" aria-selected="false" data-tab="ai" class="tab-btn"><i data-lucide="sparkles" class="w-4 h-4"></i> AI Insights</button>
     </div>
@@ -246,11 +249,40 @@
       </div>
     </section>
 
+    <section id="tab-cost" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Cost to own</h2>
+          <p class="text-xs text-slate-500">Everything you pay to have each car: lease, purchase, insurance, washes, service, registration and gas</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="costWindow" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Time period">
+            <button data-w="all" class="seg-btn">Since day one</button>
+            <button data-w="12" class="seg-btn">Last 12 months</button>
+          </div>
+          <button onclick="openCostModal()" class="btn bg-slate-900 hover:bg-slate-800 text-white"><i data-lucide="plus" class="w-4 h-4"></i> Add cost</button>
+        </div>
+      </div>
+      <div id="costCards"></div>
+      <div id="costGaps"></div>
+      <div id="dealCards"></div>
+      <div id="costUpcoming" class="surface-card p-5"></div>
+      <div class="surface-card p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Where it goes</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"><div id="costCatBox" class="relative"><canvas id="costCatChart"></canvas></div><div id="costTable" class="overflow-x-auto"></div></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="surface-card p-5"><h3 class="text-sm font-bold text-slate-900">Paid each year</h3><p class="text-xs text-slate-500 mb-3">All costs, by the date you paid</p><div class="chart-box"><canvas id="costYearChart"></canvas></div></div>
+        <div class="surface-card p-5"><h3 class="text-sm font-bold text-slate-900">Cost per mile over time</h3><p class="text-xs text-slate-500 mb-3">All the money so far, over all the miles so far. A purchase makes it jump, driving brings it down.</p><div class="chart-box"><canvas id="costMileChart"></canvas></div></div>
+      </div>
+      <div id="costList" class="surface-card p-5"></div>
+    </section>
+
     <section id="tab-spending" class="tab-panel hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-extrabold text-slate-900">Spending &amp; insights</h2>
-          <p class="text-xs text-slate-500">What the cars have cost, and what is likely coming next</p>
+          <p class="text-xs text-slate-500">Service, registration and gas only. For lease, insurance and everything else, see Cost to Own</p>
         </div>
         <div class="inline-flex items-center bg-purple-50 p-1 rounded-xl border border-purple-200">
           <button data-scope="all" class="scope-btn px-3 py-1 text-xs font-bold rounded-lg bg-purple-700 text-white shadow-sm">All spend</button>
@@ -343,7 +375,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
           <div class="rounded-xl border border-slate-200 p-4 space-y-3">
             <h3 class="text-sm font-bold text-slate-900">1. Copy your car data</h3>
-            <p class="text-xs text-slate-600">Includes both cars, every service, fill-up, registration date, the full schedule and what the app already knows, plus instructions for the reply.</p>
+            <p class="text-xs text-slate-600">Includes both cars, every service, fill-up, registration date, what you pay for the cars, the full schedule and what the app already knows, plus instructions for the reply.</p>
             <label class="block text-xs font-semibold text-slate-600">Anything specific to ask? (optional)
               <input id="aiQuestion" type="text" placeholder="e.g. Am I overpaying at the dealer?" class="field mt-1" />
             </label>
@@ -510,6 +542,75 @@
     </div>
   </div>
 
+  <div id="costModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="costModalTitle">
+    <div class="modal-card max-w-lg">
+      <div class="flex items-center justify-between"><h3 id="costModalTitle" class="text-base font-bold text-slate-900">Add cost</h3><button type="button" onclick="closeModal('costModal')" aria-label="Close" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="costForm" class="space-y-3">
+        <input id="costEditId" type="hidden" />
+        <div><div class="lbl mb-1">What for</div><div id="costCats" class="flex flex-wrap gap-1.5"></div><p id="costCatHint" class="text-xs text-slate-500 mt-1"></p></div>
+        <div id="costHow" class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="How often"><button type="button" data-how="once" class="kind-btn">One time</button><button type="button" data-how="repeat" class="kind-btn">Repeats</button><button type="button" data-how="period" class="kind-btn">Past total</button></div>
+        <p id="costHint" class="text-xs text-slate-500"></p>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="lbl">Vehicle<select id="costVehicle" class="field mt-1"><option value="pilot">Pilot</option><option value="crv">CR-V Hybrid</option><option value="both">Both, split evenly</option></select></label>
+          <label class="lbl"><span id="costAmountLabel">Amount ($)</span><input id="costAmount" type="number" step="0.01" inputmode="decimal" required class="field mt-1" /></label>
+          <label id="costEveryBox" class="lbl col-span-2">How often<select id="costEvery" class="field mt-1"><option value="month">Every month</option><option value="quarter">Every 3 months</option><option value="half">Every 6 months</option><option value="year">Every year</option></select></label>
+          <label class="lbl"><span id="costDateLabel">Date</span><input id="costDate" type="date" required class="field mt-1" /></label>
+          <label id="costEndBox" class="lbl"><span id="costEndLabel">To</span><input id="costEnd" type="date" class="field mt-1" /></label>
+        </div>
+        <label class="lbl">Name (optional)<input id="costTitle" type="text" placeholder="e.g. Unlimited wash club" class="field mt-1" /></label>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('costModal')" class="btn border border-slate-200">Cancel</button><button type="submit" class="btn bg-slate-900 text-white">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dealModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+    <div class="modal-card max-w-lg">
+      <div class="flex items-center justify-between"><h3 id="dealModalTitle" class="text-base font-bold text-slate-900">Lease and purchase</h3><button type="button" onclick="closeModal('dealModal')" aria-label="Close" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="dealForm" class="space-y-4">
+        <input id="dealVehicle" type="hidden" />
+        <div class="flex flex-wrap gap-5 text-sm font-semibold text-slate-800"><label class="inline-flex items-center gap-2"><input id="dealLeased" type="checkbox" class="rounded border-slate-300" /> I leased it</label><label class="inline-flex items-center gap-2"><input id="dealBought" type="checkbox" class="rounded border-slate-300" /> I bought it</label></div>
+        <div id="dealLeaseBox" class="rounded-xl border border-slate-200 p-4 space-y-3">
+          <h4 class="text-sm font-bold text-slate-900">Lease</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="lbl">Lease start<input id="dealLeaseStart" type="date" class="field mt-1" /></label>
+            <label class="lbl">Number of payments<input id="dealLeaseMonths" type="number" min="1" max="120" inputmode="numeric" class="field mt-1" /></label>
+            <label class="lbl">Monthly payment ($)<input id="dealLeaseMonthly" type="number" step="0.01" inputmode="decimal" class="field mt-1" /></label>
+            <label class="lbl">Due at signing ($)<input id="dealSigning" type="number" step="0.01" inputmode="decimal" class="field mt-1" /></label>
+            <p class="col-span-2 text-xs text-slate-500">Use the payment with tax. The first payment counts on the start date, so leave it out of "due at signing". If you bought early, payments stop on the purchase date.</p>
+            <label class="lbl">Miles allowed a year<input id="dealMilesYear" type="number" inputmode="numeric" placeholder="e.g. 12000" class="field mt-1" /></label>
+            <label class="lbl">Charge per extra mile ($)<input id="dealOverRate" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 0.20" class="field mt-1" /></label>
+            <label class="lbl col-span-2">Buyout price in the lease ($)<input id="dealBuyout" type="number" step="0.01" inputmode="decimal" class="field mt-1" /><span class="block mt-1 font-normal text-slate-500">Also called the residual. For planning only, it isn't counted as paid.</span></label>
+          </div>
+        </div>
+        <div id="dealBuyBox" class="rounded-xl border border-slate-200 p-4 space-y-3">
+          <h4 class="text-sm font-bold text-slate-900">Purchase</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="lbl">Date bought<input id="dealBuyDate" type="date" class="field mt-1" /></label>
+            <label class="lbl">Paid that day ($)<input id="dealBuyCash" type="number" step="0.01" inputmode="decimal" class="field mt-1" /></label>
+            <p class="col-span-2 text-xs text-slate-500">Include tax and fees. If you took a loan, put only the down payment above and fill in the loan below.</p>
+            <label class="lbl">Loan payment ($)<input id="dealLoanMonthly" type="number" step="0.01" inputmode="decimal" class="field mt-1" /></label>
+            <label class="lbl">Number of payments<input id="dealLoanMonths" type="number" max="120" inputmode="numeric" class="field mt-1" /></label>
+            <label class="lbl">First loan payment<input id="dealLoanStart" type="date" class="field mt-1" /></label>
+            <label class="lbl">Worth today ($, optional)<input id="dealValue" type="number" step="1" inputmode="decimal" class="field mt-1" /></label>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 pt-1"><button type="button" id="dealDelete" class="btn mr-auto text-rose-700 hover:bg-rose-50">Delete</button><button type="button" onclick="closeModal('dealModal')" class="btn border border-slate-200">Cancel</button><button type="submit" class="btn bg-slate-900 text-white">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="gasImportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gasImportTitle">
+    <div class="modal-card max-w-2xl">
+      <div class="flex items-center justify-between"><h3 id="gasImportTitle" class="text-base font-bold text-slate-900">Bring in past gas</h3><button type="button" onclick="closeModal('gasImportModal')" aria-label="Close" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <p class="text-xs text-slate-600">Use an Excel or CSV file, such as a card statement or your own list. It needs a date and an amount. Gallons, odometer and station are used if they're there. You'll see every row before anything is added.</p>
+      <div class="flex flex-wrap items-center gap-2"><label class="btn bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Choose file<input id="gasImportFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv" class="sr-only" /></label><button type="button" onclick="closeModal('gasImportModal');openCostModal({cat:'fuel',how:'period',vehicle:'pilot'})" class="btn border border-slate-300 bg-white hover:bg-slate-50 text-slate-900">I only know the total</button><button type="button" id="gasImportUndo" class="btn hidden text-rose-700 hover:bg-rose-50">Undo last import</button></div>
+      <details><summary class="cursor-pointer text-xs font-semibold text-slate-700">Or paste rows</summary><textarea id="gasImportText" rows="4" aria-label="Paste rows" placeholder="1/5/2024, 45.20, Costco" class="field font-mono mt-2"></textarea><button type="button" id="gasImportRead" class="btn mt-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900">Read these</button></details>
+      <p id="gasImportMsg" class="text-xs font-semibold text-slate-800" role="status"></p>
+      <div id="gasImportPreview"></div>
+      <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('gasImportModal')" class="btn border border-slate-200">Cancel</button><button type="button" id="gasImportSave" class="btn hidden bg-slate-900 text-white">Add</button></div>
+    </div>
+  </div>
+
   <div id="warrantyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="warrantyModalTitle">
     <div class="modal-card max-w-md">
       <div class="flex items-center justify-between">
@@ -580,6 +681,7 @@
         <button type="button" id="exportJsonBtn" class="btn border border-slate-200 hover:bg-slate-50">Export JSON</button>
         <button type="button" id="exportCsvBtn" class="btn border border-slate-200 hover:bg-slate-50">Export CSV</button>
         <label class="btn border border-slate-200 hover:bg-slate-50 cursor-pointer">Import JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="sr-only" /></label>
+        <button type="button" onclick="openGasImport()" class="btn border border-slate-200 hover:bg-slate-50">Import past gas</button>
         <button type="button" id="clearAllBtn" class="btn ml-auto text-rose-700 hover:bg-rose-50">Clear all logs</button>
       </div>
       <div class="flex justify-end pt-2 border-t border-slate-100">
@@ -744,10 +846,10 @@
         pilot: { name: '2023 Honda Pilot Touring', color: 'Sonic Grey Pearl', accent: '#5F686E', badge: 'Paid Off', odometer: 37000, photo: 'pilot.png', specs: '3.5L V6 • 10-Speed AT • AWD' },
         crv: { name: '2026 Honda CR-V TrailSport Hybrid', color: 'Canyon River Blue Metallic', accent: '#1E3A5F', badge: 'Hybrid AWD', odometer: 6000, photo: 'crv.png', specs: '2.0L Hybrid • eCVT • AWD' }
       },
-      services: [], fuelLogs: [], reminders: [], registrations: [], insights: [], warranties: [], aiSummary: null,
+      services: [], fuelLogs: [], reminders: [], registrations: [], insights: [], warranties: [], costs: [], deals: [], aiSummary: null,
       settings: {}, deleted: {}, geminiKey: ''
     };
-    const LISTS = ['services', 'fuelLogs', 'reminders', 'registrations', 'insights', 'warranties'];
+    const LISTS = ['services', 'fuelLogs', 'reminders', 'registrations', 'insights', 'warranties', 'costs', 'deals'];
     const asList = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     let upgraded = false;
@@ -1268,7 +1370,7 @@
       grid.className = `${activeTab === 'overview' ? 'grid' : 'hidden sm:grid'} grid-cols-1 gap-5 ${keys.length === 1 ? '' : 'lg:grid-cols-2'}`;
       grid.innerHTML = keys.map(k => {
         const v = state.vehicles[k], total = ZONE_DEFS[k].length, ok = countStatus(k, 'ok', 'soon'), pct = Math.round(ok / total * 100);
-        const due = countStatus(k, 'due'), rec = countStatus(k, 'rec');
+        const due = countStatus(k, 'due'), rec = countStatus(k, 'rec'), own = ownCost(k, 'all');
         const spend = state.services.concat(state.fuelLogs).filter(x => x.vehicle === k).reduce((a, x) => a + num(x.cost ?? x.total), 0);
         return `
           <div class="surface-card p-4 flex flex-col sm:flex-row gap-4">
@@ -1292,7 +1394,7 @@
               </div>
               <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 text-xs">
                 <div><div class="text-[11px] text-slate-500">Odometer</div><div class="font-bold">${mi(v.odometer)}</div></div>
-                <div><div class="text-[11px] text-slate-500">Logged spend</div><div class="font-bold">${money(spend)}</div></div>
+                <div><div class="text-[11px] text-slate-500">${own.perMile != null && (dealOf(k) || state.costs.length) ? 'All-in cost' : 'Service &amp; gas'}</div><div class="font-bold">${own.perMile != null && (dealOf(k) || state.costs.length) ? perMile(own.perMile) + ' / mi' : money(spend)}</div></div>
                 <div><div class="text-[11px] text-slate-500">Status</div><div class="font-bold ${due ? 'text-rose-700' : rec ? 'text-amber-800' : 'text-emerald-700'}">${due ? due + ' due now' : rec ? rec + ' recommended' : 'All good'}</div></div>
               </div>
             </div>
@@ -1330,7 +1432,7 @@
         kpi('Due now', due, due ? 'Past Honda\'s usual interval, or an open recall' : 'Nothing past Honda\'s usual interval', due ? 'text-rose-700' : 'text-emerald-700') +
         kpi('Recommended now', rec, 'Past the stricter Wisconsin advice', rec ? 'text-amber-800' : 'text-emerald-700') +
         kpi('On track', `${ok} of ${total}`, 'Done recently, or not due yet') +
-        kpi('Total logged spend', money(spendOf(keys)), plural(n, 'record'));
+        (b => state.deals.length || state.costs.length ? kpi('All-in cost', `${perMile(b.perMile)}<span class="text-sm font-semibold text-slate-600"> a mile</span>`, b.perMonth == null ? `${money(b.total, 0)} paid so far` : `${money(b.perMonth, 0)} a month, everything included`) : kpi('Service, registration & gas', money(spendOf(keys)), plural(n, 'record')))(bothCost(keys, 'all'));
 
       $('overviewAttentionList').innerHTML = items.slice(0, 7).map(i => `
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200">
@@ -1590,11 +1692,13 @@
     // Full tank to full tank, counting any partial fills in between.
     function mpgRows(k) {
       return memo('mpg_' + k, () => {
-        const list = state.fuelLogs.filter(f => f.vehicle === k).sort((a, b) => num(a.odometer) - num(b.odometer) || String(a.date).localeCompare(String(b.date)));
+        const list = state.fuelLogs.filter(f => f.vehicle === k).sort((a, b) => String(a.date).localeCompare(String(b.date)) || num(a.odometer) - num(b.odometer));
         let start = null, gal = 0;
         return list.map(f => {
           const row = { ...f, mpg: null };
-          if (f.missed) { start = null; gal = 0; }
+          // Imported history may lack an odometer or gallons, which breaks the chain.
+          if (f.missed || !num(f.odometer) || !num(f.gallons)) { start = null; gal = 0; }
+          if (!num(f.odometer) || !num(f.gallons)) return row;
           if (start != null) gal += num(f.gallons);
           if (f.fullTank !== false) {
             if (start != null && gal > 0 && num(f.odometer) > start) { row.miles = num(f.odometer) - start; row.used = gal; row.mpg = row.miles / gal; }
@@ -1605,7 +1709,7 @@
       });
     }
     function avgMpg(k) { const r = mpgRows(k).filter(x => x.mpg); return r.length ? r.reduce((a, x) => a + x.miles, 0) / r.reduce((a, x) => a + x.used, 0) : null; }
-    function avgPrice(keys) { const l = state.fuelLogs.filter(f => keys.includes(f.vehicle)); const g = l.reduce((a, f) => a + num(f.gallons), 0); return g ? l.reduce((a, f) => a + num(f.total), 0) / g : null; }
+    function avgPrice(keys) { const l = state.fuelLogs.filter(f => keys.includes(f.vehicle) && num(f.gallons) > 0); const g = l.reduce((a, f) => a + num(f.gallons), 0); return g ? l.reduce((a, f) => a + num(f.total), 0) / g : null; }
 
     // Costco price: your newest Costco fill-up. Nearby price: your newest fill-up elsewhere, or the number you typed, whichever is newer.
     function gasPrices() {
@@ -1657,23 +1761,24 @@
       state.fuelLogs.filter(f => keys.includes(f.vehicle)).forEach(f => {
         const name = (f.station || '').trim() || 'Station not set', key = name.toLowerCase();
         const s = map.get(key) || { name, n: 0, gal: 0, total: 0, last: '' };
-        s.n++; s.gal += num(f.gallons); s.total += num(f.total); if (f.date > s.last) s.last = f.date;
+        s.n++; s.gal += num(f.gallons); if (num(f.gallons)) s.priced = num(s.priced) + num(f.total); s.total += num(f.total); if (f.date > s.last) s.last = f.date;
         map.set(key, s);
       });
-      return [...map.values()].sort((a, b) => b.gal - a.gal);
+      return [...map.values()].sort((a, b) => b.gal - a.gal || b.total - a.total);
     }
     function markStations(name) {
       state.fuelLogs.forEach(f => { if (!f.station) { f.station = name; f.u = Date.now(); } });
       saveState(); renderAll(); showToast('Marked as ' + name);
     }
 
+    let fuelShowAll = false;
     function renderFuel() {
       const keys = vehKeys(), logs = state.fuelLogs.filter(f => keys.includes(f.vehicle)), rows = keys.flatMap(mpgRows);
-      const gal = logs.reduce((a, f) => a + num(f.gallons), 0), cost = logs.reduce((a, f) => a + num(f.total), 0);
+      const gal = logs.reduce((a, f) => a + num(f.gallons), 0), cost = logs.reduce((a, f) => a + num(f.total), 0), avg = avgPrice(keys);
       const mpgs = keys.map(k => [k, avgMpg(k)]);
       $('fuelKpis').innerHTML =
         kpi('Real MPG', mpgs.some(x => x[1]) ? mpgs.filter(x => x[1]).map(([k, m]) => (keys.length > 1 ? `<span class="text-sm font-semibold text-slate-600">${shortName(k)}</span> ` : '') + m.toFixed(1)).join(' ') : '—', mpgs.some(x => x[1]) ? `EPA rating: ${keys.map(k => `${shortName(k)} ${EPA[k]}`).join(', ')}` : 'Needs 2 full fill-ups on the same car') +
-        kpi('Average price', gal ? '$' + (cost / gal).toFixed(3) : '—', 'Per gallon, all fill-ups') +
+        kpi('Average price', avg ? '$' + avg.toFixed(3) : '—', 'Per gallon, where gallons are known') +
         kpi('Gallons bought', gal.toFixed(1), plural(logs.length, 'fill-up')) + kpi('Fuel spend', money(cost), 'Logged so far');
 
       // stations
@@ -1682,13 +1787,13 @@
       $('stationChartBox').style.height = Math.max(130, 60 + st.length * 38) + 'px';
       drawChart('stationChart', {
         type: 'bar', data: { labels: st.map(s => s.name), datasets: [{ label: 'Gallons', data: st.map(s => +s.gal.toFixed(2)), backgroundColor: st.map(s => s.name === 'Station not set' ? '#94A3B8' : '#257de0') }] },
-        options: { indexAxis: 'y', scales: { x: { beginAtZero: true, border: { display: false }, title: { display: true, text: 'Gallons' } }, y: { grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const s = st[c.dataIndex]; return `${s.gal.toFixed(1)} gal in ${plural(s.n, 'fill-up')}, avg $${(s.total / s.gal).toFixed(3)}`; } } } } }
+        options: { indexAxis: 'y', scales: { x: { beginAtZero: true, border: { display: false }, title: { display: true, text: 'Gallons' } }, y: { grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const s = st[c.dataIndex]; return `${s.gal.toFixed(1)} gal in ${plural(s.n, 'fill-up')}${s.gal ? `, avg $${(s.priced / s.gal).toFixed(3)}` : ''}`; } } } } }
       }, st.length ? '' : 'Add a fill-up to see where your gas comes from.');
-      $('stationTable').innerHTML = st.length ? `<table class="w-full text-xs text-left"><thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-3 font-semibold">Station</th><th class="py-2 pr-3 font-semibold text-right">Fill-ups</th><th class="py-2 pr-3 font-semibold text-right">Gallons</th><th class="py-2 pr-3 font-semibold text-right">Avg $/gal</th><th class="py-2 font-semibold text-right">Spent</th></tr></thead><tbody>${st.map(s => `<tr class="border-b border-slate-100 last:border-none"><td class="py-2 pr-3 font-semibold text-slate-900">${esc(s.name)}</td><td class="py-2 pr-3 text-right">${s.n}</td><td class="py-2 pr-3 text-right">${s.gal.toFixed(1)}</td><td class="py-2 pr-3 text-right">$${(s.total / s.gal).toFixed(3)}</td><td class="py-2 text-right font-semibold">${money(s.total)}</td></tr>`).join('')}</tbody></table>` : '';
+      $('stationTable').innerHTML = st.length ? `<table class="w-full text-xs text-left"><thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-3 font-semibold">Station</th><th class="py-2 pr-3 font-semibold text-right">Fill-ups</th><th class="py-2 pr-3 font-semibold text-right">Gallons</th><th class="py-2 pr-3 font-semibold text-right">Avg $/gal</th><th class="py-2 font-semibold text-right">Spent</th></tr></thead><tbody>${st.map(s => `<tr class="border-b border-slate-100 last:border-none"><td class="py-2 pr-3 font-semibold text-slate-900">${esc(s.name)}</td><td class="py-2 pr-3 text-right">${s.n}</td><td class="py-2 pr-3 text-right">${s.gal.toFixed(1)}</td><td class="py-2 pr-3 text-right">${s.gal ? '$' + (s.priced / s.gal).toFixed(3) : '—'}</td><td class="py-2 text-right font-semibold">${money(s.total)}</td></tr>`).join('')}</tbody></table>` : '';
 
       $('fuelLogTable').innerHTML = rows.length ? `<div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap">
         <thead class="border-b border-slate-200 text-slate-500"><tr>${['Date', 'Vehicle', 'Station', 'Odometer', 'Gallons', 'Total', '$/gal', 'MPG', ''].map(h => `<th class="py-2 pr-4 font-semibold">${h}</th>`).join('')}</tr></thead>
-        <tbody>${[...rows].sort(byNewest).map(r => `<tr class="border-b border-slate-100 last:border-none"><td class="py-2.5 pr-4">${niceDate(r.date)}</td><td class="py-2.5 pr-4">${shortName(r.vehicle)}</td><td class="py-2.5 pr-4">${r.station ? esc(r.station) : '<span class="text-slate-500">Not set</span>'}</td><td class="py-2.5 pr-4">${mi(r.odometer)}</td><td class="py-2.5 pr-4">${num(r.gallons).toFixed(3)}</td><td class="py-2.5 pr-4">${money(r.total)}</td><td class="py-2.5 pr-4">$${(num(r.total) / (num(r.gallons) || 1)).toFixed(3)}</td><td class="py-2.5 pr-4">${r.mpg ? r.mpg.toFixed(1) : r.fullTank === false ? 'partial' : '—'}</td><td class="py-2.5 text-right"><button onclick="editFuelLog(${Number(r.id)})" class="text-blue-700 hover:underline font-semibold mr-3">Edit</button><button onclick="deleteFuelLog(${Number(r.id)})" class="text-rose-700 hover:underline font-semibold">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="text-xs text-slate-600">No fill-ups yet.</p>';
+        <tbody>${[...rows].sort(byNewest).slice(0, fuelShowAll ? 1e6 : 30).map(r => `<tr class="border-b border-slate-100 last:border-none"><td class="py-2.5 pr-4">${niceDate(r.date)}</td><td class="py-2.5 pr-4">${shortName(r.vehicle)}</td><td class="py-2.5 pr-4">${r.station ? esc(r.station) : '<span class="text-slate-500">Not set</span>'}</td><td class="py-2.5 pr-4">${num(r.odometer) ? mi(r.odometer) : '—'}</td><td class="py-2.5 pr-4">${num(r.gallons) ? num(r.gallons).toFixed(3) : '—'}</td><td class="py-2.5 pr-4">${money(r.total)}</td><td class="py-2.5 pr-4">${num(r.gallons) ? '$' + (num(r.total) / num(r.gallons)).toFixed(3) : '—'}</td><td class="py-2.5 pr-4">${r.mpg ? r.mpg.toFixed(1) : r.fullTank === false && num(r.gallons) ? 'partial' : '—'}</td><td class="py-2.5 text-right"><button onclick="editFuelLog(${Number(r.id)})" class="text-blue-700 hover:underline font-semibold mr-3">Edit</button><button onclick="deleteFuelLog(${Number(r.id)})" class="text-rose-700 hover:underline font-semibold">Delete</button></td></tr>`).join('')}</tbody></table></div>${rows.length > 30 && !fuelShowAll ? `<button onclick="fuelShowAll=true;renderFuel();icons()" class="mt-2 text-xs font-bold text-blue-700 hover:underline">Show all ${rows.length}</button>` : ''}` : '<p class="text-xs text-slate-600">No fill-ups yet.</p>';
 
       // charts
       const byVeh = keys.map(k => ({ k, rows: mpgRows(k) })).filter(x => x.rows.length);
@@ -1700,8 +1805,8 @@
         { label: shortName(k), data: rs.map(r => ({ x: ts(r.date), y: +r.mpg.toFixed(1) })), showLine: true, borderColor: VEH_COLOR[k], backgroundColor: VEH_COLOR[k] },
         { label: `${shortName(k)} EPA`, data: [{ x: t0 - padT, y: EPA[k] }, { x: t1 + padT, y: EPA[k] }], showLine: true, borderColor: VEH_COLOR[k], borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, pointHitRadius: 0 }
       ]) }, options: { scales: { x: dateTicks(allT), y: { border: { display: false }, grace: '10%' } }, plugins: { legend: { display: withMpg.length > 1, labels: { filter: i => !/EPA/.test(i.text) } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y} MPG` } } } } }, withMpg.length ? '' : 'One more full fill-up per car and your real MPG appears here.');
-      drawChart('priceChart', { type: 'scatter', data: { datasets: byVeh.map(({ k, rows: rs }) => ({ label: shortName(k), data: [...rs].sort((a, b) => String(a.date).localeCompare(b.date)).map(r => ({ x: ts(r.date), y: +(num(r.total) / (num(r.gallons) || 1)).toFixed(3), st: r.station, d: r.date })), showLine: true, borderColor: VEH_COLOR[k], backgroundColor: VEH_COLOR[k] })) },
-        options: { scales: { x: dateTicks(rows.map(r => ts(r.date))), y: { border: { display: false }, grace: 0.1, ticks: { callback: v => '$' + Number(v).toFixed(2) } } }, plugins: { legend: { display: byVeh.length > 1 }, tooltip: { callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(3)}${c.raw.st ? ' at ' + c.raw.st : ''}, ${niceDate(c.raw.d)}` } } } } }, rows.length ? '' : 'No fill-ups yet.');
+      drawChart('priceChart', { type: 'scatter', data: { datasets: byVeh.map(({ k, rows: rs }) => ({ label: shortName(k), data: rs.filter(r => num(r.gallons)).sort((a, b) => String(a.date).localeCompare(b.date)).map(r => ({ x: ts(r.date), y: +(num(r.total) / (num(r.gallons) || 1)).toFixed(3), st: r.station, d: r.date })), showLine: true, borderColor: VEH_COLOR[k], backgroundColor: VEH_COLOR[k] })) },
+        options: { scales: { x: dateTicks(rows.filter(r => num(r.gallons)).map(r => ts(r.date))), y: { border: { display: false }, grace: 0.1, ticks: { callback: v => '$' + Number(v).toFixed(2) } } }, plugins: { legend: { display: byVeh.length > 1 }, tooltip: { callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(3)}${c.raw.st ? ' at ' + c.raw.st : ''}, ${niceDate(c.raw.d)}` } } } } }, avg ? '' : 'No fill-ups with gallons yet.');
       const months = [...new Set(rows.map(r => String(r.date).slice(0, 7)))].sort();
       drawChart('fuelSpendChart', { type: 'bar', data: { labels: months.map(m => niceMonth(m + '-01')), datasets: byVeh.map(({ k, rows: rs }) => ({ label: shortName(k), backgroundColor: VEH_COLOR[k], borderColor: '#fff', borderWidth: { top: 2 }, data: months.map(m => +rs.filter(r => String(r.date).startsWith(m)).reduce((a, r) => a + num(r.total), 0).toFixed(2)) })) }, options: { scales: { x: { ...noGridX, stacked: true }, y: { ...dollarTicks, stacked: true } }, plugins: { legend: { display: byVeh.length > 1 }, tooltip: dollarTip } } }, rows.length ? '' : 'No fill-ups yet.');
       renderGasInputs();
@@ -1884,6 +1989,292 @@
     }
 
     /* ------------------------------------------------------------------
+       Cost to own: lease, purchase, insurance, washes, service, fuel
+    ------------------------------------------------------------------ */
+    const COST_CATS = {
+      lease: 'Lease payments', purchase: 'Purchase & loan', signing: 'Due at signing', insurance: 'Insurance', fuel: 'Fuel', maint: 'Service & repairs', reg: 'Registration & taxes',
+      wash: 'Car wash & detailing', warranty: 'Warranty plan', gear: 'Tires & accessories', parking: 'Parking & tolls', other: 'Other', back: 'Money back'
+    };
+    // Lease and purchase have their own form; service, fuel and registration mostly come from the logs.
+    const COST_PICK = ['wash', 'insurance', 'gear', 'warranty', 'parking', 'maint', 'fuel', 'reg', 'other', 'back'];
+    let costWindow = 'all', costShowAll = false;
+    const dealOf = k => state.deals.find(d => d.id === k) || null;
+    const perMile = v => v == null ? '—' : (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(v && Math.abs(v) < 0.01 ? 3 : 2);
+    const monthsOf = every => ({ month: 1, quarter: 3, half: 6, year: 12 }[every] || 1);
+
+    // Turns every kind of entry into dated payments. Future ones are "coming up", not spent.
+    function expandCost(c) {
+      const out = [], sign = c.cat === 'back' ? -1 : 1, amt = Math.abs(num(c.amount)) * sign, base = { cat: c.cat, label: c.title || COST_CATS[c.cat] || 'Cost', id: c.id };
+      if (!toDate(c.date)) return out;
+      if (c.how === 'repeat') {
+        const stop = c.end || addMonthsIso(todayIso(), 24), step = monthsOf(c.every);
+        for (let i = 0; i < 600; i++) { const d = addMonthsIso(c.date, i * step); if (d > stop) break; out.push({ ...base, d, amt }); }
+      } else if (c.how === 'period' && toDate(c.end) && c.end >= c.date) {
+        // A total for a stretch of time is spread evenly across it.
+        const days = daysBetween(c.date, c.end) + 1; let d = c.date;
+        while (d <= c.end) { const x = toDate(d), eom = endOfMonthIso(x.getFullYear(), x.getMonth()), to = eom < c.end ? eom : c.end; out.push({ ...base, d: to, amt: amt * (daysBetween(d, to) + 1) / days }); d = addDaysIso(to, 1); }
+      } else out.push({ ...base, d: c.date, amt });
+      return out;
+    }
+    function dealEvents(k) {
+      const g = dealOf(k), out = []; if (!g) return out;
+      if (g.leased && toDate(g.leaseStart)) {
+        if (num(g.signing)) out.push({ cat: 'signing', label: 'Due at signing', d: g.leaseStart, amt: num(g.signing) });
+        for (let i = 0; i < num(g.leaseMonths); i++) { const d = addMonthsIso(g.leaseStart, i); if (g.buyDate && d >= g.buyDate) break; out.push({ cat: 'lease', label: 'Lease payment', d, amt: num(g.leaseMonthly) }); }
+      }
+      if (toDate(g.buyDate)) {
+        if (num(g.buyCash)) out.push({ cat: 'purchase', label: g.leased ? 'Lease buyout' : 'Purchase', d: g.buyDate, amt: num(g.buyCash) });
+        const from = toDate(g.loanStart) ? g.loanStart : addMonthsIso(g.buyDate, 1);
+        for (let i = 0; i < num(g.loanMonths); i++) out.push({ cat: 'purchase', label: 'Loan payment', d: addMonthsIso(from, i), amt: num(g.loanMonthly) });
+      }
+      return out;
+    }
+    function costEvents(k) {
+      return memo('ce_' + k, () => {
+        const out = dealEvents(k);
+        state.costs.forEach(c => { if (c.vehicle === k) out.push(...expandCost(c)); else if (c.vehicle === 'both') out.push(...expandCost(c).map(e => ({ ...e, amt: e.amt / 2, shared: true }))); });
+        state.services.forEach(s => { if (s.vehicle === k && num(s.cost) && toDate(s.date)) out.push({ cat: s.kind === 'registration' ? 'reg' : 'maint', label: displayTitle(s), d: s.date, amt: num(s.cost), log: true }); });
+        state.fuelLogs.forEach(f => { if (f.vehicle === k && num(f.total) && toDate(f.date)) out.push({ cat: 'fuel', label: 'Gas', d: f.date, amt: num(f.total), log: true }); });
+        return out.sort((a, b) => a.d.localeCompare(b.d));
+      });
+    }
+    function sinceOf(k) { const v = state.vehicles[k], g = dealOf(k); return (v.inServiceGuess ? null : v.inService) || (g?.leased ? g.leaseStart : g?.buyDate) || v.inService || null; }
+    function ownCost(k, win = costWindow) {
+      return memo(`own_${k}_${win}`, () => {
+        const today = todayIso(), since = sinceOf(k), odo = num(state.vehicles[k].odometer), yearAgo = addMonthsIso(today, -12);
+        const recent = win === '12' && since && since < yearAgo, start = recent ? yearAgo : since;
+        const paid = costEvents(k).filter(e => e.d <= today && (!recent || e.d > yearAgo));
+        const total = paid.reduce((a, e) => a + e.amt, 0), cats = {}; paid.forEach(e => { cats[e.cat] = (cats[e.cat] || 0) + e.amt; });
+        const miles = recent ? Math.max(0, odo - odoAt(k, yearAgo)) : odo, days = start ? Math.max(1, daysBetween(start, today)) : null, perDay = days ? total / days : null;
+        return { k, total, cats, miles, start, days, perMile: miles > 0 ? total / miles : null, perDay, perMonth: perDay == null ? null : perDay * 30.4375, perYear: perDay == null ? null : perDay * 365.25 };
+      });
+    }
+    function bothCost(keys, win) {
+      const xs = keys.map(k => ownCost(k, win)), add = f => xs.some(x => x[f] == null) ? null : xs.reduce((a, x) => a + x[f], 0), cats = {};
+      xs.forEach(x => Object.entries(x.cats).forEach(([c, v]) => { cats[c] = (cats[c] || 0) + v; }));
+      const total = add('total'), miles = add('miles');
+      return { total, miles, cats, perMile: miles > 0 ? total / miles : null, perDay: add('perDay'), perMonth: add('perMonth'), perYear: add('perYear') };
+    }
+
+    // What the numbers are still missing. Each line goes away once it's filled in or waved off.
+    function costGaps(keys) {
+      const skip = state.settings.costSkip || {}, rows = [], has = (k, cat) => state.costs.some(c => c.cat === cat && (c.vehicle === k || c.vehicle === 'both'));
+      keys.forEach(k => {
+        const n = shortName(k);
+        if (!dealOf(k)) rows.push([`deal_${k}`, k === 'crv' ? 'CR-V lease: payment, due at signing, buyout price' : 'Pilot lease and what you paid to buy it', 'Add', `openDealModal('${k}')`]);
+        if (!has(k, 'insurance')) rows.push([`ins_${k}`, `${n} insurance`, 'Add', `openCostModal({cat:'insurance',how:'repeat',vehicle:'${k}'})`]);
+        if (!has(k, 'wash')) rows.push([`wash_${k}`, `${n} car washes`, 'Add', `openCostModal({cat:'wash',vehicle:'${k}'})`]);
+        plansOf(k).slice(0, 1).forEach(w => { if (!has(k, 'warranty')) rows.push([`war_${k}`, `${n}: what you paid for ${w.name}`, 'Add', `openCostModal({cat:'warranty',vehicle:'${k}'})`]); });
+      });
+      if (!state.settings.gasImported) rows.push(['gas', 'Gas bought before you started logging here (since 2023)', 'Bring it in', 'openGasImport()']);
+      return rows.filter(r => !skip[r[0]]);
+    }
+    function skipGap(key) { state.settings.costSkip = { ...(state.settings.costSkip || {}), [key]: true }; state.settings.u = Date.now(); saveState(); renderAll(); }
+
+    function renderCost() {
+      const keys = vehKeys(), today = todayIso(), xs = keys.map(k => ownCost(k)), both = bothCost(keys), gaps = costGaps(keys);
+      document.querySelectorAll('#costWindow .seg-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === costWindow));
+      const card = (title, x, k) => {
+        const row = (a, b) => `<div class="flex justify-between gap-3 py-1.5"><span class="text-slate-600">${a}</span><span class="font-bold text-slate-900">${b}</span></div>`;
+        return `<div class="surface-card p-5"><div class="flex items-center gap-2 text-sm font-bold text-slate-900">${k ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${VEH_COLOR[k]}"></span>` : ''}${title}</div>
+          <div class="mt-2"><span class="text-3xl font-extrabold text-slate-900">${perMile(x.perMile)}</span> <span class="text-sm text-slate-600">per mile</span></div>
+          <div class="mt-2 text-xs divide-y divide-slate-100">${row('Per day', x.perDay == null ? '—' : money(x.perDay))}${row('Per month', x.perMonth == null ? '—' : money(x.perMonth, 0))}${row('Per year', x.perYear == null ? '—' : money(x.perYear, 0))}${row('Paid', money(x.total, 0))}${row('Miles', mi(x.miles))}</div>
+          <p class="mt-2 text-[11px] text-slate-500">${k ? (!dealOf(k) ? 'Lease and purchase aren\'t in here yet. ' : '') + (x.start ? `Since ${niceDate(x.start)}, ${plural(x.days, 'day')}` : `Add the lease or purchase to see cost by day, month and year`) : 'Per day, month and year add both cars together. Per mile is all the money over all the miles.'}</p></div>`;
+      };
+      $('costCards').className = `grid grid-cols-1 gap-4 ${keys.length > 1 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`;
+      $('costCards').innerHTML = xs.map(x => card(shortName(x.k), x, x.k)).join('') + (keys.length > 1 ? card('Both cars', both) : '');
+
+      $('costGaps').innerHTML = gaps.length ? `<div class="surface-card p-5"><h3 class="text-sm font-bold text-slate-900">Still missing from these numbers</h3><p class="text-xs text-slate-500">The totals grow as you add these. Skip anything that doesn't apply.</p><div class="mt-2 divide-y divide-slate-100">${gaps.map(([key, t, b, act]) => `<div class="flex items-center justify-between gap-3 py-2 text-xs"><span class="text-slate-800">${esc(t)}</span><span class="flex items-center gap-3 shrink-0"><button onclick="skipGap('${key}')" class="font-semibold text-slate-600 hover:underline">Skip</button><button onclick="${act}" class="btn border border-slate-300 bg-white hover:bg-slate-50 text-slate-900">${b}</button></span></div>`).join('')}</div></div>` : '';
+
+      // where it goes
+      const cats = Object.keys(COST_CATS).filter(c => Math.abs(both.cats[c] || 0) > 0.004).sort((a, b) => both.cats[b] - both.cats[a]);
+      $('costTable').innerHTML = cats.length ? `<table class="w-full text-xs"><thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 pr-3 text-left font-semibold">Type</th>${keys.map(k => `<th class="py-2 pr-3 text-right font-semibold">${shortName(k)}</th>`).join('')}${keys.length > 1 ? '<th class="py-2 pr-3 text-right font-semibold">Both</th>' : ''}<th class="py-2 text-right font-semibold">Per mile</th></tr></thead><tbody>${cats.map(c => `<tr class="border-b border-slate-100"><td class="py-2 pr-3 font-semibold text-slate-900">${COST_CATS[c]}</td>${xs.map(x => `<td class="py-2 pr-3 text-right">${x.cats[c] ? money(x.cats[c], 0) : '—'}</td>`).join('')}${keys.length > 1 ? `<td class="py-2 pr-3 text-right font-semibold">${money(both.cats[c], 0)}</td>` : ''}<td class="py-2 text-right">${both.miles ? perMile(both.cats[c] / both.miles) : '—'}</td></tr>`).join('')}<tr class="font-bold text-slate-900"><td class="py-2 pr-3">Total</td>${xs.map(x => `<td class="py-2 pr-3 text-right">${money(x.total, 0)}</td>`).join('')}${keys.length > 1 ? `<td class="py-2 pr-3 text-right">${money(both.total, 0)}</td>` : ''}<td class="py-2 text-right">${perMile(both.perMile)}</td></tr></tbody></table>` : '<p class="text-xs text-slate-600">Nothing entered yet.</p>';
+      const bars = cats.filter(c => both.cats[c] > 0); // refunds stay in the table
+      $('costCatBox').style.height = Math.max(160, 60 + bars.length * 30) + 'px';
+      const stack = (labels, data, horiz) => ({ type: 'bar', data: { labels, datasets: keys.map((k, i) => ({ label: shortName(k), backgroundColor: VEH_COLOR[k], borderColor: '#fff', borderWidth: horiz ? { right: 2 } : { top: 2 }, data: data(k, i) })) }, options: { indexAxis: horiz ? 'y' : 'x', scales: horiz ? { x: { ...dollarTicks, stacked: true }, y: { ...noGridX, stacked: true } } : { x: { ...noGridX, stacked: true }, y: { ...dollarTicks, stacked: true } }, plugins: { legend: { display: keys.length > 1 }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${money(horiz ? c.parsed.x : c.parsed.y, 0)}` } } } } });
+      drawChart('costCatChart', stack(bars.map(c => COST_CATS[c]), (k, i) => bars.map(c => Math.round(xs[i].cats[c] || 0)), true), cats.length ? '' : 'Add a cost to see the breakdown.');
+
+      const paid = Object.fromEntries(keys.map(k => [k, costEvents(k).filter(e => e.d <= today)])), years = [...new Set(keys.flatMap(k => paid[k].map(e => e.d.slice(0, 4))))].sort();
+      drawChart('costYearChart', stack(years.map(y => y === today.slice(0, 4) ? y + ' so far' : y), k => years.map(y => Math.round(paid[k].filter(e => e.d.startsWith(y)).reduce((a, e) => a + e.amt, 0)))), years.length ? '' : 'Nothing entered yet.');
+
+      const lines = keys.map(k => {
+        const s = sinceOf(k), pts = []; if (!s) return { k, pts };
+        let d = addMonthsIso(s, 1);
+        while (d < today) { const m = odoAt(k, d); if (m >= 1500) pts.push({ x: ts(d), y: +(paid[k].filter(e => e.d <= d).reduce((a, e) => a + e.amt, 0) / m).toFixed(3) }); d = addMonthsIso(d, 1); }
+        const m = num(state.vehicles[k].odometer); if (m >= 1500) pts.push({ x: ts(today), y: +(paid[k].reduce((a, e) => a + e.amt, 0) / m).toFixed(3) });
+        return { k, pts };
+      }).filter(l => l.pts.length > 1);
+      drawChart('costMileChart', { type: 'scatter', data: { datasets: lines.map(l => ({ label: shortName(l.k), data: l.pts, showLine: true, pointRadius: 0, borderColor: VEH_COLOR[l.k], backgroundColor: VEH_COLOR[l.k] })) }, options: { interaction: { mode: 'nearest', axis: 'x', intersect: false }, scales: { x: dateTicks(lines.flatMap(l => l.pts.map(p => p.x))), y: { beginAtZero: true, border: { display: false }, ticks: { callback: v => '$' + Number(v).toFixed(2) } } }, plugins: { legend: { display: lines.length > 1 }, tooltip: { callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)} a mile by ${niceMonth(fmtIso(new Date(c.parsed.x)))}` } } } } }, lines.length ? '' : 'Add when you got the car to start this line.');
+
+      renderDeals(keys); renderUpcoming(keys); renderCostList(keys);
+    }
+
+    function renderDeals(keys) {
+      const today = todayIso(), row = (a, b) => `<div class="flex justify-between gap-3 py-1.5"><span class="text-slate-600">${a}</span><span class="font-semibold text-slate-900 text-right">${b}</span></div>`;
+      $('dealCards').className = `grid grid-cols-1 gap-5 ${keys.length > 1 ? 'lg:grid-cols-2' : ''}`;
+      $('dealCards').innerHTML = keys.filter(k => dealOf(k) || state.settings.costSkip?.[`deal_${k}`]).map(k => {
+        const g = dealOf(k), head = (s, btn) => `<div class="flex items-start justify-between gap-3"><div><h3 class="text-sm font-bold text-slate-900">${esc(state.vehicles[k].name)}</h3><p class="text-xs text-slate-500">${s}</p></div><button onclick="openDealModal('${k}')" class="btn shrink-0 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900">${btn}</button></div>`;
+        if (!g) return `<div class="surface-card p-5">${head('Lease and purchase not entered yet', 'Add')}</div>`;
+        const ev = dealEvents(k), paid = ev.filter(e => e.d <= today), left = ev.filter(e => e.d > today), sum = a => a.reduce((x, e) => x + e.amt, 0), rows = [], cnt = c => paid.filter(e => e.cat === c).length;
+        const bought = toDate(g.buyDate) && g.buyDate <= today, end = g.leased && toDate(g.leaseStart) ? addMonthsIso(g.leaseStart, num(g.leaseMonths)) : null;
+        rows.push(row(g.leased ? 'Paid so far, lease and purchase' : 'Paid so far', money(sum(paid), 0)));
+        if (g.leased) rows.push(row('Lease payments made', `${cnt('lease')} of ${num(g.leaseMonths)} at ${money(g.leaseMonthly)}`));
+        if (g.leased && !bought) {
+          const pl = left.filter(e => e.cat === 'lease');
+          rows.push(row('Payments left', pl.length ? `${pl.length}, ${money(sum(pl), 0)} in all` : 'None'), row('Lease ends', niceDate(end)));
+          if (num(g.buyout)) rows.push(row('Buyout price at the end', money(g.buyout, 0)), row('Total if you buy it', money(sum(paid) + sum(pl) + num(g.buyout), 0) + ' before tax'));
+          if (num(g.milesPerYear)) {
+            const term = Math.max(1, daysBetween(g.leaseStart, end)), gone = Math.max(1, Math.min(term, daysBetween(g.leaseStart, today))), odo = num(state.vehicles[k].odometer), cap = num(g.milesPerYear) * num(g.leaseMonths) / 12, allowed = cap * gone / term, proj = odo / gone * term, over = Math.max(0, proj - cap);
+            rows.push(row('Lease miles so far', `${mi(odo)} of ${mi(allowed)} allowed by now`));
+            if (gone >= 60) rows.push(row('On pace to finish at', `${mi(proj)} of ${mi(cap)}`));
+            if (over > 0 && gone >= 60) rows.push(`<p class="py-1.5 text-amber-800">On pace to go ${mi(over)} over${num(g.overRate) ? `, about ${money(over * num(g.overRate), 0)} in charges` : ''} if you hand it back. Buying it normally avoids that charge.</p>`);
+          }
+        }
+        if (toDate(g.buyDate)) rows.push(row(bought ? 'Bought' : 'Planned purchase', `${niceDate(g.buyDate)}${num(g.buyCash) ? ' for ' + money(g.buyCash, 0) : ''}`));
+        const loanLeft = left.filter(e => e.label === 'Loan payment'); if (num(g.loanMonths)) rows.push(row('Loan payments left', loanLeft.length ? `${loanLeft.length}, ${money(sum(loanLeft), 0)} in all` : 'Paid off'));
+        if (bought && num(g.value)) { const all = ownCost(k, 'all'), net = all.total + sum(loanLeft) - num(g.value); rows.push(row('Worth today, by your estimate', money(g.value, 0)), row('Real cost if you sold it today', `${money(net, 0)}, ${perMile(net / Math.max(1, all.miles))} a mile`)); }
+        return `<div class="surface-card p-5">${head(bought ? (g.leased ? 'Leased, then bought' : 'Bought') : g.leased ? 'On lease' : 'Purchase', 'Edit')}<div class="mt-3 text-xs divide-y divide-slate-100">${rows.join('')}</div></div>`;
+      }).join('');
+    }
+
+    function renderUpcoming(keys) {
+      const today = todayIso(), cut = addDaysIso(today, 45), year = addMonthsIso(today, 12);
+      const list = keys.flatMap(k => costEvents(k).filter(e => e.d > today).map(e => ({ ...e, k }))), next = []; const seen = new Map();
+      list.filter(e => e.d <= cut).sort((a, b) => a.d.localeCompare(b.d)).forEach(e => { const id = e.shared ? `${e.id}|${e.d}` : null; if (id && seen.has(id)) { seen.get(id).amt += e.amt; seen.get(id).k = 'both'; return; } const x = { ...e }; if (id) seen.set(id, x); next.push(x); });
+      const known = list.filter(e => e.d <= year).reduce((a, e) => a + e.amt, 0), service = keys.reduce((a, k) => a + forecast(k, { untilDate: addMonthsIso(today, 24) }).filter(e => e.date <= year).reduce((x, e) => x + e.cost, 0), 0);
+      const fuel = keys.reduce((a, k) => a + pace(k).perYear / (avgMpg(k) || EPA[k]) * (avgPrice([k]) || avgPrice(VEHS) || gasPrices().costco.v), 0);
+      const r = v => '~' + money(Math.round(v / 10) * 10, 0), row = (a, b, bold) => `<div class="flex justify-between gap-3 py-1.5 ${bold ? 'font-bold text-slate-900' : ''}"><span>${a}</span><span class="font-semibold text-slate-900">${b}</span></div>`;
+      $('costUpcoming').innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5"><div><h3 class="text-sm font-bold text-slate-900">Coming up</h3><p class="text-xs text-slate-500 mb-2">Next 45 days. These count as paid once the date arrives.</p>${next.length ? next.slice(0, 10).map(e => `<div class="flex justify-between gap-3 py-1.5 text-xs border-b border-slate-100 last:border-none"><span class="text-slate-700">${niceDate(e.d)} • ${e.k === 'both' ? 'Both cars' : shortName(e.k)} • ${esc(e.label)}</span><span class="font-semibold text-slate-900">${money(e.amt)}</span></div>`).join('') : '<p class="text-xs text-slate-600">Nothing scheduled. Repeating costs and lease payments appear here.</p>'}</div>
+        <div><h3 class="text-sm font-bold text-slate-900">Likely next 12 months</h3><p class="text-xs text-slate-500 mb-2">For planning. Service and gas are estimates.</p><div class="text-xs text-slate-600 divide-y divide-slate-100">${row('Lease, loan, insurance and other set payments', money(known, 0))}${row('Service that is likely to come due', r(service))}${row('Gas at your driving pace', r(fuel))}${row('Total', r(known + service + fuel), true)}</div></div></div>`;
+    }
+    const EVERY = { month: 'a month', quarter: 'every 3 months', half: 'every 6 months', year: 'a year' };
+    function renderCostList(keys) {
+      const list = state.costs.filter(c => c.vehicle === 'both' || keys.includes(c.vehicle)).sort(byNewest), shown = costShowAll ? list : list.slice(0, 25), today = todayIso();
+      $('costList').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-2"><div><h3 class="text-sm font-bold text-slate-900">Other costs you've added</h3><p class="text-xs text-slate-500">Service, registration and gas come from their own logs, so they aren't listed here.</p></div><button onclick="openCostModal()" class="btn bg-slate-900 text-white hover:bg-slate-800"><i data-lucide="plus" class="w-4 h-4"></i> Add cost</button></div>` + (shown.length ? shown.map(c => {
+        const paid = expandCost(c).filter(e => e.d <= today).reduce((a, e) => a + e.amt, 0);
+        const when = c.how === 'repeat' ? `${money(c.amount)} ${EVERY[c.every] || EVERY.month}, from ${niceDate(c.date)}${c.end ? ' to ' + niceDate(c.end) : ''}` : c.how === 'period' ? `${niceDate(c.date)} to ${niceDate(c.end)}` : `${niceDate(c.date)}${c.date > today ? ', coming up' : ''}`;
+        return `<div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 last:border-none text-xs"><div class="min-w-0"><div class="font-semibold text-slate-900">${esc(c.title || COST_CATS[c.cat])}</div><div class="text-slate-600">${c.vehicle === 'both' ? 'Both cars, split evenly' : shortName(c.vehicle)} • ${COST_CATS[c.cat]} • ${when}</div></div><div class="shrink-0 text-right"><div class="font-bold text-slate-900">${money(c.how === 'once' || !c.how ? expandCost(c)[0]?.amt : paid)}${c.how === 'repeat' ? ' so far' : ''}</div><div class="flex gap-3 justify-end"><button onclick="openCostModal({id:${Number(c.id)}})" class="font-semibold text-blue-700 hover:underline">Edit</button><button onclick="deleteCost(${Number(c.id)})" class="font-semibold text-rose-700 hover:underline">Delete</button></div></div></div>`; }).join('') + (list.length > shown.length ? `<button onclick="costShowAll=true;renderCost();icons()" class="mt-2 text-xs font-bold text-blue-700 hover:underline">Show all ${list.length}</button>` : '') : '<p class="text-xs text-slate-600">None yet. Car washes, insurance, tires and the like go here.</p>');
+    }
+
+    // --- Add / edit a cost
+    let costHow = 'once', costCat = 'wash';
+    function setCostHow(h) {
+      costHow = h; document.querySelectorAll('#costHow .kind-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.how === h));
+      $('costEveryBox').classList.toggle('hidden', h !== 'repeat'); $('costEndBox').classList.toggle('hidden', h === 'once'); $('costEnd').required = h === 'period';
+      $('costDateLabel').textContent = h === 'once' ? 'Date' : h === 'repeat' ? 'First payment' : 'From'; $('costEndLabel').textContent = h === 'repeat' ? 'Last payment (blank if ongoing)' : 'To'; $('costAmountLabel').textContent = h === 'repeat' ? 'Amount each time ($)' : h === 'period' ? 'Total for that time ($)' : 'Amount ($)';
+      $('costHint').textContent = { once: 'A future date is fine. It counts once that day arrives.', repeat: 'It keeps adding itself, so you only enter it once. If the price changes, end this one and add a new one.', period: 'Good for past spending you only know as a total. It is spread evenly over those dates.' }[h];
+      if (h === 'period' && !$('costEnd').value) $('costEnd').value = todayIso();
+    }
+    function setCostCat(c) { costCat = c; $('costCats').innerHTML = COST_PICK.map(x => `<button type="button" data-cat="${x}" aria-pressed="${x === c}" class="zone-chip">${COST_CATS[x]}</button>`).join(''); $('costCatHint').textContent = { fuel: 'Single fill-ups belong under Add gas. Use this for a past total, and end it before your first logged fill-up so nothing counts twice.', maint: 'Dealer visits belong under Log service. Use this for anything you don\'t want in service history.', reg: 'Plate renewals belong under Log service. Use this for other taxes and fees.', back: 'A refund, insurance payout or trade-in. It is subtracted.', wash: '', warranty: 'What you paid for the plan itself.' }[c] || ''; }
+    function openCostModal(o = {}) {
+      const c = o.id ? state.costs.find(x => x.id === o.id) : null; $('costForm').reset();
+      $('costModalTitle').textContent = c ? 'Edit cost' : 'Add cost'; $('costEditId').value = c ? c.id : '';
+      $('costVehicle').value = c?.vehicle || o.vehicle || (activeVehicle === 'crv' ? 'crv' : 'pilot'); $('costAmount').value = c?.amount ?? ''; $('costTitle').value = c?.title || ''; $('costDate').value = c?.date || todayIso(); $('costEnd').value = c?.end || ''; $('costEvery').value = c?.every || 'month';
+      setCostCat(c?.cat || o.cat || 'wash'); setCostHow(c?.how || o.how || 'once'); openModal('costModal');
+    }
+    function saveCostForm() {
+      const id = Number($('costEditId').value) || uid(), amount = Math.abs(num($('costAmount').value)), date = $('costDate').value, end = costHow === 'once' ? null : $('costEnd').value || null;
+      if (!amount) { showToast('Enter an amount'); return; } if (end && end < date) { showToast('The end date is before the start date'); return; }
+      const c = { id, u: Date.now(), vehicle: $('costVehicle').value, cat: costCat, how: costHow, title: $('costTitle').value.trim(), amount, date, end, every: costHow === 'repeat' ? $('costEvery').value : null };
+      if (c.cat === 'fuel' && c.how === 'period') state.settings = { ...state.settings, gasImported: todayIso(), u: Date.now() };
+      state.costs = state.costs.filter(x => x.id !== id).concat(c); saveState(); closeModal('costModal'); renderAll(); showToast('Saved');
+    }
+    function deleteCost(id) { if (!confirm('Delete this cost?')) return; removeFrom('costs', c => c.id === id); saveState(); renderAll(); showToast('Deleted'); }
+
+    // --- Lease and purchase
+    const DEAL_FIELDS = { dealLeaseStart: 'leaseStart', dealLeaseMonths: 'leaseMonths', dealLeaseMonthly: 'leaseMonthly', dealSigning: 'signing', dealMilesYear: 'milesPerYear', dealOverRate: 'overRate', dealBuyout: 'buyout', dealBuyDate: 'buyDate', dealBuyCash: 'buyCash', dealLoanMonthly: 'loanMonthly', dealLoanMonths: 'loanMonths', dealLoanStart: 'loanStart', dealValue: 'value' };
+    function setDealKind(leased, bought) { $('dealLeased').checked = leased; $('dealBought').checked = bought; $('dealLeaseBox').classList.toggle('hidden', !leased); $('dealBuyBox').classList.toggle('hidden', !bought); $('dealLeaseStart').required = $('dealLeaseMonths').required = $('dealLeaseMonthly').required = leased; $('dealBuyDate').required = bought; }
+    function openDealModal(k) {
+      const g = dealOf(k), v = state.vehicles[k]; $('dealForm').reset(); $('dealVehicle').value = k; $('dealModalTitle').textContent = `${shortName(k)} lease and purchase`;
+      Object.entries(DEAL_FIELDS).forEach(([el, f]) => { $(el).value = g?.[f] || ''; });
+      if (!g && v.inService && !v.inServiceGuess) $('dealLeaseStart').value = v.inService;
+      if (!g) $('dealLeaseMonths').value = 36;
+      $('dealDelete').classList.toggle('hidden', !g); setDealKind(g ? Boolean(g.leased) : true, g ? Boolean(g.buyDate) : k === 'pilot'); openModal('dealModal');
+    }
+    function saveDealForm() {
+      const k = $('dealVehicle').value, leased = $('dealLeased').checked, bought = $('dealBought').checked, g = { id: k, vehicle: k, u: Date.now(), leased };
+      if (!leased && !bought) { showToast('Tick Leased, Bought, or both'); return; }
+      Object.entries(DEAL_FIELDS).forEach(([el, f]) => { const use = $(el).closest('#dealLeaseBox') ? leased : bought; const isDate = $(el).type === 'date'; g[f] = !use || $(el).value === '' ? null : isDate ? $(el).value : num($(el).value); });
+      if (leased && bought && g.buyDate <= g.leaseStart) { showToast('The purchase date should be after the lease started'); return; }
+      const v = state.vehicles[k], first = leased ? g.leaseStart : g.buyDate; if (first && (!v.inService || v.inServiceGuess)) { v.inService = first; v.inServiceGuess = false; v.u = Date.now(); }
+      state.deals = state.deals.filter(d => d.id !== k).concat(g); saveState(); closeModal('dealModal'); renderAll(); showToast('Saved');
+    }
+
+    /* ------------------------------------------------------------------
+       One-time import of past gas (CSV, Excel or pasted rows)
+    ------------------------------------------------------------------ */
+    let gasRows = [], lastGasBatch = null;
+    const GAS_RE = /\bgas\b|gasoline|fuel|kwik\s*trip|kwik\s*star|\bshell\b|\bbp\b|mobil|exxon|citgo|speedway|marathon|sinclair|casey|phillips|conoco|chevron|texaco|valero|sunoco|woodman'?s.*(gas|fuel)|pump|petro|love'?s|pilot\s*travel|flying\s*j/i;
+    const STATION_NAMES = [[/costco/i, 'Costco'], [/kwik/i, 'Kwik Trip'], [/woodman/i, "Woodman's"], [/shell/i, 'Shell'], [/\bbp\b/i, 'BP'], [/mobil|exxon/i, 'Mobil'], [/sam'?s/i, "Sam's Club"], [/citgo/i, 'Citgo'], [/speedway/i, 'Speedway'], [/marathon/i, 'Marathon'], [/casey/i, "Casey's"], [/sinclair/i, 'Sinclair']];
+    const tidyStation = s => { const t = clip(s, 60); if (!t) return ''; const hit = STATION_NAMES.find(([re]) => re.test(t)); return hit ? hit[1] : t.replace(/[#*]?\s*\d{3,}.*$/, '').trim().toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) || t; };
+    function parseCsv(text) {
+      const first = text.split(/\r?\n/).slice(0, 5).join('\n'), delim = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0], rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; } else if (c === '"' && !cell.trim()) { q = true; cell = ''; } else if (c === delim) { row.push(cell); cell = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += c; }
+      if (cell || row.length) { row.push(cell); rows.push(row); } return rows.filter(r => r.some(c => String(c).trim()));
+    }
+    function anyDate(v) {
+      if (v instanceof Date && !Number.isNaN(v.getTime())) return fmtIso(v);
+      const s = String(v ?? '').trim(); let m;
+      if (/^\d{5}(\.\d+)?$/.test(s) && num(s) > 40000 && num(s) < 60000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(num(s)) * 864e5); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; }
+      const mk = (y, mo, d) => { y = num(y) < 100 ? 2000 + num(y) : num(y); const x = new Date(y, mo - 1, d); return x.getMonth() === mo - 1 && y > 2000 && y < 2100 ? fmtIso(x) : null; };
+      if ((m = s.match(/^(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/))) return mk(m[1], num(m[2]), num(m[3]));
+      if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b/))) return mk(m[3], num(m[1]), num(m[2]));
+      if ((m = s.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/)) && MONTHS.includes(m[1].toLowerCase())) return mk(m[3], MONTHS.indexOf(m[1].toLowerCase()) + 1, num(m[2]));
+      if ((m = s.match(/^(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ](\d{2,4})/)) && MONTHS.includes(m[2].toLowerCase())) return mk(m[3], MONTHS.indexOf(m[2].toLowerCase()) + 1, num(m[1]));
+      return null;
+    }
+    const anyNum = v => { if (typeof v === 'number') return Number.isFinite(v) ? v : null; const s = String(v ?? '').trim(); if (!s) return null; const neg = /^\(.*\)$/.test(s) || /^-|-$/.test(s.replace(/[$\s]/g, '')), n = parseFloat(s.replace(/[^\d.]/g, '')); return Number.isFinite(n) ? (neg ? -n : n) : null; };
+    function readGasTable(rows) {
+      const H = [['ppg', /(price|cost|\$).*(gal)|\bppg\b|per gal|unit price/i], ['gallons', /gallon|\bgal\b|\bqty\b|quantity|volume/i], ['odometer', /odo|mileage|\bmiles\b/i], ['date', /date/i], ['station', /station|merchant|description|store|payee|location|vendor|^name$|where/i], ['veh', /vehicle|^car$/i], ['cat', /category/i], ['total', /^(total|amount|amt|cost|spent|paid|debit|price|charge)|total|amount/i]];
+      let hi = -1, map = {};
+      for (let i = 0; i < Math.min(15, rows.length) && hi < 0; i++) { const m = {}; rows[i].forEach((c, j) => { const t = String(c ?? '').trim(); if (!t || t.length > 40 || anyDate(c)) return; const h = H.find(([, re]) => re.test(t)); if (h && !(h[0] in m)) m[h[0]] = j; }); if ('date' in m && ('total' in m || ('gallons' in m && 'ppg' in m))) { hi = i; map = m; } }
+      const body = rows.slice(hi + 1), out = [];
+      body.forEach(r => {
+        let x;
+        if (hi >= 0) { const g = f => f in map ? r[map[f]] : null; x = { date: anyDate(g('date')), total: anyNum(g('total')), gallons: anyNum(g('gallons')), ppg: anyNum(g('ppg')), odometer: anyNum(g('odometer')), station: String(g('station') ?? ''), veh: String(g('veh') ?? ''), cat: String(g('cat') ?? '') }; }
+        else { const di = r.findIndex(c => anyDate(c)), rest = r.map((c, i) => ({ c, i })).filter(o => o.i !== di && String(o.c ?? '').trim()); const nums = rest.filter(o => /^[-($]*\s*\$?[\d,]+(\.\d+)?\)?$/.test(String(o.c).trim())), cash = nums.find(o => /\$/.test(o.c)) || nums.find(o => /\.\d{2}$/.test(String(o.c).trim())) || nums[0]; x = { date: di >= 0 ? anyDate(r[di]) : null, total: cash ? anyNum(cash.c) : null, gallons: null, odometer: null, station: String((rest.find(o => !nums.includes(o)) || {}).c ?? ''), veh: '', cat: '' }; }
+        if (x.total == null && x.gallons && x.ppg) x.total = +(x.gallons * x.ppg).toFixed(2);
+        if (x.date && x.total) out.push(x);
+      });
+      // Card statements: purchases share one sign, payments and refunds have the other.
+      const neg = out.filter(x => x.total < 0).length, sign = neg > out.length / 2 ? -1 : 1, buys = out.filter(x => Math.sign(x.total) === sign), looks = x => /gas|fuel/i.test(x.cat) || (GAS_RE.test(x.station) && !/warehouse|whse/i.test(x.station));
+      const statement = !('gallons' in map) && buys.some(x => x.station.trim());
+      const dup = new Set(state.fuelLogs.map(f => `${f.date}|${num(f.total).toFixed(2)}`)), cutoff = state.vehicles.crv.inService;
+      return { skipped: body.length - buys.length, statement, rows: buys.map(x => { const total = Math.abs(x.total), veh = /cr-?v/i.test(x.veh) ? 'crv' : /pilot/i.test(x.veh) ? 'pilot' : null, isDup = dup.has(`${x.date}|${total.toFixed(2)}`); return { date: x.date, total, gallons: x.gallons ? Math.abs(x.gallons) : 0, odometer: x.odometer ? Math.abs(x.odometer) : null, station: tidyStation(x.station), raw: clip(x.station, 60), vehicle: veh || 'pilot', sure: Boolean(veh) || !cutoff || x.date < cutoff, dup: isDup, on: !isDup && (!statement || looks(x)) }; }).sort((a, b) => a.date.localeCompare(b.date)) };
+    }
+    let gasMeta = null;
+    function loadGasRows(rows) { gasMeta = readGasTable(rows); gasRows = gasMeta.rows; renderGasPreview(); }
+    function renderGasPreview() {
+      const box = $('gasImportPreview'), msg = $('gasImportMsg'); $('gasImportSave').classList.toggle('hidden', !gasRows.length);
+      if (!gasRows.length) { box.innerHTML = ''; msg.textContent = 'Couldn\'t find rows with a date and an amount. It needs at least those two columns.'; return; }
+      const on = gasRows.filter(r => r.on), t = on.reduce((a, r) => a + r.total, 0), dups = gasRows.filter(r => r.dup).length, off = gasRows.filter(r => !r.on && !r.dup).length;
+      msg.textContent = `${plural(on.length, 'fill-up')} ticked, ${money(t)}${on.length ? `, ${niceDate(on[0].date)} to ${niceDate(on[on.length - 1].date)}` : ''}.${dups ? ` ${plural(dups, 'row')} already in the app.` : ''}${gasMeta.statement && off ? ` ${plural(off, 'row')} left unticked because they don't look like gas.` : ''}`;
+      $('gasImportSave').textContent = `Add ${plural(on.length, 'fill-up')}`; $('gasImportSave').disabled = !on.length;
+      box.innerHTML = `<div class="flex flex-wrap gap-x-4 gap-y-1 text-xs mb-2"><button type="button" onclick="gasSetAll('on')" class="font-semibold text-blue-700 hover:underline">Tick all</button><button type="button" onclick="gasSetAll('off')" class="font-semibold text-blue-700 hover:underline">Untick all</button><button type="button" onclick="gasSetAll('pilot')" class="font-semibold text-blue-700 hover:underline">All Pilot</button><button type="button" onclick="gasSetAll('crv')" class="font-semibold text-blue-700 hover:underline">All CR-V</button></div><div class="max-h-72 overflow-auto rounded-xl border border-slate-200"><table class="w-full text-xs"><tbody>${gasRows.map((r, i) => `<tr class="border-b border-slate-100 last:border-none ${r.on ? '' : 'text-slate-500'}"><td class="p-2"><input type="checkbox" data-i="${i}" aria-label="Include ${niceDate(r.date)}" ${r.on ? 'checked' : ''} /></td><td class="p-2 whitespace-nowrap">${niceDate(r.date)}</td><td class="p-2">${esc(r.on ? r.station : r.raw) || '—'}${r.dup ? ' (already here)' : ''}</td><td class="p-2 text-right whitespace-nowrap">${r.gallons ? r.gallons.toFixed(1) + ' gal' : ''}</td><td class="p-2 text-right font-semibold">${money(r.total)}</td><td class="p-2"><select data-i="${i}" aria-label="Car for ${niceDate(r.date)}" class="border border-slate-300 rounded-lg px-1 py-0.5 bg-white"><option value="pilot" ${r.vehicle === 'pilot' ? 'selected' : ''}>Pilot</option><option value="crv" ${r.vehicle === 'crv' ? 'selected' : ''}>CR-V</option></select></td></tr>`).join('')}</tbody></table></div>${gasRows.some(r => !r.sure) ? '<p class="mt-2 text-xs text-amber-800">You had both cars for some of these. They start as Pilot, so switch the CR-V ones.</p>' : ''}`;
+    }
+    function gasSetAll(w) { gasRows.forEach(r => { if (w === 'on') r.on = !r.dup; else if (w === 'off') r.on = false; else r.vehicle = w; }); renderGasPreview(); }
+    function openGasImport() { gasRows = []; $('gasImportText').value = ''; $('gasImportPreview').innerHTML = ''; $('gasImportMsg').textContent = ''; $('gasImportSave').classList.add('hidden'); $('gasImportUndo').classList.toggle('hidden', !lastGasBatch); closeModal('settingsModal'); openModal('gasImportModal'); }
+    function loadXlsxLib() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => rej(new Error('x')); document.head.appendChild(s); }); }
+    async function readGasFile(file) {
+      const msg = $('gasImportMsg'); msg.textContent = 'Reading...';
+      try {
+        if (/\.(xlsx|xls|xlsm)$/i.test(file.name)) {
+          try { await loadXlsxLib(); } catch { msg.textContent = 'Couldn\'t load the Excel reader. Save the sheet as CSV and try that.'; return; }
+          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); let best = null;
+          wb.SheetNames.forEach(n => { const r = readGasTable(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' })); if (!best || r.rows.length > best.rows.length) best = r; });
+          gasMeta = best; gasRows = best?.rows || []; renderGasPreview();
+        } else if (/\.pdf$/i.test(file.name) || /^image\//.test(file.type)) msg.textContent = 'This reads CSV and Excel files. For a PDF or photo, export the statement as CSV from your card\'s website.';
+        else loadGasRows(parseCsv(await file.text()));
+      } catch (e) { console.warn(e); msg.textContent = 'Couldn\'t read that file. Try saving it as CSV.'; }
+    }
+    function saveGasImport() {
+      const on = gasRows.filter(r => r.on); if (!on.length) return; const batch = uid();
+      on.forEach(r => { state.fuelLogs.push({ id: uid(), u: Date.now(), vehicle: r.vehicle, date: r.date, station: r.station, gallons: r.gallons, total: +r.total.toFixed(2), odometer: r.odometer || null, fullTank: Boolean(r.gallons && r.odometer), missed: false, imp: batch }); });
+      lastGasBatch = batch; state.settings = { ...state.settings, gasImported: todayIso(), u: Date.now() }; saveState(); closeModal('gasImportModal'); renderAll(); showToast(`Added ${plural(on.length, 'fill-up')}. To undo, open Settings, then Import past gas`, 6000);
+    }
+    function undoGasImport() { if (!lastGasBatch) return; removeFrom('fuelLogs', f => f.imp === lastGasBatch); lastGasBatch = null; state.settings = { ...state.settings, gasImported: null, u: Date.now() }; saveState(); closeModal('gasImportModal'); renderAll(); showToast('Import undone'); }
+
+    /* ------------------------------------------------------------------
        AI: export everything, paste the answer back, keep only what's new
     ------------------------------------------------------------------ */
     const AI_CATS = { recall: 'Recall', maintenance: 'Maintenance', cost: 'Cost', fuel: 'Fuel', tires: 'Tires', winter: 'Winter', warranty: 'Warranty', registration: 'Registration', data: 'Your records', other: 'Other' };
@@ -1905,12 +2296,14 @@
             milesPerYear: p.known ? Math.round(p.perYear) : null, measuredMpg: m ? +m.toFixed(1) : null, epaCombinedMpg: EPA[k],
             loggedMaintenanceSpend: +spendOf([k], 'maint').toFixed(2), loggedFuelSpend: +spendOf([k], 'fuel').toFixed(2),
             registration: reg ? { expires: reg.renewalDate, lastPaid: reg.paidDate, fee: num(reg.fee), ...(includePrivate ? { plate: reg.plate, vin: reg.vin } : {}) } : null,
+            costToOwn: (o => ({ since: o.start, totalPaid: Math.round(o.total), perMile: o.perMile && +o.perMile.toFixed(3), perMonth: o.perMonth && Math.round(o.perMonth), byType: Object.fromEntries(Object.entries(o.cats).map(([c, v]) => [COST_CATS[c], Math.round(v)])) }))(ownCost(k, 'all')), leaseAndPurchase: (g => g && Object.fromEntries(Object.entries(g).filter(([f, v]) => v != null && !['id', 'u', 'vehicle'].includes(f))))(dealOf(k)),
             coverage: FACTORY_PLANS.map(([name, mo, lim]) => ({ plan: `Honda ${name.toLowerCase()}`, endsMiles: lim, endsDate: car(k).inService ? addMonthsIso(car(k).inService, mo) : null })).concat(plansOf(k).map(w => ({ plan: w.name, company: w.provider || null, endsMiles: w.endMiles, endsDate: w.endDate, deductible: w.deductible, notes: R(w.notes), ...(includePrivate ? { policy: w.policy } : {}) }))),
             schedule: zonesOf(k).map(c => ({ item: c.z.label, status: c.status === 'ok' && c.never ? 'Not due yet, never logged' : STATUS[c.status].label, lastDone: c.last ? { date: c.last.date, miles: num(c.last.odometer) || null } : null, nextMiles: c.nextMi, nextDate: c.nextDate, honda: c.z.hondaText, stricterAdvice: c.z.expertText, fluidOrPart: c.z.spec, ...(c.id === 'recall' ? { openRecalls: c.open.map(r => r.title) } : {}) }))
           }];
         })),
         services: [...state.services].sort(byNewest).map(s => ({ vehicle: s.vehicle, date: s.date, miles: num(s.odometer) || null, type: s.kind, title: R(displayTitle(s)), countsAs: s.zones, cost: num(s.cost), notes: R(s.notes), ...(s.lineItems?.length ? { lineItems: s.lineItems } : {}), ...(s.receiptMeta ? { invoice: s.receiptMeta } : {}) })),
         fuel: [...state.fuelLogs].sort(byNewest).map(f => ({ vehicle: f.vehicle, date: f.date, miles: num(f.odometer), gallons: num(f.gallons), total: num(f.total), station: f.station || null, fullTank: f.fullTank !== false })),
+        otherCosts: state.costs.map(c => ({ vehicle: c.vehicle, type: COST_CATS[c.cat], name: R(c.title), amount: num(c.amount), how: c.how, every: c.every, from: c.date, to: c.end })),
         ownReminders: state.reminders.map(r => ({ vehicle: r.vehicle, title: r.title, miles: r.miles, date: r.date })),
         findingsAlreadySaved: state.insights.map(i => ({ id: i.id, vehicle: i.vehicle, title: i.title, detail: i.detail, action: i.action, priority: i.priority, handled: Boolean(i.handled) }))
       };
@@ -1919,7 +2312,7 @@
       const q = $('aiQuestion').value.trim(), data = buildAiData($('aiIncludePrivate').checked);
       return `You are an experienced Honda technician and a careful cost analyst. Analyze my two cars using the data at the bottom.
 
-Look for: services that are due, overdue or coming up; services I seem to be missing or have logged wrongly; open recalls; what to bundle into one visit; whether prices look fair; fuel costs and MPG; tires and winter care in Wisconsin; warranty and service-plan deadlines, and past or upcoming repairs a plan might cover (don't assume what it covers, say what to check in the contract); and mistakes in my records.${q ? `\n\nI especially want to know: ${q}` : ''}
+Look for: services that are due, overdue or coming up; services I seem to be missing or have logged wrongly; open recalls; what to bundle into one visit; whether prices look fair; fuel costs and MPG; the full cost of owning each car, and for a leased one whether buying it at the end looks sensible; tires and winter care in Wisconsin; warranty and service-plan deadlines, and past or upcoming repairs a plan might cover (don't assume what it covers, say what to check in the contract); and mistakes in my records.${q ? `\n\nI especially want to know: ${q}` : ''}
 
 Rules:
 - Base every finding on the data, or on facts you can verify. If you can search the web, check current recalls and typical prices. If you are not sure, say so in "detail".
@@ -2202,7 +2595,7 @@ ${JSON.stringify(data, null, 1)}`;
     function renderAll() {
       calcCache = {}; needsRender = false;
       renderVehicleCards();
-      ({ overview: renderOverview, blueprint: renderBlueprint, fuel: renderFuel, spending: renderSpendingCharts, history: renderHistory, reminders: () => { renderReminders(); renderRegistrationTracker(); }, ai: renderAi })[activeTab]();
+      ({ overview: renderOverview, blueprint: renderBlueprint, fuel: renderFuel, cost: renderCost, spending: renderSpendingCharts, history: renderHistory, reminders: () => { renderReminders(); renderRegistrationTracker(); }, ai: renderAi })[activeTab]();
       icons();
     }
     function switchTab(tab) {
@@ -2228,15 +2621,16 @@ ${JSON.stringify(data, null, 1)}`;
       $('gasVehicle').value = k; $('gasDate').value = rec ? rec.date : todayIso(); $('gasStation').value = rec ? rec.station || '' : 'Costco';
       $('gasOdometer').value = rec ? rec.odometer : ''; $('gasOdometer').placeholder = `Last ${num(state.vehicles[k].odometer).toLocaleString()}`;
       $('gasGallons').value = rec ? rec.gallons : ''; $('gasTotal').value = rec ? rec.total : ''; $('gasFullTank').checked = rec ? rec.fullTank !== false : true; $('gasMissed').checked = Boolean(rec?.missed);
+      $('gasOdometer').required = $('gasGallons').required = !rec?.imp;
       $('stationList').innerHTML = gasStationNames().map(s => `<option value="${esc(s)}"></option>`).join(''); renderStationChips(); calcGasPrice(); openModal('gasModal');
     }
     const editFuelLog = id => { const r = state.fuelLogs.find(f => f.id === id); if (r) openGasModal(null, r); };
     function saveGasForm() {
       const id = Number($('gasEditId').value) || null, old = id ? state.fuelLogs.find(f => f.id === id) : null, k = $('gasVehicle').value;
       const rec = { ...(old || {}), id: id || uid(), u: Date.now(), vehicle: k, date: $('gasDate').value, station: $('gasStation').value.trim(), odometer: num($('gasOdometer').value), gallons: num($('gasGallons').value), total: num($('gasTotal').value), fullTank: $('gasFullTank').checked, missed: $('gasMissed').checked };
-      if (rec.gallons <= 0) { showToast('Gallons must be more than 0'); return; }
+      if (rec.gallons <= 0 && !rec.imp) { showToast('Gallons must be more than 0'); return; }
       const before = state.fuelLogs.filter(f => f.vehicle === k && f.id !== rec.id && f.date < rec.date).sort(byNewest)[0];
-      if (before && rec.odometer <= num(before.odometer) && !confirm(`Your ${niceDate(before.date)} fill-up was at ${mi(before.odometer)}, so ${mi(rec.odometer)} looks too low. Save anyway?`)) return;
+      if (before && num(before.odometer) && rec.odometer && rec.odometer <= num(before.odometer) && !confirm(`Your ${niceDate(before.date)} fill-up was at ${mi(before.odometer)}, so ${mi(rec.odometer)} looks too low. Save anyway?`)) return;
       state.fuelLogs = state.fuelLogs.filter(f => f.id !== rec.id).concat(rec); bumpOdometer(k, rec.odometer, rec.date);
       saveState(); closeModal('gasModal'); renderAll();
       const row = mpgRows(k).find(r => r.id === rec.id); showToast(row?.mpg ? `Saved. That tank: ${row.mpg.toFixed(1)} MPG` : 'Fill-up saved', 3500);
@@ -2283,6 +2677,17 @@ ${JSON.stringify(data, null, 1)}`;
     });
     on('reminderForm', 'submit', e => { e.preventDefault(); if (!$('remMiles').value && !$('remDate').value) { showToast('Add miles or a date so it knows when to remind you'); return; } state.reminders.push({ id: uid(), u: Date.now(), vehicle: $('remVehicle').value, title: $('remTitle').value.trim(), miles: num($('remMiles').value) || null, date: $('remDate').value || null }); saveState(); closeModal('reminderModal'); renderAll(); showToast('Reminder added'); });
 
+    document.querySelectorAll('#costWindow .seg-btn').forEach(b => b.addEventListener('click', () => { costWindow = b.dataset.w; renderCost(); icons(); }));
+    document.querySelectorAll('#costHow .kind-btn').forEach(b => b.addEventListener('click', () => setCostHow(b.dataset.how)));
+    on('costCats', 'click', e => { const b = e.target.closest('[data-cat]'); if (b) setCostCat(b.dataset.cat); });
+    on('costForm', 'submit', e => { e.preventDefault(); saveCostForm(); });
+    on('dealForm', 'submit', e => { e.preventDefault(); saveDealForm(); });
+    ['dealLeased', 'dealBought'].forEach(id => on(id, 'change', () => setDealKind($('dealLeased').checked, $('dealBought').checked)));
+    on('dealDelete', 'click', () => { const k = $('dealVehicle').value; if (!confirm('Delete the lease and purchase details for this car?')) return; removeFrom('deals', d => d.id === k); saveState(); closeModal('dealModal'); renderAll(); showToast('Deleted'); });
+    on('gasImportFile', 'change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) readGasFile(f); });
+    on('gasImportRead', 'click', () => loadGasRows(parseCsv($('gasImportText').value)));
+    on('gasImportPreview', 'change', e => { const i = e.target.dataset?.i; if (i == null) return; if (e.target.type === 'checkbox') { gasRows[i].on = e.target.checked; const top = $('gasImportPreview').querySelector('.overflow-auto').scrollTop; renderGasPreview(); $('gasImportPreview').querySelector('.overflow-auto').scrollTop = top; } else gasRows[i].vehicle = e.target.value; });
+    on('gasImportSave', 'click', saveGasImport); on('gasImportUndo', 'click', undoGasImport);
     on('warrantyForm', 'submit', e => { e.preventDefault(); saveWarrantyForm(); });
 
     on('photoUploadInput', 'change', async e => {
@@ -2320,6 +2725,7 @@ ${JSON.stringify(data, null, 1)}`;
       const q = s => { let t = String(s ?? ''); if (/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }, lines = ['type,vehicle,date,odometer,label,amount,station,notes'];
       state.services.forEach(s => lines.push([s.kind, s.vehicle, s.date, num(s.odometer) || '', q(displayTitle(s)), num(s.cost), '', q(s.notes)].join(',')));
       state.fuelLogs.forEach(f => lines.push(['fuel', f.vehicle, f.date, f.odometer, q(f.gallons + ' gal'), num(f.total), q(f.station), ''].join(',')));
+      state.costs.forEach(c => lines.push(['cost', c.vehicle, c.date, '', q(`${c.title || COST_CATS[c.cat]} (${c.how === 'repeat' ? 'every ' + c.every : c.how === 'period' ? 'total to ' + c.end : 'once'})`), num(c.amount), '', ''].join(',')));
       downloadFile(lines.join('\n'), 'text/csv', `my-garage-logs-${todayIso()}.csv`); showToast('CSV saved');
     });
     on('importJsonInput', 'change', async e => {
@@ -2332,7 +2738,7 @@ ${JSON.stringify(data, null, 1)}`;
         VEHS.forEach(k => { next.vehicles[k].u = now; }); next.deleted = del; state = next; saveState(); renderAll(); showToast('Backup restored');
       } catch { showToast('That isn\'t a My Garage backup file', 4000); }
     });
-    on('clearAllBtn', 'click', () => { if (!confirm('Delete every service, fill-up, reminder, registration and AI finding, on all your devices? Your warranty plans are kept. Export a backup first if you might want them.')) return; LISTS.filter(n => n !== 'warranties').forEach(n => removeFrom(n, () => true)); state.aiSummary = null; saveState(); renderAll(); showToast('All logs cleared'); });
+    on('clearAllBtn', 'click', () => { if (!confirm('Delete every service, fill-up, reminder, registration and AI finding, on all your devices? Your warranty plans, lease and other costs are kept. Export a backup first if you might want them.')) return; LISTS.filter(n => !['warranties', 'costs', 'deals'].includes(n)).forEach(n => removeFrom(n, () => true)); state.aiSummary = null; saveState(); renderAll(); showToast('All logs cleared'); });
 
     renderAll();
     const photosReady = initPhotos();
